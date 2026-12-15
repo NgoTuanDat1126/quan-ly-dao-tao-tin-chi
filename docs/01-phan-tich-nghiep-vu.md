@@ -1,8 +1,8 @@
 # PHÂN TÍCH NGHIỆP VỤ
 ## Hệ thống quản lý đào tạo theo tín chỉ – Đề tài số 7
 
-- Phiên bản: 1.1
-- Trạng thái: Nội dung nghiệp vụ đã được nhóm duyệt; stack công nghệ đã được nhóm thống nhất; chờ xác nhận các chính sách đào tạo còn mở.
+- Phiên bản: 1.2
+- Trạng thái: Phân tích nghiệp vụ và thiết kế CSDL 19 bảng đã được duyệt; các chính sách đào tạo chưa có quy định chính thức tiếp tục được ghi nhận tại mục 11.
 - Phạm vi: Tổng quan, mục tiêu, phạm vi, tác nhân, yêu cầu chức năng, Use Case, quy tắc nghiệp vụ và yêu cầu phi chức năng.
 
 > Stack đã thống nhất: Java Swing, Apache NetBeans, Microsoft SQL Server, SQL Server Management Studio (SSMS) 22 và JDBC. SSMS là công cụ quản lý; Microsoft SQL Server Database Engine mới là dịch vụ quản trị/lưu trữ dữ liệu.
@@ -134,28 +134,28 @@ Bản đề xuất có 21 Use Case.
   - Lớp đã đủ sĩ số: từ chối.
   - Lớp đóng đăng ký hoặc ngoài thời hạn: từ chối.
   - Lỗi giao dịch: rollback, không để lại đăng ký dở dang.
-- **Hậu điều kiện:** Có đúng một bản ghi đăng ký hợp lệ; sĩ số không vượt giới hạn.
+- **Hậu điều kiện:** Có một bản ghi đăng ký đang hoạt động; sĩ số không vượt giới hạn. Nếu sinh viên từng hủy lớp này, lần đăng ký mới được tạo thành bản ghi mới, không ghi đè lịch sử.
 
 ### UC15 – Hủy đăng ký học phần
 - **Tác nhân:** Sinh viên.
 - **Tiền điều kiện:** Có đăng ký của chính sinh viên và đang trong thời hạn được phép hủy.
-- **Luồng chính:** Chọn đăng ký, tầng nghiệp vụ kiểm tra điều kiện hủy, DAO cập nhật trạng thái/hủy đăng ký và giải phóng chỗ trong cùng giao dịch.
+- **Luồng chính:** Chọn đăng ký, tầng nghiệp vụ kiểm tra điều kiện hủy, DAO cập nhật trạng thái đăng ký thành `HUY` và giải phóng chỗ trong cùng giao dịch. Không xóa bản ghi đăng ký.
 - **Ngoại lệ:** Không có đăng ký, hết hạn hủy hoặc lớp không cho phép hủy.
 - **Hậu điều kiện:** Trạng thái đăng ký và số chỗ còn lại nhất quán.
 
 ### UC17 – Nhập/cập nhật điểm
 - **Tác nhân:** Giảng viên.
-- **Tiền điều kiện:** Giảng viên được phân công lớp học phần.
-- **Luồng chính:** Chọn lớp, chọn sinh viên, nhập điểm theo thang điểm được cấu hình, tầng nghiệp vụ kiểm tra quyền và dữ liệu, DAO lưu điểm và lịch sử thay đổi.
-- **Ngoại lệ:** Không có quyền, sinh viên không thuộc lớp, điểm ngoài miền hợp lệ.
+- **Tiền điều kiện:** Giảng viên được phân công lớp học phần; sinh viên có đăng ký hợp lệ và không ở trạng thái đã hủy.
+- **Luồng chính:** Chọn lớp, chọn sinh viên, nhập điểm tổng kết theo thang điểm 0–10; tầng nghiệp vụ kiểm tra quyền và dữ liệu, DAO lưu điểm, thời điểm cập nhật và tài khoản cập nhật ngay trên bản ghi đăng ký tín chỉ.
+- **Ngoại lệ:** Không có quyền, sinh viên không thuộc lớp, đăng ký đã hủy hoặc điểm ngoài miền 0–10.
 - **Hậu điều kiện:** Điểm hợp lệ được lưu và có dấu vết cập nhật.
 
 ### UC19 – Tính và xem học phí
 - **Tác nhân:** Sinh viên, Quản trị viên.
-- **Tiền điều kiện:** Có dữ liệu đăng ký và đơn giá tín chỉ áp dụng.
-- **Luồng chính:** Hệ thống xác định các học phần tính phí, lấy đơn giá có hiệu lực, tính tổng phải thu và hiển thị chi tiết.
+- **Tiền điều kiện:** Có đăng ký tín chỉ còn hiệu lực tại thời điểm lập hóa đơn và đã cấu hình đơn giá áp dụng.
+- **Luồng chính:** Quản trị viên lập tối đa một hóa đơn cho mỗi sinh viên trong một học kỳ. Hệ thống lấy các đăng ký còn hiệu lực tại thời điểm lập, xác định đơn giá áp dụng, lưu từng dòng chi tiết và tổng tiền. Thông tin chi tiết được giữ nguyên sau khi hóa đơn phát hành.
 - **Ngoại lệ:** Chưa cấu hình đơn giá hoặc dữ liệu đăng ký chưa chốt.
-- **Hậu điều kiện:** Kết quả tính có thể truy vết theo học kỳ và đơn giá.
+- **Hậu điều kiện:** Hóa đơn và các dòng chi tiết được lưu để đối chiếu theo học kỳ, đăng ký, số tín chỉ và đơn giá tại thời điểm lập.
 
 ## 7. Quy tắc nghiệp vụ
 
@@ -164,7 +164,7 @@ Bản đề xuất có 21 Use Case.
 | BR01 | Mỗi sinh viên có một mã sinh viên duy nhất. |
 | BR02 | Mỗi giảng viên có một mã giảng viên duy nhất. |
 | BR03 | Mỗi học phần có một mã học phần duy nhất và số tín chỉ phải thuộc miền giá trị hợp lệ. |
-| BR04 | Một sinh viên chỉ được đăng ký một lần vào cùng một lớp học phần. |
+| BR04 | Một sinh viên chỉ được có một đăng ký đang hoạt động đối với cùng một lớp tín chỉ. Nếu đã hủy, sinh viên có thể đăng ký lại bằng một bản ghi mới khi còn đủ điều kiện; lịch sử lần đăng ký trước được giữ lại. |
 | BR05 | Chỉ được đăng ký lớp học phần đang mở và trong thời gian đăng ký cho phép. |
 | BR06 | Sinh viên phải đáp ứng các học phần tiên quyết đã khai báo trước khi đăng ký học phần yêu cầu. |
 | BR07 | Sinh viên không được có hai lớp học phần có khoảng thời gian học giao nhau trong cùng thời điểm. |
@@ -172,10 +172,10 @@ Bản đề xuất có 21 Use Case.
 | BR09 | Việc kiểm tra sĩ số và ghi nhận đăng ký phải an toàn khi có nhiều yêu cầu đồng thời; không được vượt sĩ số do race condition. |
 | BR10 | Hủy đăng ký chỉ được chấp nhận khi còn trong thời hạn và trạng thái cho phép hủy. |
 | BR11 | Chỉ giảng viên được phân công mới được nhập/cập nhật điểm của lớp học phần đó. |
-| BR12 | Điểm phải nằm trong thang điểm được nhà trường cấu hình; thay đổi điểm phải có lịch sử kiểm toán. |
+| BR12 | Hệ thống chỉ lưu điểm tổng kết cuối cùng theo thang điểm 0–10; chỉ giảng viên được phân công mới được nhập/cập nhật điểm. Thông tin tài khoản và thời điểm cập nhật được lưu cùng bản ghi đăng ký. |
 | BR13 | Một lớp học phần phải thuộc một học kỳ và một học phần xác định. |
 | BR14 | Lịch học của một lớp học phần phải tham chiếu phòng học và khung thời gian hợp lệ. |
-| BR15 | Học phí được tính theo số tín chỉ tính phí nhân với đơn giá tín chỉ áp dụng, cộng/trừ các khoản điều chỉnh hợp lệ nếu có. |
+| BR15 | Học phí được tính theo số tín chỉ tính phí nhân với đơn giá áp dụng tại thời điểm lập hóa đơn; chi tiết hóa đơn lưu ảnh chụp số tín chỉ, đơn giá và thành tiền để đối chiếu. |
 | BR16 | Người dùng chỉ được xem/sửa dữ liệu nằm trong phạm vi quyền được cấp; sinh viên chỉ xem dữ liệu cá nhân. |
 
 ## 8. Yêu cầu phi chức năng
@@ -248,3 +248,23 @@ Không tự ý đặt chính sách đào tạo khi chưa có quy định chính 
 ## 13. Lịch sử thay đổi
 - 1.0: Tạo bản phân tích nghiệp vụ đầu tiên; nội dung được nhóm duyệt.
 - 1.1: Chốt stack Java Swing, NetBeans, SQL Server, SSMS 22, JDBC; cập nhật kiến trúc ứng dụng, UC trọng tâm, yêu cầu phi chức năng và các câu hỏi mở cho phù hợp.
+
+
+## 14. Quyết định thiết kế cơ sở dữ liệu đã được duyệt
+
+Thiết kế cơ sở dữ liệu phiên bản hiện tại gồm 19 bảng, được mô tả đầy đủ tại `docs/02-thiet-ke-ERD.md`. Các quyết định chính:
+
+- Gộp vai trò vào trường `TaiKhoan.VaiTro`; ba giá trị được hỗ trợ là `QUAN_TRI`, `SINH_VIEN`, `GIANG_VIEN`.
+- Gộp thông tin năm học vào `HocKy.TenNamHoc`; không tạo bảng `NamHoc` riêng trong phạm vi thiết kế hiện tại.
+- Gộp điểm tổng kết vào `DangKyTinChi`; chỉ lưu một điểm tổng kết theo thang 0–10 cùng thời điểm và tài khoản cập nhật.
+- Đổi tên các bảng để dễ hiểu: `ChuongTrinhHoc`, `LopSinhVien`, `HocPhanChuongTrinh`, `LopTinChi`, `DangKyTinChi`, `DonGiaHocPhi`.
+- Sinh viên được đăng ký và hủy lớp tín chỉ. Đăng ký lại tạo bản ghi mới; bản ghi cũ được giữ với trạng thái `HUY`. Chỉ một đăng ký đang hoạt động cho mỗi cặp sinh viên – lớp tín chỉ.
+- Mỗi sinh viên có tối đa một hóa đơn mỗi học kỳ. Hóa đơn được lập bởi tài khoản quản trị viên và có các dòng `ChiTietHoaDon` để lưu học phần, số tín chỉ, đơn giá và thành tiền tại thời điểm lập.
+- Mỗi hóa đơn chỉ có tối đa một lần thanh toán; thanh toán phải bằng toàn bộ tổng tiền hóa đơn, không hỗ trợ thanh toán từng phần.
+- Hóa đơn đã phát hành không tự động thay đổi khi sinh viên hủy hoặc thay đổi đăng ký sau đó. Nếu cần điều chỉnh, quản trị viên thực hiện quy trình riêng và phải giữ nguyên hóa đơn gốc.
+- Các ràng buộc liên bảng như tổng hóa đơn bằng tổng chi tiết, sĩ số, trùng lịch và điều kiện tiên quyết phải được kiểm tra bằng tầng nghiệp vụ và/hoặc transaction phù hợp; không giả định rằng CHECK constraint đơn lẻ có thể bảo đảm các quy tắc này.
+
+## 15. Lịch sử thay đổi
+- 1.0: Tạo bản phân tích nghiệp vụ đầu tiên; nội dung được nhóm duyệt.
+- 1.1: Chốt stack Java Swing, NetBeans, SQL Server, SSMS 22, JDBC; cập nhật kiến trúc ứng dụng, UC trọng tâm, yêu cầu phi chức năng và các câu hỏi mở cho phù hợp.
+- 1.2: Đồng bộ phân tích nghiệp vụ với thiết kế CSDL 19 bảng đã được duyệt; làm rõ đăng ký lại sau khi hủy, lưu điểm tổng kết, lập hóa đơn chi tiết và thanh toán một lần đủ tiền.
