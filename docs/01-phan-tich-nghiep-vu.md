@@ -1,11 +1,11 @@
 # PHÂN TÍCH NGHIỆP VỤ
 ## Hệ thống quản lý đào tạo theo tín chỉ – Đề tài số 7
 
-- Phiên bản: 1.0
-- Trạng thái: Nội dung đã được nhóm duyệt; chờ xác nhận các chính sách đào tạo còn mở.
+- Phiên bản: 1.1
+- Trạng thái: Nội dung nghiệp vụ đã được nhóm duyệt; stack công nghệ đã được nhóm thống nhất; chờ xác nhận các chính sách đào tạo còn mở.
 - Phạm vi: Tổng quan, mục tiêu, phạm vi, tác nhân, yêu cầu chức năng, Use Case, quy tắc nghiệp vụ và yêu cầu phi chức năng.
 
-> Lưu ý: Đề tài số 7 đã được giảng viên giao chính thức. Java là lựa chọn Stack của nhóm, nhưng cần xác nhận riêng với giảng viên trước khi chốt công nghệ.
+> Stack đã thống nhất: Java Swing, Apache NetBeans, Microsoft SQL Server, SQL Server Management Studio (SSMS) 22 và JDBC. SSMS là công cụ quản lý; Microsoft SQL Server Database Engine mới là dịch vụ quản trị/lưu trữ dữ liệu.
 
 ## 1. Tổng quan
 
@@ -26,7 +26,7 @@ Xây dựng hệ thống tập trung để:
 2. Phát hiện và ngăn đăng ký các lớp học phần có lịch trùng.
 3. Bảo đảm sĩ số tối đa khi nhiều sinh viên đăng ký đồng thời.
 
-Ba vấn đề trên phải được xử lý và kiểm thử ở tầng dữ liệu/giao dịch, không chỉ kiểm tra ở giao diện.
+Ba vấn đề trên phải được xử lý và kiểm thử bằng ràng buộc dữ liệu, truy vấn và giao dịch SQL Server, phối hợp với tầng nghiệp vụ Java; không chỉ kiểm tra ở giao diện.
 
 ## 2. Phạm vi hệ thống
 
@@ -122,11 +122,11 @@ Bản đề xuất có 21 Use Case.
 - **Tiền điều kiện:** Sinh viên đã đăng nhập; lớp học phần thuộc đợt/học kỳ cho phép đăng ký.
 - **Luồng chính:**
   1. Sinh viên chọn lớp học phần.
-  2. Hệ thống kiểm tra lớp còn mở đăng ký.
+  2. Tầng nghiệp vụ Java kiểm tra lớp còn mở đăng ký.
   3. Hệ thống kiểm tra điều kiện học phần tiên quyết theo kết quả đã ghi nhận.
   4. Hệ thống kiểm tra sinh viên chưa đăng ký trùng lớp.
   5. Hệ thống kiểm tra lịch học không trùng với các lớp sinh viên đã đăng ký.
-  6. Hệ thống kiểm tra và giữ chỗ trong giới hạn sĩ số bằng thao tác giao dịch an toàn.
+  6. Tầng DAO gọi thao tác SQL Server trong transaction để kiểm tra/giữ chỗ an toàn.
   7. Hệ thống ghi nhận đăng ký và trả kết quả.
 - **Luồng thay thế/ngoại lệ:**
   - Không đạt tiên quyết: từ chối và thông báo lý do.
@@ -139,14 +139,14 @@ Bản đề xuất có 21 Use Case.
 ### UC15 – Hủy đăng ký học phần
 - **Tác nhân:** Sinh viên.
 - **Tiền điều kiện:** Có đăng ký của chính sinh viên và đang trong thời hạn được phép hủy.
-- **Luồng chính:** Chọn đăng ký, hệ thống kiểm tra điều kiện hủy, cập nhật trạng thái/hủy đăng ký và giải phóng chỗ trong cùng giao dịch.
+- **Luồng chính:** Chọn đăng ký, tầng nghiệp vụ kiểm tra điều kiện hủy, DAO cập nhật trạng thái/hủy đăng ký và giải phóng chỗ trong cùng giao dịch.
 - **Ngoại lệ:** Không có đăng ký, hết hạn hủy hoặc lớp không cho phép hủy.
 - **Hậu điều kiện:** Trạng thái đăng ký và số chỗ còn lại nhất quán.
 
 ### UC17 – Nhập/cập nhật điểm
 - **Tác nhân:** Giảng viên.
 - **Tiền điều kiện:** Giảng viên được phân công lớp học phần.
-- **Luồng chính:** Chọn lớp, chọn sinh viên, nhập điểm theo thang điểm được cấu hình, lưu và ghi nhận lịch sử thay đổi.
+- **Luồng chính:** Chọn lớp, chọn sinh viên, nhập điểm theo thang điểm được cấu hình, tầng nghiệp vụ kiểm tra quyền và dữ liệu, DAO lưu điểm và lịch sử thay đổi.
 - **Ngoại lệ:** Không có quyền, sinh viên không thuộc lớp, điểm ngoài miền hợp lệ.
 - **Hậu điều kiện:** Điểm hợp lệ được lưu và có dấu vết cập nhật.
 
@@ -183,43 +183,58 @@ Bản đề xuất có 21 Use Case.
 | Mã | Yêu cầu |
 |---|---|
 | NFR01 | Bảo mật mật khẩu: không lưu mật khẩu dạng văn bản thuần. |
-| NFR02 | Phân quyền theo vai trò và kiểm tra quyền ở phía máy chủ. |
-| NFR03 | Tính toàn vẹn: khóa, ràng buộc và giao dịch phải ngăn dữ liệu sai/lệch. |
+| NFR02 | Phân quyền theo vai trò; kiểm tra quyền tại tầng nghiệp vụ Java và giới hạn truy cập dữ liệu tương ứng. |
+| NFR03 | Tính toàn vẹn: khóa, ràng buộc và giao dịch SQL Server phải ngăn dữ liệu sai/lệch. |
 | NFR04 | Tính nhất quán khi đăng ký đồng thời: không vượt sĩ số và không tạo đăng ký trùng. |
-| NFR05 | Dễ bảo trì: tách lớp giao diện, nghiệp vụ và truy cập dữ liệu. |
-| NFR06 | Có migration để tái tạo cấu trúc CSDL nhất quán trên môi trường mới. |
-| NFR07 | Có kiểm thử tự động cho nghiệp vụ chính và các tình huống lỗi. |
+| NFR05 | Dễ bảo trì: tách lớp giao diện, điều phối/nghiệp vụ, model và truy cập dữ liệu. |
+| NFR06 | Có các file script SQL để tạo, cập nhật cấu trúc CSDL và dữ liệu khởi tạo nhất quán trên môi trường mới. |
+| NFR07 | Có kiểm thử cho nghiệp vụ chính và các tình huống lỗi. |
 | NFR08 | Có quy trình backup/restore và hướng dẫn chạy dự án. |
 | NFR09 | Ghi log các lỗi và thao tác quan trọng, tránh ghi thông tin bí mật. |
 | NFR10 | Giao diện tiếng Việt, thông báo lỗi rõ ràng và dễ sử dụng. |
 
-## 9. Ma trận truy vết nghiệp vụ trọng tâm
+## 9. Kiến trúc ứng dụng dự kiến
+
+Ứng dụng desktop Java Swing được chia thành các tầng để dễ học, phát triển nhóm và bảo trì:
+
+| Tầng | Trách nhiệm | Công nghệ/thành phần |
+|---|---|---|
+| View | Hiển thị màn hình, nhận thao tác người dùng | Java Swing (JFrame, JPanel, JTable, dialog...) |
+| Controller | Tiếp nhận sự kiện và điều phối luồng xử lý | Các lớp Controller hoặc listener |
+| Model | Biểu diễn đối tượng nghiệp vụ/dữ liệu | Các lớp Java như SinhVien, HocPhan, LopHocPhan |
+| DAO | Đọc/ghi dữ liệu, dùng PreparedStatement và quản lý transaction | JDBC, Microsoft SQL Server JDBC Driver |
+| Database | Lưu trữ, khóa, ràng buộc, view/procedure khi cần | Microsoft SQL Server |
+
+Quy ước: View không viết câu SQL trực tiếp. View gọi Controller; Controller sử dụng lớp nghiệp vụ/DAO phù hợp. DAO chịu trách nhiệm truy cập SQL Server qua JDBC. Các nghiệp vụ quan trọng phải được kiểm tra ở tầng nghiệp vụ và bảo vệ thêm bằng ràng buộc/giao dịch ở CSDL khi thích hợp.
+
+## 10. Ma trận truy vết nghiệp vụ trọng tâm
 
 | Vấn đề | Use Case | Quy tắc | Hướng kiểm soát dự kiến |
 |---|---|---|---|
-| Tiên quyết | UC14 | BR06 | Truy vấn kiểm tra kết quả học phần tiên quyết trong giao dịch đăng ký. |
-| Trùng lịch | UC14 | BR07 | Kiểm tra giao nhau giữa các khoảng lịch đã đăng ký và lịch lớp mới. |
-| Sĩ số đồng thời | UC14 | BR08, BR09 | Transaction kết hợp khóa phù hợp/cập nhật có điều kiện; kiểm thử nhiều phiên đồng thời. |
+| Tiên quyết | UC14 | BR06 | Tầng nghiệp vụ truy vấn kết quả học phần tiên quyết trước khi ghi nhận đăng ký. |
+| Trùng lịch | UC14 | BR07 | Truy vấn SQL kiểm tra giao nhau giữa các khoảng lịch đã đăng ký và lịch lớp mới. |
+| Sĩ số đồng thời | UC14 | BR08, BR09 | Transaction SQL Server kết hợp khóa phù hợp/cập nhật có điều kiện; kiểm thử nhiều phiên đồng thời. |
 | Đăng ký trùng | UC14 | BR04 | UNIQUE trên cặp sinh viên – lớp học phần. |
-| Phân quyền nhập điểm | UC17 | BR11, BR12 | Kiểm tra quyền ở backend và lưu nhật ký thay đổi. |
+| Phân quyền nhập điểm | UC17 | BR11, BR12 | Controller/tầng nghiệp vụ kiểm tra phân công; lưu nhật ký thay đổi ở CSDL. |
 | Học phí | UC19, UC20 | BR15 | Lưu đơn giá có hiệu lực theo thời gian/học kỳ và truy vết phép tính. |
 
-## 10. Giả định và vấn đề cần xác nhận
+## 11. Giả định và vấn đề cần xác nhận
 
 Không tự ý đặt chính sách đào tạo khi chưa có quy định chính thức. Các điểm sau cần nhóm/giảng viên xác nhận trước khi khóa thiết kế dữ liệu:
 
-1. Stack Java có được giảng viên chấp thuận cho nhóm không; hệ quản trị CSDL được phép chọn là PostgreSQL hay phải dùng hệ khác?
-2. Điều kiện tiên quyết là đã học, đã đạt điểm tối thiểu, hay được phép học đồng thời một số trường hợp?
-3. Có cho phép đăng ký lại học phần đã đạt không? Cách tính GPA khi học lại thế nào?
-4. Có giới hạn số tín chỉ tối thiểu/tối đa mỗi học kỳ không?
-5. Lịch học được biểu diễn theo tiết, giờ bắt đầu/kết thúc hay ca học? Có lịch học nhiều buổi/tuần không?
-6. Quy tắc hủy đăng ký và thời hạn thêm/bớt học phần là gì?
-7. Đơn giá tín chỉ khác nhau theo ngành, loại học phần hoặc năm học không?
-8. Công thức điểm tổng kết, thang điểm và quy tắc làm tròn cụ thể?
-9. Có cần quản lý miễn giảm học phí, học bổng, học phí nợ hoặc hoàn phí không?
-10. Có yêu cầu nhiều cơ sở/khu vực, chương trình liên ngành hoặc học phần tương đương không?
+1. Có yêu cầu phiên bản Java cụ thể không (ví dụ JDK 17 hay 21) và phiên bản NetBeans nào được dùng?
+2. Phiên bản SQL Server Database Engine nào sẽ được cài trên máy chạy CSDL? SSMS 22 đã được thống nhất là công cụ quản lý.
+3. Điều kiện tiên quyết là đã học, đã đạt điểm tối thiểu, hay được phép học đồng thời một số trường hợp?
+4. Có cho phép đăng ký lại học phần đã đạt không? Cách tính GPA khi học lại thế nào?
+5. Có giới hạn số tín chỉ tối thiểu/tối đa mỗi học kỳ không?
+6. Lịch học được biểu diễn theo tiết, giờ bắt đầu/kết thúc hay ca học? Có lịch học nhiều buổi/tuần không?
+7. Quy tắc hủy đăng ký và thời hạn thêm/bớt học phần là gì?
+8. Đơn giá tín chỉ khác nhau theo ngành, loại học phần hoặc năm học không?
+9. Công thức điểm tổng kết, thang điểm và quy tắc làm tròn cụ thể?
+10. Có cần quản lý miễn giảm học phí, học bổng, học phí nợ hoặc hoàn phí không?
+11. Có yêu cầu nhiều cơ sở/khu vực, chương trình liên ngành hoặc học phần tương đương không?
 
-## 11. Tiêu chí nghiệm thu phần phân tích
+## 12. Tiêu chí nghiệm thu phần phân tích
 
 - [ ] Có ít nhất 3 tác nhân.
 - [ ] Có ít nhất 15 Use Case.
@@ -230,5 +245,6 @@ Không tự ý đặt chính sách đào tạo khi chưa có quy định chính 
 - [ ] Các giả định/chính sách chưa rõ được ghi thành câu hỏi mở.
 - [ ] Nhóm và giảng viên xác nhận phạm vi trước khi chuyển sang thiết kế ERD.
 
-## 12. Lịch sử thay đổi
+## 13. Lịch sử thay đổi
 - 1.0: Tạo bản phân tích nghiệp vụ đầu tiên; nội dung được nhóm duyệt.
+- 1.1: Chốt stack Java Swing, NetBeans, SQL Server, SSMS 22, JDBC; cập nhật kiến trúc ứng dụng, UC trọng tâm, yêu cầu phi chức năng và các câu hỏi mở cho phù hợp.
