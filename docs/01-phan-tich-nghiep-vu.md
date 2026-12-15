@@ -1,0 +1,234 @@
+# PHÂN TÍCH NGHIỆP VỤ
+## Hệ thống quản lý đào tạo theo tín chỉ – Đề tài số 7
+
+- Phiên bản: 1.0
+- Trạng thái: Nội dung đã được nhóm duyệt; chờ xác nhận các chính sách đào tạo còn mở.
+- Phạm vi: Tổng quan, mục tiêu, phạm vi, tác nhân, yêu cầu chức năng, Use Case, quy tắc nghiệp vụ và yêu cầu phi chức năng.
+
+> Lưu ý: Đề tài số 7 đã được giảng viên giao chính thức. Java là lựa chọn Stack của nhóm, nhưng cần xác nhận riêng với giảng viên trước khi chốt công nghệ.
+
+## 1. Tổng quan
+
+### 1.1. Bối cảnh
+Cơ sở đào tạo tổ chức hoạt động học tập theo hệ thống tín chỉ. Hoạt động này liên quan đến chương trình đào tạo, học phần, học kỳ, lớp học phần, lịch học, đăng ký của sinh viên, kết quả học tập và học phí. Dữ liệu có quan hệ chặt chẽ; các thao tác đăng ký có thể diễn ra đồng thời nên cần bảo đảm tính nhất quán.
+
+### 1.2. Mục tiêu
+Xây dựng hệ thống tập trung để:
+- Quản lý danh mục đào tạo và chương trình đào tạo.
+- Quản lý học kỳ, lớp học phần, giảng viên phụ trách và lịch học.
+- Tiếp nhận và kiểm tra đăng ký học phần của sinh viên.
+- Quản lý kết quả học tập.
+- Theo dõi học phí theo số tín chỉ và đơn giá được cấu hình.
+- Cung cấp tra cứu, thống kê và báo cáo phục vụ các vai trò liên quan.
+
+### 1.3. Vấn đề CSDL trọng tâm
+1. Kiểm tra điều kiện học phần tiên quyết khi đăng ký.
+2. Phát hiện và ngăn đăng ký các lớp học phần có lịch trùng.
+3. Bảo đảm sĩ số tối đa khi nhiều sinh viên đăng ký đồng thời.
+
+Ba vấn đề trên phải được xử lý và kiểm thử ở tầng dữ liệu/giao dịch, không chỉ kiểm tra ở giao diện.
+
+## 2. Phạm vi hệ thống
+
+### 2.1. Trong phạm vi
+- Tài khoản và phân quyền người dùng.
+- Quản lý khoa, ngành, lớp hành chính, sinh viên và giảng viên.
+- Quản lý học phần, số tín chỉ và quan hệ tiên quyết.
+- Quản lý chương trình đào tạo và các học phần thuộc chương trình.
+- Quản lý học kỳ, lớp học phần, sĩ số, lịch học và phòng học.
+- Đăng ký, hủy đăng ký học phần.
+- Kiểm tra tiên quyết, trùng lịch và sĩ số.
+- Nhập, cập nhật, tra cứu kết quả học tập.
+- Tính và theo dõi học phí, hóa đơn và thanh toán.
+- Thống kê, báo cáo và tra cứu theo quyền.
+
+### 2.2. Ngoài phạm vi phiên bản đồ án
+- Cổng thanh toán ngân hàng thực tế.
+- Ứng dụng di động native.
+- Tích hợp hệ thống định danh/SSO của trường.
+- Đồng bộ dữ liệu trực tiếp với hệ thống quản lý đào tạo đang vận hành của trường.
+- Xếp lịch tự động bằng thuật toán tối ưu.
+
+Các nội dung ngoài phạm vi có thể được xem xét nếu giảng viên yêu cầu hoặc thời gian cho phép; không được coi là chức năng đã cam kết.
+
+## 3. Tác nhân
+
+| Mã | Tác nhân | Mô tả và quyền chính |
+|---|---|---|
+| ACT01 | Quản trị viên/Phòng đào tạo | Quản lý danh mục, chương trình, học kỳ, lớp học phần, lịch, đợt đăng ký và tra cứu báo cáo. |
+| ACT02 | Giảng viên | Xem lớp được phân công, danh sách sinh viên và nhập/cập nhật điểm trong phạm vi được giao. |
+| ACT03 | Sinh viên | Xem chương trình, học phần, lịch học; đăng ký/hủy lớp học phần; xem kết quả và học phí của bản thân. |
+
+Ghi chú: Quản trị viên và nhân sự phòng đào tạo đang được gộp thành một tác nhân nghiệp vụ để giữ phạm vi đồ án vừa sức. Có thể tách vai trò khi đặc tả phân quyền chi tiết.
+
+## 4. Yêu cầu chức năng
+
+| Mã | Nhóm | Yêu cầu |
+|---|---|---|
+| FR01 | Tài khoản | Người dùng đăng nhập và đăng xuất. |
+| FR02 | Phân quyền | Hệ thống giới hạn chức năng và dữ liệu theo vai trò. |
+| FR03 | Danh mục | Quản trị viên quản lý khoa, ngành và lớp hành chính. |
+| FR04 | Sinh viên | Quản trị viên thêm, sửa, tra cứu thông tin sinh viên. |
+| FR05 | Giảng viên | Quản trị viên quản lý thông tin giảng viên. |
+| FR06 | Học phần | Quản trị viên quản lý mã, tên và số tín chỉ học phần. |
+| FR07 | Tiên quyết | Quản trị viên khai báo quan hệ học phần tiên quyết. |
+| FR08 | Chương trình | Quản trị viên quản lý chương trình đào tạo theo ngành/khóa áp dụng. |
+| FR09 | Cấu trúc chương trình | Quản trị viên gán học phần vào chương trình và phân loại bắt buộc/tự chọn. |
+| FR10 | Học kỳ | Quản trị viên tạo và quản lý học kỳ, năm học và thời gian liên quan. |
+| FR11 | Lớp học phần | Quản trị viên mở lớp học phần, gán giảng viên và đặt sĩ số tối đa. |
+| FR12 | Lịch học | Quản trị viên khai báo lịch học, phòng học cho lớp học phần. |
+| FR13 | Đăng ký | Sinh viên xem các lớp học phần được phép đăng ký trong đợt mở. |
+| FR14 | Kiểm tra đăng ký | Hệ thống kiểm tra tiên quyết, trùng lịch, trạng thái lớp và sĩ số trước khi ghi nhận. |
+| FR15 | Hủy đăng ký | Sinh viên hủy đăng ký khi đáp ứng điều kiện và thời hạn cho phép. |
+| FR16 | Danh sách lớp | Giảng viên và quản trị viên xem danh sách sinh viên đã đăng ký theo quyền. |
+| FR17 | Điểm | Giảng viên nhập và cập nhật điểm cho lớp được phân công. |
+| FR18 | Tra cứu kết quả | Sinh viên xem kết quả học tập của bản thân. |
+| FR19 | Học phí | Hệ thống tính khoản học phí theo số tín chỉ và đơn giá có hiệu lực. |
+| FR20 | Thanh toán | Quản trị viên ghi nhận thanh toán và tra cứu công nợ/lịch sử thanh toán. |
+| FR21 | Báo cáo | Quản trị viên thống kê đăng ký, sĩ số, kết quả học tập và học phí. |
+
+## 5. Danh sách Use Case
+
+Bản đề xuất có 21 Use Case.
+
+| Mã | Use Case | Tác nhân chính | Kết quả |
+|---|---|---|---|
+| UC01 | Đăng nhập | Cả 3 tác nhân | Người dùng vào hệ thống theo vai trò. |
+| UC02 | Đăng xuất | Cả 3 tác nhân | Kết thúc phiên làm việc. |
+| UC03 | Quản lý danh mục khoa/ngành/lớp | Quản trị viên | Danh mục được cập nhật. |
+| UC04 | Quản lý sinh viên | Quản trị viên | Hồ sơ sinh viên được quản lý. |
+| UC05 | Quản lý giảng viên | Quản trị viên | Hồ sơ giảng viên được quản lý. |
+| UC06 | Quản lý học phần | Quản trị viên | Danh mục học phần được cập nhật. |
+| UC07 | Khai báo học phần tiên quyết | Quản trị viên | Quan hệ tiên quyết được lưu. |
+| UC08 | Quản lý chương trình đào tạo | Quản trị viên | Chương trình đào tạo được cập nhật. |
+| UC09 | Gán học phần vào chương trình | Quản trị viên | Cấu trúc chương trình được xác định. |
+| UC10 | Quản lý học kỳ | Quản trị viên | Học kỳ được tạo/cập nhật. |
+| UC11 | Mở lớp học phần | Quản trị viên | Lớp học phần được mở. |
+| UC12 | Xếp lịch và phòng học | Quản trị viên | Lịch/phòng được gán cho lớp. |
+| UC13 | Tra cứu lớp học phần mở | Sinh viên | Sinh viên xem lớp có thể đăng ký. |
+| UC14 | Đăng ký học phần | Sinh viên | Đăng ký được ghi nhận hoặc bị từ chối kèm lý do. |
+| UC15 | Hủy đăng ký học phần | Sinh viên | Đăng ký được hủy hợp lệ. |
+| UC16 | Xem danh sách lớp học phần | Giảng viên | Danh sách sinh viên được hiển thị. |
+| UC17 | Nhập/cập nhật điểm | Giảng viên | Điểm được lưu theo quyền. |
+| UC18 | Xem kết quả học tập | Sinh viên | Kết quả cá nhân được hiển thị. |
+| UC19 | Tính và xem học phí | Sinh viên, Quản trị viên | Khoản phải thu được xác định. |
+| UC20 | Ghi nhận thanh toán | Quản trị viên | Thanh toán được ghi nhận. |
+| UC21 | Xem báo cáo đào tạo | Quản trị viên | Báo cáo được tổng hợp. |
+
+## 6. Đặc tả các Use Case trọng tâm
+
+### UC14 – Đăng ký học phần
+- **Tác nhân:** Sinh viên.
+- **Tiền điều kiện:** Sinh viên đã đăng nhập; lớp học phần thuộc đợt/học kỳ cho phép đăng ký.
+- **Luồng chính:**
+  1. Sinh viên chọn lớp học phần.
+  2. Hệ thống kiểm tra lớp còn mở đăng ký.
+  3. Hệ thống kiểm tra điều kiện học phần tiên quyết theo kết quả đã ghi nhận.
+  4. Hệ thống kiểm tra sinh viên chưa đăng ký trùng lớp.
+  5. Hệ thống kiểm tra lịch học không trùng với các lớp sinh viên đã đăng ký.
+  6. Hệ thống kiểm tra và giữ chỗ trong giới hạn sĩ số bằng thao tác giao dịch an toàn.
+  7. Hệ thống ghi nhận đăng ký và trả kết quả.
+- **Luồng thay thế/ngoại lệ:**
+  - Không đạt tiên quyết: từ chối và thông báo lý do.
+  - Trùng lịch: từ chối.
+  - Lớp đã đủ sĩ số: từ chối.
+  - Lớp đóng đăng ký hoặc ngoài thời hạn: từ chối.
+  - Lỗi giao dịch: rollback, không để lại đăng ký dở dang.
+- **Hậu điều kiện:** Có đúng một bản ghi đăng ký hợp lệ; sĩ số không vượt giới hạn.
+
+### UC15 – Hủy đăng ký học phần
+- **Tác nhân:** Sinh viên.
+- **Tiền điều kiện:** Có đăng ký của chính sinh viên và đang trong thời hạn được phép hủy.
+- **Luồng chính:** Chọn đăng ký, hệ thống kiểm tra điều kiện hủy, cập nhật trạng thái/hủy đăng ký và giải phóng chỗ trong cùng giao dịch.
+- **Ngoại lệ:** Không có đăng ký, hết hạn hủy hoặc lớp không cho phép hủy.
+- **Hậu điều kiện:** Trạng thái đăng ký và số chỗ còn lại nhất quán.
+
+### UC17 – Nhập/cập nhật điểm
+- **Tác nhân:** Giảng viên.
+- **Tiền điều kiện:** Giảng viên được phân công lớp học phần.
+- **Luồng chính:** Chọn lớp, chọn sinh viên, nhập điểm theo thang điểm được cấu hình, lưu và ghi nhận lịch sử thay đổi.
+- **Ngoại lệ:** Không có quyền, sinh viên không thuộc lớp, điểm ngoài miền hợp lệ.
+- **Hậu điều kiện:** Điểm hợp lệ được lưu và có dấu vết cập nhật.
+
+### UC19 – Tính và xem học phí
+- **Tác nhân:** Sinh viên, Quản trị viên.
+- **Tiền điều kiện:** Có dữ liệu đăng ký và đơn giá tín chỉ áp dụng.
+- **Luồng chính:** Hệ thống xác định các học phần tính phí, lấy đơn giá có hiệu lực, tính tổng phải thu và hiển thị chi tiết.
+- **Ngoại lệ:** Chưa cấu hình đơn giá hoặc dữ liệu đăng ký chưa chốt.
+- **Hậu điều kiện:** Kết quả tính có thể truy vết theo học kỳ và đơn giá.
+
+## 7. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+|---|---|
+| BR01 | Mỗi sinh viên có một mã sinh viên duy nhất. |
+| BR02 | Mỗi giảng viên có một mã giảng viên duy nhất. |
+| BR03 | Mỗi học phần có một mã học phần duy nhất và số tín chỉ phải thuộc miền giá trị hợp lệ. |
+| BR04 | Một sinh viên chỉ được đăng ký một lần vào cùng một lớp học phần. |
+| BR05 | Chỉ được đăng ký lớp học phần đang mở và trong thời gian đăng ký cho phép. |
+| BR06 | Sinh viên phải đáp ứng các học phần tiên quyết đã khai báo trước khi đăng ký học phần yêu cầu. |
+| BR07 | Sinh viên không được có hai lớp học phần có khoảng thời gian học giao nhau trong cùng thời điểm. |
+| BR08 | Số sinh viên đăng ký hợp lệ của lớp học phần không được vượt sĩ số tối đa. |
+| BR09 | Việc kiểm tra sĩ số và ghi nhận đăng ký phải an toàn khi có nhiều yêu cầu đồng thời; không được vượt sĩ số do race condition. |
+| BR10 | Hủy đăng ký chỉ được chấp nhận khi còn trong thời hạn và trạng thái cho phép hủy. |
+| BR11 | Chỉ giảng viên được phân công mới được nhập/cập nhật điểm của lớp học phần đó. |
+| BR12 | Điểm phải nằm trong thang điểm được nhà trường cấu hình; thay đổi điểm phải có lịch sử kiểm toán. |
+| BR13 | Một lớp học phần phải thuộc một học kỳ và một học phần xác định. |
+| BR14 | Lịch học của một lớp học phần phải tham chiếu phòng học và khung thời gian hợp lệ. |
+| BR15 | Học phí được tính theo số tín chỉ tính phí nhân với đơn giá tín chỉ áp dụng, cộng/trừ các khoản điều chỉnh hợp lệ nếu có. |
+| BR16 | Người dùng chỉ được xem/sửa dữ liệu nằm trong phạm vi quyền được cấp; sinh viên chỉ xem dữ liệu cá nhân. |
+
+## 8. Yêu cầu phi chức năng
+
+| Mã | Yêu cầu |
+|---|---|
+| NFR01 | Bảo mật mật khẩu: không lưu mật khẩu dạng văn bản thuần. |
+| NFR02 | Phân quyền theo vai trò và kiểm tra quyền ở phía máy chủ. |
+| NFR03 | Tính toàn vẹn: khóa, ràng buộc và giao dịch phải ngăn dữ liệu sai/lệch. |
+| NFR04 | Tính nhất quán khi đăng ký đồng thời: không vượt sĩ số và không tạo đăng ký trùng. |
+| NFR05 | Dễ bảo trì: tách lớp giao diện, nghiệp vụ và truy cập dữ liệu. |
+| NFR06 | Có migration để tái tạo cấu trúc CSDL nhất quán trên môi trường mới. |
+| NFR07 | Có kiểm thử tự động cho nghiệp vụ chính và các tình huống lỗi. |
+| NFR08 | Có quy trình backup/restore và hướng dẫn chạy dự án. |
+| NFR09 | Ghi log các lỗi và thao tác quan trọng, tránh ghi thông tin bí mật. |
+| NFR10 | Giao diện tiếng Việt, thông báo lỗi rõ ràng và dễ sử dụng. |
+
+## 9. Ma trận truy vết nghiệp vụ trọng tâm
+
+| Vấn đề | Use Case | Quy tắc | Hướng kiểm soát dự kiến |
+|---|---|---|---|
+| Tiên quyết | UC14 | BR06 | Truy vấn kiểm tra kết quả học phần tiên quyết trong giao dịch đăng ký. |
+| Trùng lịch | UC14 | BR07 | Kiểm tra giao nhau giữa các khoảng lịch đã đăng ký và lịch lớp mới. |
+| Sĩ số đồng thời | UC14 | BR08, BR09 | Transaction kết hợp khóa phù hợp/cập nhật có điều kiện; kiểm thử nhiều phiên đồng thời. |
+| Đăng ký trùng | UC14 | BR04 | UNIQUE trên cặp sinh viên – lớp học phần. |
+| Phân quyền nhập điểm | UC17 | BR11, BR12 | Kiểm tra quyền ở backend và lưu nhật ký thay đổi. |
+| Học phí | UC19, UC20 | BR15 | Lưu đơn giá có hiệu lực theo thời gian/học kỳ và truy vết phép tính. |
+
+## 10. Giả định và vấn đề cần xác nhận
+
+Không tự ý đặt chính sách đào tạo khi chưa có quy định chính thức. Các điểm sau cần nhóm/giảng viên xác nhận trước khi khóa thiết kế dữ liệu:
+
+1. Stack Java có được giảng viên chấp thuận cho nhóm không; hệ quản trị CSDL được phép chọn là PostgreSQL hay phải dùng hệ khác?
+2. Điều kiện tiên quyết là đã học, đã đạt điểm tối thiểu, hay được phép học đồng thời một số trường hợp?
+3. Có cho phép đăng ký lại học phần đã đạt không? Cách tính GPA khi học lại thế nào?
+4. Có giới hạn số tín chỉ tối thiểu/tối đa mỗi học kỳ không?
+5. Lịch học được biểu diễn theo tiết, giờ bắt đầu/kết thúc hay ca học? Có lịch học nhiều buổi/tuần không?
+6. Quy tắc hủy đăng ký và thời hạn thêm/bớt học phần là gì?
+7. Đơn giá tín chỉ khác nhau theo ngành, loại học phần hoặc năm học không?
+8. Công thức điểm tổng kết, thang điểm và quy tắc làm tròn cụ thể?
+9. Có cần quản lý miễn giảm học phí, học bổng, học phí nợ hoặc hoàn phí không?
+10. Có yêu cầu nhiều cơ sở/khu vực, chương trình liên ngành hoặc học phần tương đương không?
+
+## 11. Tiêu chí nghiệm thu phần phân tích
+
+- [ ] Có ít nhất 3 tác nhân.
+- [ ] Có ít nhất 15 Use Case.
+- [ ] Có ít nhất 10 quy tắc nghiệp vụ đánh mã BR.
+- [ ] Mỗi Use Case trọng tâm có tiền điều kiện, luồng chính, ngoại lệ và hậu điều kiện.
+- [ ] Ba thách thức riêng của đề tài (tiên quyết, trùng lịch, sĩ số đồng thời) được mô tả rõ.
+- [ ] Có yêu cầu phi chức năng.
+- [ ] Các giả định/chính sách chưa rõ được ghi thành câu hỏi mở.
+- [ ] Nhóm và giảng viên xác nhận phạm vi trước khi chuyển sang thiết kế ERD.
+
+## 12. Lịch sử thay đổi
+- 1.0: Tạo bản phân tích nghiệp vụ đầu tiên; nội dung được nhóm duyệt.
