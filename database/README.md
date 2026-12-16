@@ -26,6 +26,8 @@
 
 `cap-nhat-nhom-hoc-phan.sql` là script cập nhật từ một thay đổi trước đây. Không đưa vào thứ tự chạy mặc định. Đọc kỹ nội dung, backup và xác định trạng thái dữ liệu trước khi quyết định chạy.
 
+14. `performance/README.md` và `performance/01-benchmark-truoc-sau-index.sql` — chỉ dùng trên database thử nghiệm có cùng bộ dữ liệu; đo Q06, Q09, Q11 trước/sau index. Phải thu thập baseline trước khi áp dụng index; không có số liệu mẫu được điền sẵn.
+
 ## 2. Quy tắc an toàn
 
 - Backup database trước mọi thay đổi cấu trúc hoặc dữ liệu.
