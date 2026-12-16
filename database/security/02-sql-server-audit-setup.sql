@@ -62,3 +62,21 @@ SELECT name, status_desc, audit_file_path
 FROM sys.dm_server_audit_status
 WHERE name = N'Audit_QuanLyDaoTaoTinChi';
 GO
+
+/* Doc cac su kien audit do trigger dang ky ghi ra file.
+   Neu ban da doi @AuditFilePath, hay doi duong dan o tham so dau tien ben duoi. */
+SELECT
+    event_time,
+    server_principal_name,
+    database_name,
+    user_defined_event_id,
+    user_defined_information
+FROM sys.fn_get_audit_file
+(
+    N'C:\\SQLServerAudit\\*.sqlaudit',
+    DEFAULT,
+    DEFAULT
+)
+WHERE user_defined_event_id = 1201
+ORDER BY event_time DESC;
+GO
