@@ -22,6 +22,8 @@
 | Dữ liệu mẫu cơ sở | Đã chạy thành công theo xác nhận trước đó | database/du-lieu-mau.sql; 6 tài khoản, 3 SV, 2 GV, 5 học phần, 4 lớp tín chỉ, 5 đăng ký, 2 hóa đơn, 3 chi tiết hóa đơn, 1 thanh toán |
 | JDBC SQL Server | Kết nối thành công theo xác nhận trước đó | Maven trên NetBeans 31; mssql-jdbc 13.6.3.jre11; Windows integrated authentication; DBConnection và TestConnection |
 | Phân tích phụ thuộc hàm và 3NF | Đã tạo tài liệu phân tích v0.1 | docs/03-phan-tich-chuan-hoa-3nf.md; có ma trận 19 bảng, chứng minh trên SinhVien, LopTinChi, DonGiaHocPhi, HocPhanChuongTrinh, TaiKhoan; ghi nhận thuộc tính dẫn xuất và giới hạn DDL |
+| Kiểm kê mã nguồn Java trên GitHub | Chưa có dự án Java trong cấu trúc repository đã kiểm tra | Ghi nhận tại docs/noi-bo/kiem-ke-repository-va-ma-nguon.md; chưa kết luận về dự án NetBeans lưu cục bộ |
+| Script diagnostics dữ liệu | Đã tạo, chưa chạy xác minh trong đợt này | database/diagnostics/01-kiem-tra-toan-ven-du-lieu.sql; chỉ đọc, kiểm tra sĩ số, hóa đơn, thanh toán, lịch học, đơn giá và một số bất thường |
 | Word/PDF report | Đã có Word bản nháp 0.1 ở phiên làm việc | Bản nháp cục bộ chưa phải final; cần đồng bộ file vào repo khi công cụ tạo/tải file khả dụng; PDF 30–50 trang chưa hoàn thành |
 
 ## 3. Checklist theo yêu cầu giảng viên
