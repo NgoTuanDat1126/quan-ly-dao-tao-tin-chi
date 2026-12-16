@@ -24,6 +24,7 @@
 | Phân tích phụ thuộc hàm và 3NF | Đã tạo tài liệu phân tích v0.1 | docs/03-phan-tich-chuan-hoa-3nf.md; có ma trận 19 bảng, chứng minh trên SinhVien, LopTinChi, DonGiaHocPhi, HocPhanChuongTrinh, TaiKhoan; ghi nhận thuộc tính dẫn xuất và giới hạn DDL |
 | Kiểm kê mã nguồn Java trên GitHub | Chưa có dự án Java trong cấu trúc repository đã kiểm tra | Ghi nhận tại docs/noi-bo/kiem-ke-repository-va-ma-nguon.md; chưa kết luận về dự án NetBeans lưu cục bộ |
 | SQL objects | Đã viết bản đầu, chưa kiểm thử trên SQL Server | 4 views, 2 functions, 4 procedures, 3 triggers, 7 nonclustered indexes, 5 database roles; xem database/README.md |
+| Kiểm tra cấu trúc/tính toàn vẹn SQL | Đã viết 23 smoke assertions, chưa chạy | database/tests/01-kiem-tra-cau-truc-va-toan-ven.sql; chỉ ghi vào bảng tạm, chưa thay cho 15 automated tests Java/Testcontainers |
 | Truy vấn và diagnostics | Đã viết, chưa chạy xác minh trong đợt này | database/queries/01-truy-van-nghiep-vu.sql có 22 truy vấn; database/diagnostics/01-kiem-tra-toan-ven-du-lieu.sql chỉ đọc |
 | Word/PDF report | Đã có Word bản nháp 0.1 ở phiên làm việc | Bản nháp cục bộ chưa phải final; cần đồng bộ file vào repo khi công cụ tạo/tải file khả dụng; PDF 30–50 trang chưa hoàn thành |
 
