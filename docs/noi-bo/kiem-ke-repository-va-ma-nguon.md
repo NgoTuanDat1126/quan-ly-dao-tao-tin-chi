@@ -43,3 +43,11 @@ Không thấy thư mục mã nguồn Java như `src/`, `pom.xml`, `build.xml`, h
 2. Viết stored procedure khi đầu vào và quy tắc nghiệp vụ đã xác định; để chính sách chưa rõ ở trạng thái chờ xác nhận.
 3. Đối với Java, chờ đúng dự án NetBeans hiện có để kiểm tra package, Maven/Ant, JDBC, màn hình và DAO. Không thay thế dự án gốc bằng mã giả định.
 4. Chỉ đưa các kết quả thực sự chạy được và có bằng chứng vào khu vực báo cáo.
+
+
+## 5. Các giới hạn của SQL nghiệp vụ bản đầu
+- Hai procedure đăng ký/hủy đồng bộ theo sinh viên; procedure đăng ký đồng bộ thêm theo lớp để bảo vệ sĩ số khi nhiều yêu cầu chạy đồng thời qua các procedure này.
+- Kiểm tra học phần tiên quyết chưa được đưa vào procedure vì chưa có ngưỡng điểm đạt được duyệt.
+- Procedure lập hóa đơn chụp tín chỉ và đơn giá tại thời điểm lập; khóa các dòng đăng ký/đơn giá trong transaction để giảm nguy cơ snapshot lệch do cập nhật đồng thời.
+- Hóa đơn tổng tiền bằng 0 đang bị từ chối vì bảng ThanhToan yêu cầu SoTien > 0; cần xác nhận cách xử lý miễn phí/miễn giảm trước khi mở rộng.
+- Chưa chạy các script views/functions/procedures/diagnostics trên SQL Server trong đợt này; không được báo cáo là đã kiểm thử.
