@@ -73,7 +73,7 @@ SELECT
     user_defined_information
 FROM sys.fn_get_audit_file
 (
-    N'C:\\SQLServerAudit\\*.sqlaudit',
+    N'C:\SQLServerAudit\*.sqlaudit',
     DEFAULT,
     DEFAULT
 )
