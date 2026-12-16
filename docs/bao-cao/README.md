@@ -7,8 +7,6 @@ Chỉ đưa vào đây tài liệu đã được duyệt về mặt nội dung v
 ## Báo cáo tiến độ
 
 - [Ma trận đối chiếu yêu cầu và minh chứng](ma-tran-doi-chieu-yeu-cau-va-minh-chung.md) — bảng truy vết từng tiêu chí, trạng thái hiện tại và bằng chứng cần thu thập.
-
-
 - [Báo cáo tiến độ ngày 17/12/2026](bao-cao-tien-do-2026-12-17.md) — bản báo cáo tiến độ để gửi giảng viên, có mô tả trạng thái và đường dẫn minh chứng. Cần nhóm bổ sung ảnh chụp/log thực tế nếu có trước khi nộp.
 
 ## Bản thảo nội dung báo cáo cuối
