@@ -26,7 +26,8 @@
 | SQL objects | Đã viết bản đầu, chưa kiểm thử trên SQL Server | 4 views, 2 functions, 4 procedures, 3 triggers, 7 nonclustered indexes, 5 database roles; xem database/README.md |
 | Kiểm tra cấu trúc/tính toàn vẹn SQL | Đã viết 23 smoke assertions, chưa chạy | database/tests/01-kiem-tra-cau-truc-va-toan-ven.sql; chỉ ghi vào bảng tạm, chưa thay cho 15 automated tests Java/Testcontainers |
 | Truy vấn và diagnostics | Đã viết, chưa chạy xác minh trong đợt này | database/queries/01-truy-van-nghiep-vu.sql có 22 truy vấn; database/diagnostics/01-kiem-tra-toan-ven-du-lieu.sql chỉ đọc |
-| Word/PDF report | Đã có Word bản nháp 0.1 ở phiên làm việc | Bản nháp cục bộ chưa phải final; cần đồng bộ file vào repo khi công cụ tạo/tải file khả dụng; PDF 30–50 trang chưa hoàn thành |
+| Báo cáo tiến độ gửi giảng viên | Đã tạo bản Markdown ngày 17/12/2026, có liên kết minh chứng | docs/bao-cao/bao-cao-tien-do-2026-12-17.md; cần nhóm bổ sung ảnh/log thực tế nếu có trước khi nộp |
+| Word/PDF báo cáo cuối | Đã có Word bản nháp 0.1 ở phiên làm việc | Bản nháp cục bộ chưa phải final; báo cáo PDF 30–50 trang, phụ lục và minh chứng thực nghiệm chưa hoàn thành |
 
 ## 3. Checklist theo yêu cầu giảng viên
 
@@ -93,3 +94,12 @@ Các nhóm việc đã được xác định:
 - Đã đọc trực tiếp 6 script: procedure đăng ký/hủy; procedure hóa đơn/thanh toán; trigger; database roles; indexes; smoke tests.
 - Đã tạo [ghi chú rà soát tĩnh SQL đợt 2](noi-bo/ra-soat-sql-dot-2.md), ghi nhận các vấn đề về vai trò người lập hóa đơn, giới hạn payload audit, phạm vi audit thanh toán, quyền dữ liệu sinh viên/giảng viên và ranh giới danh tính.
 - Đây là rà soát mã nguồn, không phải kiểm thử thực thi. Chưa sửa SQL và chưa tuyên bố các vấn đề đã được khắc phục.
+
+
+## 9. Cập nhật ngày 17/12/2026 – chuẩn bị báo cáo tiến độ
+
+- Đã tạo [Báo cáo tiến độ gửi giảng viên ngày 17/12/2026](bao-cao/bao-cao-tien-do-2026-12-17.md), tổng hợp phạm vi đề tài, stack, 3 tác nhân, 21 Use Case, 16 quy tắc nghiệp vụ, ERD 19 bảng, phân tích 3NF, các script SQL đã xây dựng, trạng thái xác minh và kế hoạch tiếp theo.
+- Báo cáo dẫn trực tiếp đến các tài liệu và script làm minh chứng; phân biệt rõ nội dung đã được duyệt, schema/seed đã được xác nhận chạy ở giai đoạn trước và các SQL objects mới chỉ được soạn nhưng chưa kiểm thử.
+- Đã cập nhật danh mục [docs/bao-cao/README.md](bao-cao/README.md) để giảng viên/nhóm truy cập báo cáo tiến độ.
+- Gói dự án Java Maven `QuanLyDaoTaoTinChi.zip` đã được người dùng gửi trong cuộc trò chuyện. Kiểm tra cấu trúc sơ bộ cho thấy có `pom.xml`, `QuanLyDaoTaoTinChi.java`, `TestConnection.java`, `util/DBConnection.java`; nội dung mã nguồn chưa được đọc/đối chiếu, chưa cập nhật lên GitHub và chưa được dùng làm minh chứng hoàn thành ứng dụng.
+- Chưa tạo bản Word/PDF mới trong đợt này. Báo cáo tiến độ Markdown trên GitHub là tài liệu đã tạo; không nhầm với Word/PDF báo cáo cuối.
