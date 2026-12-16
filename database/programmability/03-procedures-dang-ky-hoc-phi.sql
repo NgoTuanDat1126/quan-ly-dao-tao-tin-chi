@@ -23,6 +23,7 @@ BEGIN
         @SiSoToiDa INT,
         @SiSoHienTai BIGINT,
         @LockResult INT,
+        @LockResource NVARCHAR(255),
         @MaDangKyMoi INT;
 
     BEGIN TRY
@@ -39,8 +40,10 @@ BEGIN
         IF @MaSinhVien IS NULL
             THROW 51001, N'Tai khoan khong hop le, khong phai tai khoan sinh vien hoat dong.', 1;
 
+        SET @LockResource = CONCAT(N'SINHVIEN:', @MaSinhVien);
+
         EXEC @LockResult = sys.sp_getapplock
-            @Resource = CONCAT(N'SINHVIEN:', @MaSinhVien),
+            @Resource = @LockResource,
             @LockMode = 'Exclusive',
             @LockOwner = 'Transaction',
             @LockTimeout = 10000;
@@ -135,7 +138,8 @@ BEGIN
         @MaSinhVienDangKy INT,
         @MaHocKy INT,
         @HanHuy DATE,
-        @LockResult INT;
+        @LockResult INT,
+        @LockResource NVARCHAR(255);
 
     BEGIN TRY
         BEGIN TRANSACTION;
@@ -149,8 +153,10 @@ BEGIN
         IF @MaSinhVien IS NULL
             THROW 51011, N'Tai khoan khong phai tai khoan sinh vien hoat dong.', 1;
 
+        SET @LockResource = CONCAT(N'SINHVIEN:', @MaSinhVien);
+
         EXEC @LockResult = sys.sp_getapplock
-            @Resource = CONCAT(N'SINHVIEN:', @MaSinhVien),
+            @Resource = @LockResource,
             @LockMode = 'Exclusive',
             @LockOwner = 'Transaction',
             @LockTimeout = 10000;
