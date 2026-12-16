@@ -39,8 +39,8 @@ Cơ sở dữ liệu gồm 19 bảng, chia thành 5 nhóm:
 | Thuộc tính | Kiểu dữ liệu | Ràng buộc |
 |---|---|---|
 | MaTaiKhoan | INT | PK, IDENTITY |
-| MaSinhVien | INT | FK → SinhVien, NULL, UQ |
-| MaGiangVien | INT | FK → GiangVien, NULL, UQ |
+| MaSinhVien | INT | FK → SinhVien, NULL |
+| MaGiangVien | INT | FK → GiangVien, NULL |
 | TenDangNhap | NVARCHAR(50) | NOT NULL, UQ |
 | MatKhauHash | NVARCHAR(255) | NOT NULL |
 | VaiTro | VARCHAR(20) | NOT NULL, CK |
@@ -53,7 +53,7 @@ Quy tắc vai trò và hồ sơ:
 - `QUAN_TRI`: `MaSinhVien` và `MaGiangVien` đều NULL.
 - `SINH_VIEN`: `MaSinhVien` có giá trị, `MaGiangVien` NULL.
 - `GIANG_VIEN`: `MaGiangVien` có giá trị, `MaSinhVien` NULL.
-- UNIQUE trên hai cột FK nullable bảo đảm một hồ sơ sinh viên/giảng viên không có nhiều tài khoản.
+- Tạo filtered unique index riêng trên `MaSinhVien` với điều kiện `MaSinhVien IS NOT NULL` và trên `MaGiangVien` với điều kiện `MaGiangVien IS NOT NULL`; mỗi hồ sơ chỉ gắn tối đa một tài khoản, đồng thời cho phép nhiều tài khoản quản trị có hai FK đều NULL.
 - Có thể kiểm tra tổ hợp vai trò và hai FK bằng một CHECK constraint vì tất cả giá trị đều nằm trong cùng bảng.
 
 ### 2.2. Bảng `Khoa`
@@ -348,7 +348,7 @@ Lưu ý: sơ đồ biểu diễn quan hệ logic; các UNIQUE, CHECK, filtered i
 |---|---|---|
 | DBR01 | Vai trò tài khoản chỉ có ba giá trị hợp lệ | CHECK trên `TaiKhoan.VaiTro` |
 | DBR02 | Hồ sơ liên kết phải phù hợp vai trò | CHECK kết hợp NULL/NOT NULL trên cùng bảng |
-| DBR03 | Một sinh viên/giảng viên tối đa một tài khoản | UNIQUE trên FK nullable |
+| DBR03 | Một sinh viên/giảng viên tối đa một tài khoản | Hai filtered unique index trên FK, lọc `IS NOT NULL` |
 | DBR04 | Không đăng ký trùng lớp đang hoạt động | Filtered unique index |
 | DBR05 | Đăng ký lại sau khi hủy phải tạo bản ghi mới | Tầng nghiệp vụ; giữ bản ghi cũ |
 | DBR06 | Không vượt sĩ số khi có đăng ký đồng thời | Transaction SQL Server, khóa/cập nhật có điều kiện |
@@ -410,7 +410,7 @@ Lưu ý: sơ đồ biểu diễn quan hệ logic; các UNIQUE, CHECK, filtered i
 ## 6. Những điểm cần kiểm tra khi triển khai SQL Server
 
 - Filtered unique index phải lọc đúng `TrangThai = 'DANG_KY'`; thống nhất cách viết trạng thái ở mọi tầng.
-- SQL Server cho phép nhiều giá trị NULL trong unique index thông thường; UNIQUE trên FK nullable vẫn đáp ứng mục tiêu mỗi hồ sơ tối đa một tài khoản.
+- Không dùng UNIQUE constraint thông thường trên FK nullable của `TaiKhoan`: SQL Server xem NULL là một giá trị khi kiểm tra tính duy nhất và có thể chỉ cho phép một dòng NULL. Dùng filtered unique index với điều kiện `IS NOT NULL` cho từng FK để cho phép nhiều tài khoản quản trị.
 - Khi tạo bảng, cần xử lý thứ tự phụ thuộc khóa ngoại. Có thể tạo `TaiKhoan` sau `SinhVien` và `GiangVien`, hoặc tạo bảng trước rồi bổ sung FK bằng ALTER TABLE.
 - Kiểm tra trùng lịch cần xét cả thứ trong tuần, khoảng giờ và khoảng ngày hiệu lực.
 - Kiểm tra sức chứa phòng và sĩ số lớp phải thực hiện nhất quán trong nghiệp vụ quản trị.
