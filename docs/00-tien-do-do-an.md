@@ -23,8 +23,8 @@
 | JDBC SQL Server | Kết nối thành công theo xác nhận trước đó | Maven trên NetBeans 31; mssql-jdbc 13.6.3.jre11; Windows integrated authentication; DBConnection và TestConnection |
 | Phân tích phụ thuộc hàm và 3NF | Đã tạo tài liệu phân tích v0.1 | docs/03-phan-tich-chuan-hoa-3nf.md; có ma trận 19 bảng, chứng minh trên SinhVien, LopTinChi, DonGiaHocPhi, HocPhanChuongTrinh, TaiKhoan; ghi nhận thuộc tính dẫn xuất và giới hạn DDL |
 | Kiểm kê mã nguồn Java trên GitHub | Chưa có dự án Java trong cấu trúc repository đã kiểm tra | Ghi nhận tại docs/noi-bo/kiem-ke-repository-va-ma-nguon.md; chưa kết luận về dự án NetBeans lưu cục bộ |
-| SQL views/functions/procedures | Đã tạo bản đầu, chưa kiểm thử trên SQL Server | 3 views, 2 functions, 4 procedures; chưa có view phân quyền, triggers, indexes và roles |
-| Script diagnostics dữ liệu | Đã tạo, chưa chạy xác minh trong đợt này | database/diagnostics/01-kiem-tra-toan-ven-du-lieu.sql; chỉ đọc, kiểm tra sĩ số, hóa đơn, thanh toán, lịch học, đơn giá và một số bất thường |
+| SQL objects | Đã viết bản đầu, chưa kiểm thử trên SQL Server | 4 views, 2 functions, 4 procedures, 3 triggers, 7 nonclustered indexes, 5 database roles; xem database/README.md |
+| Truy vấn và diagnostics | Đã viết, chưa chạy xác minh trong đợt này | database/queries/01-truy-van-nghiep-vu.sql có 22 truy vấn; database/diagnostics/01-kiem-tra-toan-ven-du-lieu.sql chỉ đọc |
 | Word/PDF report | Đã có Word bản nháp 0.1 ở phiên làm việc | Bản nháp cục bộ chưa phải final; cần đồng bộ file vào repo khi công cụ tạo/tải file khả dụng; PDF 30–50 trang chưa hoàn thành |
 
 ## 3. Checklist theo yêu cầu giảng viên
@@ -37,13 +37,13 @@
 | ≥12 bảng, đủ ràng buộc và migration | Có 19 bảng, 26 FK, PK/UNIQUE/CHECK/DEFAULT; migration chưa hoàn chỉnh | Bổ sung migration tái lập và kiểm tra FK actions |
 | Từ điển dữ liệu mọi cột | Có bản Word v0.1 cục bộ, chưa được xác minh hoàn toàn với DDL và chưa đồng bộ repo | Đối chiếu từng cột, sau đó đưa vào docs/phụ lục |
 | 10.000 giao dịch + 100.000 dòng một bảng | Chưa đạt | Viết script sinh dữ liệu lớn, kiểm tra ràng buộc |
-| ≥20 truy vấn nghiệp vụ | Chưa thực hiện | Tạo database/queries.sql |
-| ≥3 view | Chưa thực hiện | Tạo view, gồm view phân quyền |
-| ≥3 procedure, ≥2 function | Chưa thực hiện | Viết và kiểm thử |
-| ≥2 trigger | Chưa thực hiện | Trigger nghiệp vụ và audit |
-| ≥5 index; đo ≥3 truy vấn trước/sau | Hiện có 3 filtered unique indexes | Bổ sung chỉ mục có lý do và số đo execution plan |
-| Giao dịch/đồng thời | Chưa thực hiện | Kịch bản lớp còn 1 chỗ, nhiều SV đăng ký đồng thời |
-| ≥3 vai trò CSDL, GRANT/REVOKE | Chưa thực hiện | Tạo role và quyền tối thiểu; ứng dụng không dùng admin |
+| ≥20 truy vấn nghiệp vụ | Đã viết 22 truy vấn, chưa chạy xác minh | database/queries/01-truy-van-nghiep-vu.sql; cần chạy và lưu kết quả |
+| ≥3 view | Đã viết 4 view, chưa chạy xác minh | Có view tổng quan, danh sách đăng ký, chi tiết hóa đơn và view sinh viên đã loại thông tin liên lạc; cần kiểm tra quyền đọc thực tế |
+| ≥3 procedure, ≥2 function | Đã viết 4 procedure và 2 function, chưa chạy xác minh | Đăng ký, hủy đăng ký, lập hóa đơn, thanh toán; kiểm thử trên SQL Server còn thiếu |
+| ≥2 trigger | Đã viết 3 trigger, chưa chạy xác minh | Audit đăng ký qua SQL Server Audit, bảo vệ thanh toán, kiểm tra/đồng bộ chi tiết hóa đơn |
+| ≥5 index; đo ≥3 truy vấn trước/sau | Có 3 filtered unique indexes trong schema và thêm 7 nonclustered indexes trong script | Chạy script, lấy execution plan/logical reads và đo trước/sau ít nhất 3 truy vấn |
+| Giao dịch/đồng thời | Đã viết transaction/locking trong procedure, chưa kiểm thử đồng thời | Dùng hai phiên SQL để xác minh tình huống chỉ còn một chỗ và lưu minh chứng |
+| ≥3 vai trò CSDL, GRANT/REVOKE | Đã viết script tạo 5 role và GRANT, chưa gán user/kiểm thử | Cần tạo principal thật, kiểm tra quyền được/không được phép; Java không dùng sysadmin |
 | Backup/restore | Chưa thực hiện | Script và demo phục hồi |
 | ≥6 nghiệp vụ ứng dụng; gọi ≥1 procedure | Chưa thực hiện | Xây dựng Java Swing, gọi stored procedure |
 | ≥15 test tự động trên CSDL thật | Chưa thực hiện | Kiểm thử tầng dữ liệu; đối chiếu Testcontainers với SQL Server |
