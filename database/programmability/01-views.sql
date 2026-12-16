@@ -89,6 +89,30 @@ LEFT JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
 LEFT JOIN dbo.HocPhan AS HP ON HP.MaHocPhan = LTC.MaHocPhan;
 GO
 
+/* View du lieu sinh vien da loai bo thong tin lien lac ca nhan.
+   Chi cap quyen cho nhom can tra cuu danh sach; khong cap quyen truc tiep bang SinhVien. */
+CREATE OR ALTER VIEW dbo.vw_ThongTinSinhVienCoBan
+AS
+SELECT
+    SV.MaSinhVien,
+    SV.MaSinhVienCode,
+    SV.HoTen,
+    SV.TrangThai AS TrangThaiSinhVien,
+    LSV.MaLopCode,
+    LSV.TenLop,
+    LSV.KhoaHoc,
+    CTH.TenChuongTrinh,
+    N.MaNganhCode,
+    N.TenNganh,
+    K.MaKhoaCode,
+    K.TenKhoa
+FROM dbo.SinhVien AS SV
+JOIN dbo.LopSinhVien AS LSV ON LSV.MaLop = SV.MaLop
+JOIN dbo.ChuongTrinhHoc AS CTH ON CTH.MaChuongTrinh = LSV.MaChuongTrinh
+JOIN dbo.Nganh AS N ON N.MaNganh = CTH.MaNganh
+JOIN dbo.Khoa AS K ON K.MaKhoa = N.MaKhoa;
+GO
+
 /* Kiem tra nhanh */
 SELECT TOP (20) * FROM dbo.vw_TongQuanLopTinChi ORDER BY MaHocKy, MaHocPhanCode;
 SELECT TOP (20) * FROM dbo.vw_DanhSachDangKyTinChi ORDER BY MaDangKy;
