@@ -91,7 +91,7 @@ IF @CurrentAuditFile IS NULL
 SET @AuditFilePattern =
     LEFT(
         @CurrentAuditFile,
-        LEN(@CurrentAuditFile) - CHARINDEX(N'\\', REVERSE(@CurrentAuditFile)) + 1
+        LEN(@CurrentAuditFile) - CHARINDEX(N'\', REVERSE(@CurrentAuditFile)) + 1
     ) + N'*.sqlaudit';
 
 SELECT
