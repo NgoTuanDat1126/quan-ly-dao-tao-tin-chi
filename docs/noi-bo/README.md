@@ -24,3 +24,9 @@ Khu vực này không phải tài liệu nộp giảng viên. Dùng để lưu t
 ## Quy tắc ghi chú
 
 Mỗi ghi chú nên có ngày, vấn đề, bằng chứng/nguồn, trạng thái (chưa xác minh/đang xác minh/đã kết luận) và hành động tiếp theo. Khi kết luận đã được duyệt, cập nhật tài liệu thiết kế hoặc báo cáo phù hợp; không để ghi chú nội bộ trở thành nguồn sự thật song song.
+
+
+## Rà soát SQL
+
+- [Rà soát tĩnh SQL – đợt 1](ra-soat-tinh-sql-dot-1.md): ranh giới danh tính, quyền lập hóa đơn, phạm vi audit và quyền truy cập theo dòng.
+- [Rà soát tĩnh SQL – đợt 2](ra-soat-sql-dot-2.md): kiểm tra trực tiếp procedure đăng ký/hủy, lập hóa đơn/thanh toán, trigger, roles, indexes và smoke tests.
