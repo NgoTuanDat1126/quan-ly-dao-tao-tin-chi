@@ -28,7 +28,7 @@ Mã nguồn và SQL nằm ở các thư mục chức năng như `database/`, `sr
 - [Hướng dẫn database](../database/README.md) — thứ tự chạy, cảnh báo an toàn và trạng thái xác minh.
 - [22 truy vấn nghiệp vụ](../database/queries/01-truy-van-nghiep-vu.sql) — bản kỹ thuật, chưa kiểm thử.
 - [Kiểm kê repository và mã nguồn](noi-bo/kiem-ke-repository-va-ma-nguon.md) — ghi chú nội bộ.
-- [Ghi chú trigger audit](noi-bo/de-xuat-trigger-audit.md) — phương án giữ ERD 19 bảng, chờ kiểm chứng trên SQL Server.
+- [Ghi chú trigger audit](noi-bo/ghi-chu-trigger-audit.md) — phương án giữ ERD 19 bảng, chờ kiểm chứng trên SQL Server.
 
 ## Trạng thái tài liệu
 
