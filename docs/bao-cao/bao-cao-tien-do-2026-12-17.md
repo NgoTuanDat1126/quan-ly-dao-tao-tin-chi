@@ -97,7 +97,7 @@ Tuy nhiên, tại thời điểm chốt báo cáo, chưa có minh chứng kiểm
 
 ## 3. Rà soát kỹ thuật và các vấn đề đang xử lý
 
-Nhóm đã thực hiện hai đợt rà soát tĩnh các script SQL. Rà soát cho thấy các procedure đăng ký/hủy có sử dụng transaction, TRY/CATCH, XACT_ABORT và cơ chế khóa; luồng lập hóa đơn lưu snapshot đơn giá; thanh toán được thiết kế theo nguyên tắc một lần đủ tiền.
+Nhóm đã thực hiện ba đợt rà soát tĩnh các script SQL. Rà soát cho thấy các procedure đăng ký/hủy có sử dụng transaction, TRY/CATCH, XACT_ABORT và cơ chế khóa; luồng lập hóa đơn lưu snapshot đơn giá; thanh toán được thiết kế theo nguyên tắc một lần đủ tiền.
 
 Các nội dung cần tiếp tục xử lý và kiểm chứng:
 1. Chốt mô hình xác thực danh tính và ranh giới tin cậy giữa ứng dụng Swing/JDBC với SQL Server.
@@ -107,7 +107,11 @@ Các nội dung cần tiếp tục xử lý và kiểm chứng:
 5. Thiết kế quyền truy cập theo từng sinh viên/giảng viên, tránh đọc dữ liệu ngoài phạm vi cá nhân.
 6. Chạy toàn bộ script trên database thử nghiệm, kiểm tra quyền bằng principal riêng và thử đồng thời bằng ít nhất hai phiên SQL.
 
-**Minh chứng rà soát nội bộ:** [Rà soát SQL đợt 1](../noi-bo/ra-soat-tinh-sql-dot-1.md) và [Rà soát SQL đợt 2](../noi-bo/ra-soat-sql-dot-2.md). Đây là tài liệu kỹ thuật nội bộ, không phải kết quả kiểm thử động.
+**Minh chứng rà soát nội bộ:** [Rà soát SQL đợt 1](../noi-bo/ra-soat-tinh-sql-dot-1.md), [Rà soát SQL đợt 2](../noi-bo/ra-soat-sql-dot-2.md) và [Rà soát SQL đợt 3](../noi-bo/ra-soat-tinh-sql-dot-3.md). Đây là tài liệu kỹ thuật nội bộ, không phải kết quả kiểm thử động.
+
+Đợt rà soát thứ ba đã đối chiếu thêm views, functions, 22 truy vấn, diagnostics, audit setup, 23 smoke assertions và xác nhận lại assertion về đăng ký đã lập hóa đơn. Kết luận tĩnh và các rủi ro còn mở được ghi trong tài liệu đợt 3. Nhóm cũng đã tạo [ma trận đối chiếu yêu cầu và minh chứng](ma-tran-doi-chieu-yeu-cau-va-minh-chung.md), trong đó ánh xạ kỹ thuật truy vấn Q01–Q22 và lập checklist E01–E12.
+
+Đã bổ sung [quy trình đo hiệu năng Q06, Q09, Q11](../../database/performance/README.md) và script benchmark. Đây mới là kịch bản đo; bảng kết quả còn trống, chưa có Actual Execution Plan, STATISTICS IO/TIME hoặc số liệu trước/sau index.
 
 ## 4. Đối chiếu yêu cầu môn học và phần còn thiếu
 
