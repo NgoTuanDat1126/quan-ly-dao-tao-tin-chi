@@ -37,30 +37,35 @@
 - **Đầu ra:** báo cáo kiểm tra trước khi nạp dữ liệu thật.
 
 ### SSMS-03 — Bổ sung đối tượng SQL
-Tạo script riêng, không sửa trực tiếp script tạo 19 bảng đã duyệt:
-- [x] `database/programmability/01-views.sql`: đã tạo 3 view tổng quan lớp, danh sách đăng ký và chi tiết hóa đơn; chưa có view lọc theo quyền, chưa chạy kiểm chứng.
-- [x] `database/programmability/02-functions.sql`: đã tạo 2 function tính tín chỉ đăng ký và học phí dự kiến; chưa chạy kiểm chứng.
-- [x] `database/programmability/03-procedures-dang-ky-hoc-phi.sql`: đã tạo procedure đăng ký và hủy đăng ký, có transaction, TRY/CATCH, khóa ứng dụng; chưa chạy kiểm chứng.
-- [x] `database/programmability/04-procedures-hoa-don-thanh-toan.sql`: đã tạo procedure lập hóa đơn snapshot và thanh toán đủ một lần; chưa chạy kiểm chứng.
-- [ ] `database/programmability/05-triggers.sql`: trigger audit và trigger bảo vệ quy tắc phù hợp.
-- [ ] `database/programmability/06-indexes.sql`: bổ sung index sau khi xem truy vấn thực tế và execution plan.
-- [ ] `database/security/01-roles-permissions.sql`: role quản trị, đào tạo/giảng viên, sinh viên; GRANT tối thiểu, không dùng tài khoản sysadmin trong ứng dụng.
+Tạo script riêng, không sửa trực tiếp script tạo 19 bảng đã duyệt.
 
-**Lưu ý kiểm thử:** các script đã được lưu trong repository nhưng chưa chạy trên SQL Server trong đợt này. Chỉ đánh dấu đã kiểm chứng sau khi chạy trên database thử nghiệm và lưu kết quả. View lọc theo quyền còn thiếu; logic tiên quyết đang chờ ngưỡng điểm đạt; chính sách hóa đơn 0 đồng cần xác nhận.
-- **Đầu ra:** scripts SQL riêng, có thứ tự chạy và hướng dẫn rollback nếu cần.
+- [x] `database/programmability/01-views.sql`: 4 view gồm tổng quan lớp tín chỉ, danh sách đăng ký, chi tiết hóa đơn và danh sách sinh viên đã loại thông tin liên lạc cá nhân.
+- [x] `database/programmability/02-functions.sql`: 2 function tính tổng tín chỉ đang đăng ký và học phí dự kiến.
+- [x] `database/programmability/03-procedures-dang-ky-hoc-phi.sql`: procedure đăng ký và hủy đăng ký, có transaction, TRY/CATCH, kiểm tra thời gian, trạng thái lớp, sĩ số và trùng lịch.
+- [x] `database/programmability/04-procedures-hoa-don-thanh-toan.sql`: procedure lập hóa đơn theo snapshot và thanh toán đủ một lần.
+- [x] `database/programmability/05-triggers.sql`: 3 trigger gồm audit đăng ký, bảo vệ giao dịch thanh toán và kiểm tra/đồng bộ chi tiết hóa đơn.
+- [x] `database/programmability/06-indexes.sql`: 7 chỉ mục hỗ trợ các mẫu truy vấn nghiệp vụ.
+- [x] `database/security/01-roles-permissions.sql`: 5 database roles và quyền tối thiểu theo nhóm chức năng.
+- [x] `database/security/02-sql-server-audit-setup.sql`: cấu hình SQL Server Audit cho user-defined audit event; cần điều chỉnh đường dẫn file và quyền hệ điều hành.
+- [x] `database/queries/01-truy-van-nghiep-vu.sql`: 22 truy vấn, gồm JOIN nhiều bảng, OUTER JOIN, GROUP BY/HAVING, NOT EXISTS, CTE đệ quy và window function.
+
+**Trạng thái bắt buộc phải phân biệt:** tất cả các script trên đã được viết và lưu lên GitHub; chưa có bằng chứng chạy trên SQL Server ở đợt hiện tại. Chưa đánh dấu kiểm thử hoặc tối ưu hiệu năng. Các view hiện chưa cung cấp lọc theo từng giảng viên/sinh viên ở tầng database. Role `role_ung_dung` chỉ dành cho principal ứng dụng đáng tin cậy; không cấp tài khoản kết nối DB của ứng dụng cho người dùng cuối.
+
+**Chính sách chưa được tự suy đoán:** ngưỡng điểm đạt để kiểm tra tiên quyết; miễn/giảm học phí hoặc hóa đơn 0 đồng; quy trình điều chỉnh/hủy hóa đơn sau khi phát hành; phân quyền xem lớp/điểm của từng giảng viên/sinh viên.
+- **Đầu ra:** scripts SQL riêng, có thứ tự chạy tại [database/README.md](../database/README.md).
 
 ### SSMS-04 — Củng cố quy tắc nghiệp vụ trước khi nhập dữ liệu lớn
-- [ ] Kiểm tra đăng ký đúng học kỳ và thời gian mở/đóng đăng ký.
-- [ ] Chặn đăng ký lớp đã đóng hoặc đã đủ sĩ số.
-- [ ] Kiểm tra tiên quyết dựa trên kết quả học tập đã đạt.
-- [ ] Kiểm tra trùng lịch của sinh viên và lịch/phòng của lớp.
-- [ ] Ngăn lập hóa đơn trùng sinh viên–học kỳ (đã có UNIQUE).
-- [ ] Khi lập hóa đơn, tạo chi tiết từ các đăng ký đang hoạt động và chụp số tín chỉ/đơn giá tại thời điểm lập.
-- [ ] Tổng tiền hóa đơn phải khớp tổng chi tiết.
-- [ ] Thanh toán phải bằng toàn bộ tổng tiền hóa đơn; một hóa đơn tối đa một thanh toán.
-- [ ] Sau khi hóa đơn phát hành, không tự sửa chi tiết do đăng ký thay đổi về sau; điều chỉnh phải theo nghiệp vụ riêng.
-- [ ] Xử lý đồng thời khi nhiều sinh viên đăng ký chỗ cuối cùng bằng transaction và khóa phù hợp.
-- **Lưu ý:** ngưỡng điểm đạt, giới hạn tín chỉ tối thiểu/tối đa, quy định học lại/cải thiện điểm và các ngoại lệ chưa được xác định thì phải để cấu hình hoặc ghi nhận là chính sách cần xác nhận; không tự đặt giá trị.
+- [x] Kiểm tra đăng ký đúng học kỳ và thời gian mở/đóng đăng ký trong procedure.
+- [x] Chặn đăng ký lớp không ở trạng thái mở hoặc đã đủ sĩ số.
+- [ ] Kiểm tra tiên quyết dựa trên kết quả học tập đã đạt; đang chờ ngưỡng điểm đạt được xác nhận.
+- [x] Kiểm tra trùng lịch của sinh viên trong procedure đăng ký.
+- [x] Ngăn lập hóa đơn trùng sinh viên–học kỳ (UNIQUE và kiểm tra trong procedure).
+- [x] Khi lập hóa đơn, tạo chi tiết từ đăng ký đang hoạt động và chụp số tín chỉ/đơn giá tại thời điểm lập.
+- [x] Trigger chi tiết hóa đơn kiểm tra chủ sở hữu/học kỳ/đăng ký/đơn giá và đồng bộ tổng tiền.
+- [x] Thanh toán phải bằng toàn bộ tổng tiền; một hóa đơn tối đa một thanh toán; trigger tự chuyển trạng thái.
+- [x] Procedure hủy đăng ký từ chối hủy nếu đăng ký đã được đưa vào hóa đơn; không tự sửa hóa đơn cũ.
+- [ ] Kiểm thử đồng thời hai phiên khi nhiều sinh viên đăng ký chỗ cuối cùng; cơ chế khóa đã viết nhưng chưa đo/chạy thực tế.
+- **Lưu ý:** ngưỡng điểm đạt, giới hạn tín chỉ tối thiểu/tối đa, quy định học lại/cải thiện điểm và ngoại lệ chưa được xác định thì không tự đặt giá trị.
 
 ### SSMS-05 — Migration, seed và dữ liệu quy mô lớn
 - [ ] Tạo thư mục migration có số thứ tự và mô tả thay đổi.
