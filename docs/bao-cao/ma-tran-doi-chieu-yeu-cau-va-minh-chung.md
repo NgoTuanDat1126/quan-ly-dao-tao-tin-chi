@@ -31,6 +31,21 @@
 | B07 | ≥5 index; composite, covering/partial | Có 3 filtered unique indexes trong schema và 7 nonclustered indexes | Đã soạn/đã có trong DDL; hiệu quả chưa đo | `database/programmability/06-indexes.sql`; đo trước/sau |
 | B08 | Đo ≥3 truy vấn trước/sau tối ưu | Đã có kịch bản Q06, Q09, Q11 | Kịch bản đã soạn, chưa đo | `database/performance/README.md`; lưu Actual Plan, STATISTICS IO/TIME |
 
+### 2.1. Truy vết kỹ thuật truy vấn trong bộ Q01–Q22
+
+| Kỹ thuật theo yêu cầu | Truy vấn minh họa | Ghi chú |
+|---|---|---|
+| JOIN từ 3 bảng trở lên | Q02, Q08, Q12, Q14 | Q02 nối lớp tín chỉ, học phần, học kỳ, lịch học, phòng học |
+| OUTER JOIN | Q06, Q13, Q16 | LEFT JOIN để giữ lớp/hóa đơn/học phần kể cả khi chưa có dòng liên quan |
+| GROUP BY + HAVING | Q13 | Đối soát hóa đơn và tổng chi tiết |
+| Truy vấn con tương quan | Q05, Q20, Q21 | Các EXISTS/NOT EXISTS tham chiếu dòng ngoài |
+| CTE đệ quy | Q15 | Truy vết chuỗi học phần tiên quyết; có chống lặp đường dẫn |
+| Window function | Q10 | DENSE_RANK xếp hạng tổng tín chỉ |
+| NOT EXISTS | Q05, Q20, Q21 | Tìm sinh viên chưa đăng ký/học phần chưa mở và phép chia |
+| Phép chia quan hệ / division | Q21 | Sinh viên đã đăng ký tất cả học phần bắt buộc được mở trong học kỳ |
+
+**Lưu ý:** Đây là đối chiếu cấu trúc câu lệnh từ mã nguồn; chưa chứng minh truy vấn chạy đúng trên database hiện tại. Cần chạy với dữ liệu có tình huống đủ phong phú và lưu kết quả.
+
 ## 3. Giao dịch, bảo mật, ứng dụng và vận hành
 
 | Mã | Tiêu chí | Hiện trạng có căn cứ | Trạng thái | Minh chứng / việc còn lại |
