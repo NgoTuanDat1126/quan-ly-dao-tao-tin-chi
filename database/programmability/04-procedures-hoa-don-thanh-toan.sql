@@ -23,7 +23,8 @@ BEGIN
         @MaHoaDon INT,
         @TongTien DECIMAL(12,2),
         @SoDangKy BIGINT,
-        @LockResult INT;
+        @LockResult INT,
+        @LockResource NVARCHAR(255);
 
     BEGIN TRY
         BEGIN TRANSACTION;
@@ -42,8 +43,10 @@ BEGIN
         IF NOT EXISTS (SELECT 1 FROM dbo.HocKy WHERE MaHocKy = @MaHocKy)
             THROW 51103, N'Hoc ky khong ton tai.', 1;
 
+        SET @LockResource = CONCAT(N'SINHVIEN:', @MaSinhVien);
+
         EXEC @LockResult = sys.sp_getapplock
-            @Resource = CONCAT(N'SINHVIEN:', @MaSinhVien),
+            @Resource = @LockResource,
             @LockMode = 'Exclusive',
             @LockOwner = 'Transaction',
             @LockTimeout = 10000;
@@ -111,6 +114,9 @@ BEGIN
 
         IF @TongTien IS NULL
             THROW 51109, N'Khong tinh duoc tong tien hoa don.', 1;
+
+        IF @TongTien <= 0
+            THROW 51110, N'Tong tien phai lon hon 0 theo rang buoc thanh toan hien tai; can xac nhan chinh sach mien phi truoc khi lap hoa don 0 dong.', 1;
 
         INSERT INTO dbo.HoaDonHocPhi
             (MaSinhVien, MaHocKy, MaTaiKhoanLap, HanThanhToan, TongTien, TrangThai)
