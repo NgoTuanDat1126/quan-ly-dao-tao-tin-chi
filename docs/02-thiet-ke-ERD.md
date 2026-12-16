@@ -133,8 +133,11 @@ Ngành của lớp được suy ra qua chương trình học; không lưu lặp 
 | MaHocPhanCode | VARCHAR(20) | NOT NULL, UQ |
 | TenHocPhan | NVARCHAR(150) | NOT NULL |
 | SoTinChi | TINYINT | NOT NULL, CK > 0 |
+| NhomHocPhan | NVARCHAR(100) | NOT NULL |
 | MoTa | NVARCHAR(500) | NULL |
 | TrangThai | BIT | NOT NULL, DF = 1 |
+
+`NhomHocPhan` xác định nhóm dùng để tra đơn giá học phí trong từng học kỳ. Ví dụ: `DAI_CUONG`, `CO_SO_NGANH`, `CHUYEN_NGANH`. Giá trị nhóm phải thống nhất với `DonGiaHocPhi.NhomHocPhan`.
 
 ### 2.9. Bảng `HocPhanTienQuyet`
 
@@ -253,7 +256,7 @@ Quy tắc:
 | NhomHocPhan | NVARCHAR(50) | NOT NULL |
 | DonGia | DECIMAL(10,2) | NOT NULL, CK >= 0 |
 
-UNIQUE `(MaHocKy, NhomHocPhan)`. Ví dụ nhóm học phần: đại cương, cơ sở ngành, chuyên ngành. Việc phân nhóm học phần phải được xác định nhất quán khi tính học phí.
+UNIQUE `(MaHocKy, NhomHocPhan)`. `NhomHocPhan` phải khớp với nhóm đã khai báo tại `HocPhan.NhomHocPhan`. Ví dụ các mã nhóm: `DAI_CUONG`, `CO_SO_NGANH`, `CHUYEN_NGANH`. Khi lập hóa đơn, hệ thống lấy nhóm từ học phần rồi tra đơn giá theo học kỳ và nhóm tương ứng.
 
 ### 2.17. Bảng `HoaDonHocPhi`
 
@@ -424,7 +427,7 @@ Lưu ý: sơ đồ biểu diễn quan hệ logic; các UNIQUE, CHECK, filtered i
 1. Vai trò được lưu trực tiếp trong `TaiKhoan` vì phạm vi chỉ có ba vai trò cố định; nếu cần quản trị vai trò động, phân quyền chi tiết theo chức năng thì có thể tách lại bảng vai trò.
 2. Năm học được lưu trong `HocKy.TenNamHoc`; không quản lý thực thể năm học riêng.
 3. Kết quả học tập chỉ lưu điểm tổng kết cuối cùng trong `DangKyTinChi`; không lưu điểm thành phần.
-4. `DonGiaHocPhi.NhomHocPhan` là chuỗi phân loại; chưa tách bảng danh mục nhóm học phần.
+4. Nhóm học phần được lưu trực tiếp tại `HocPhan.NhomHocPhan`; `DonGiaHocPhi.NhomHocPhan` sử dụng cùng mã nhóm để tra cứu đơn giá. Chưa tách bảng danh mục nhóm học phần.
 5. Thiết kế chưa có bảng lịch sử nhiều lần chỉnh sửa điểm. Bảng đăng ký lưu tài khoản và thời điểm cập nhật gần nhất.
 6. Thiết kế chưa có bảng điều chỉnh/hoàn học phí. Nếu cần nghiệp vụ này ở phiên bản sau, phải bổ sung quy trình và cấu trúc lưu vết, không sửa hoặc xóa hóa đơn gốc.
 7. Cần xác nhận chính sách chính thức của nhà trường về tiên quyết, đăng ký học lại, giới hạn tín chỉ, lịch học, thời hạn hủy và cách phân nhóm đơn giá trước khi hoàn thiện dữ liệu mẫu.
@@ -445,3 +448,4 @@ Lưu ý: sơ đồ biểu diễn quan hệ logic; các UNIQUE, CHECK, filtered i
 ## 9. Lịch sử thay đổi
 
 - 1.0: Tạo thiết kế ERD 19 bảng theo phương án đã được duyệt; thống nhất tên bảng, thuộc tính, khóa và quy tắc nghiệp vụ chính.
+- 1.1: Bổ sung `HocPhan.NhomHocPhan` để xác định nhóm tính học phí; thống nhất mã nhóm với `DonGiaHocPhi.NhomHocPhan`.
