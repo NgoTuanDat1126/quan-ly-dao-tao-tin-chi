@@ -27,7 +27,8 @@ Mã nguồn và SQL nằm ở các thư mục chức năng như `database/`, `sr
 
 - [Hướng dẫn database](../database/README.md) — thứ tự chạy, cảnh báo an toàn và trạng thái xác minh.
 - [20 truy vấn nghiệp vụ](../database/queries/01-20-truy-van-nghiep-vu.sql) — bản kỹ thuật, chưa kiểm thử.
-- [Kiểm kê repository và mã nguồn](noi-bo/kiem-ke-repository-va-ma-nguon.md) — ghi chú nội bộ.
+- [Kiểm kê repository và mã nguồn](noi-bo/kiem-ke-repository-va-ma-nguon.md)
+- [Đề xuất trigger audit](noi-bo/de-xuat-trigger-audit.md) — quyết định cần duyệt, chưa phải thiết kế chính thức. — ghi chú nội bộ.
 
 ## Ghi chú kiểm kê
 
