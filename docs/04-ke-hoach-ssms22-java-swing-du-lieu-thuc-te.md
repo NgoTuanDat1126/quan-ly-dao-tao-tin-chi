@@ -83,7 +83,8 @@ Tạo script riêng, không sửa trực tiếp script tạo 19 bảng đã duy�
 - [ ] Đo execution plan, logical reads và thời gian trước/sau index cho ít nhất 3 truy vấn.
 - [ ] Kiểm thử đồng thời hai phiên SQL cho tình huống chỉ còn một chỗ.
 - [ ] Kiểm thử vi phạm FK, UNIQUE, CHECK và quy tắc liên bảng.
-- [ ] Tạo tối thiểu 15 test tự động trên database thật; đối chiếu khả năng dùng Testcontainers với SQL Server và cấu hình dự án thực tế.
+- [x] Tạo script 23 smoke assertions T-SQL trong `database/tests/01-kiem-tra-cau-truc-va-toan-ven.sql` (chưa chạy).
+- [ ] Tạo tối thiểu 15 automated tests ở tầng dữ liệu Java/Testcontainers trên database thật; smoke assertions T-SQL không thay thế yêu cầu này.
 - [ ] Thực hiện backup/restore trên database thử nghiệm và lưu ảnh minh chứng.
 - **Đầu ra:** scripts test, kết quả pass/fail, execution plan, minh chứng backup/restore.
 
