@@ -38,6 +38,11 @@
 Chỉ đánh dấu hạng mục hoàn thành khi đã chạy và có minh chứng. Dữ liệu seed hiện tại là dữ liệu minh họa, không phải dữ liệu thực tế của nhà trường.
 
 ## Tài liệu dự án
+
+- [Danh mục tài liệu và quy tắc phân loại](docs/README.md) — phân biệt tài liệu báo cáo, kỹ thuật và ghi chú nội bộ.
+- [Tài liệu báo cáo](docs/bao-cao/README.md)
+- [Tài liệu kỹ thuật](docs/ky-thuat/README.md)
+- [Ghi chú nội bộ](docs/noi-bo/README.md)
 - [Theo dõi tiến độ](docs/00-tien-do-do-an.md)
 - [Yêu cầu đồ án từ slide](docs/00-yeu-cau-do-an.md)
 - [Phân tích nghiệp vụ](docs/01-phan-tich-nghiep-vu.md)
