@@ -1,42 +1,28 @@
-# Đề xuất xử lý yêu cầu trigger audit
+# Ghi chú về trigger audit
 
-**Phân loại:** GHI CHÚ NỘI BỘ – CHƯA PHẢI THIẾT KẾ ĐÃ DUYỆT  
-**Trạng thái:** Chờ quyết định trước khi thay đổi ERD 19 bảng.
+**Phân loại:** GHI CHÚ NỘI BỘ  
+**Trạng thái:** Đã chọn phương án giữ nguyên ERD 19 bảng; mã nguồn audit đã có, chờ chạy xác minh trên SQL Server.
 
-## 1. Vấn đề
+## Quyết định kỹ thuật hiện tại
 
-Tiêu chí đồ án yêu cầu tối thiểu hai trigger, trong đó có trigger audit. Thiết kế hiện tại có 19 bảng đã được duyệt nhưng không có bảng lưu nhật ký thay đổi. Các bảng nghiệp vụ hiện tại cũng không có cấu trúc tổng quát để lưu ai đã thay đổi, thay đổi lúc nào và giá trị trước/sau.
+Không thêm bảng thứ 20 vào ERD đã duyệt. Trigger `dbo.trg_DangKyTinChi_Audit` trong `database/programmability/05-triggers.sql` gọi `sys.sp_audit_write` để ghi sự kiện vào SQL Server Audit file.
 
-Không nên giả vờ rằng trigger bảo vệ hóa đơn là trigger audit; hai mục đích khác nhau.
+Trigger ghi nhận thao tác INSERT/UPDATE/DELETE trên `DangKyTinChi`, gồm ID bản ghi, ID sinh viên, ID lớp tín chỉ, trạng thái và điểm trước/sau; không ghi họ tên, email hoặc số điện thoại.
 
-## 2. Hai hướng khả thi
+## Điều kiện để hoạt động
 
-### Phương án A – Thêm bảng NhatKyHeThong (khuyến nghị nếu giảng viên chấp nhận 20 bảng)
+1. Tạo thư mục audit trên máy chủ SQL Server.
+2. Cấp quyền ghi thư mục cho tài khoản dịch vụ SQL Server.
+3. Sửa `@AuditFilePath` trong `database/security/02-sql-server-audit-setup.sql`.
+4. Chạy script audit bằng tài khoản có quyền quản trị phù hợp.
+5. Chạy trigger script sau khi cấu hình `USER_DEFINED_AUDIT_GROUP`.
+6. Thực hiện một thao tác đăng ký thử và xác minh sự kiện trong audit file.
 
-Bảng audit tối thiểu có thể gồm:
-- MaNhatKy (PK)
-- TenBang
-- KhoaChinhBanGhi
-- HanhDong (INSERT/UPDATE/DELETE)
-- GiaTriCu (JSON/text)
-- GiaTriMoi (JSON/text)
-- NguoiThucHien (tài khoản ứng dụng/session context)
-- ThoiDiem (datetime2)
+Nếu audit chưa được bật, trigger chủ động THROW để không ghi thay đổi đăng ký mà thiếu nhật ký.
 
-Ưu điểm: audit tập trung, dễ trình bày và truy vấn; có thể tạo trigger audit cho những bảng nhạy cảm.
-Nhược điểm: ERD thay đổi từ 19 lên 20 bảng; phải cập nhật ERD, DDL, từ điển dữ liệu, 3NF, báo cáo và seed/test.
+## Giới hạn và cách trình bày
 
-### Phương án B – Giữ nguyên 19 bảng, dùng SQL Server Audit hoặc Extended Events
-
-Ưu điểm: không thêm bảng nghiệp vụ, không đổi ERD.
-Nhược điểm: cấu hình phụ thuộc phiên bản/edition và quyền SQL Server; khó chứng minh trigger audit trong tiêu chí yêu cầu trigger, vì SQL Server Audit không phải DML trigger.
-
-## 3. Khuyến nghị
-
-Nếu tiêu chí giảng viên chấm đúng “trigger audit”, nên xin phép dùng Phương án A và cập nhật toàn bộ tài liệu từ 19 lên 20 bảng. Nếu bắt buộc giữ 19 bảng, cần hỏi giảng viên có chấp nhận cơ chế audit ngoài trigger hay không.
-
-## 4. Những điều không được làm trước khi duyệt
-
-- Không tự tạo bảng audit vào script schema gốc.
-- Không tự sửa ERD đã duyệt.
-- Không ghi trong báo cáo rằng đã có trigger audit khi chưa triển khai và kiểm thử.
+- Đây là DML trigger ghi sự kiện vào SQL Server Audit, không phải bảng nhật ký nghiệp vụ thứ 20.
+- Không khẳng định đã audit thành công cho tới khi xác minh được sự kiện trong file `.sqlaudit`.
+- Khi báo cáo, mô tả đây là giải pháp audit tích hợp SQL Server nhằm giữ nguyên mô hình 19 bảng; nêu rõ yêu cầu quyền và cấu hình máy chủ.
+- Tham khảo: [Microsoft Learn – sp_audit_write](https://learn.microsoft.com/sql/relational-databases/system-stored-procedures/sp-audit-write-transact-sql).
