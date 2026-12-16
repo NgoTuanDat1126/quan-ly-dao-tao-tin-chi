@@ -86,3 +86,10 @@ Các nhóm việc đã được xác định:
 - Bản thảo phân biệt rõ nội dung đã duyệt, script đã viết và kết quả đã kiểm chứng; không tuyên bố các phần SQL mới đã chạy thành công.
 - Phần ứng dụng Java, ảnh chụp giao diện, kiểm thử thực tế, execution plan, dữ liệu lớn và backup/restore được để bổ sung sau khi có mã nguồn và minh chứng.
 - Đây là tài liệu Markdown trên GitHub, chưa phải file Word/PDF hoàn chỉnh để nộp. Báo cáo chính thức vẫn cần định dạng theo yêu cầu giảng viên, hình ERD, từ điển dữ liệu và phụ lục.
+
+
+## 8. Rà soát tĩnh SQL độc lập với dự án Java
+
+- Đã đọc trực tiếp 6 script: procedure đăng ký/hủy; procedure hóa đơn/thanh toán; trigger; database roles; indexes; smoke tests.
+- Đã tạo [ghi chú rà soát tĩnh SQL đợt 2](noi-bo/ra-soat-sql-dot-2.md), ghi nhận các vấn đề về vai trò người lập hóa đơn, giới hạn payload audit, phạm vi audit thanh toán, quyền dữ liệu sinh viên/giảng viên và ranh giới danh tính.
+- Đây là rà soát mã nguồn, không phải kiểm thử thực thi. Chưa sửa SQL và chưa tuyên bố các vấn đề đã được khắc phục.
