@@ -4,6 +4,10 @@
 
 Chỉ đưa vào đây tài liệu đã được duyệt về mặt nội dung và đã kiểm chứng đối với các kết quả thực nghiệm. Bản nháp phải ghi rõ **NHÁP** hoặc **CHỜ DUYỆT**.
 
+## Bản thảo đang có
+
+- [Bản thảo nội dung có thể hoàn thiện trước](ban-thao-noi-dung-co-the-hoan-thien-truoc.md) — NHÁP; tổng quan, phân tích nghiệp vụ, thiết kế/chuẩn hóa và trạng thái SQL. Phần ứng dụng Java và kết quả thực nghiệm sẽ được bổ sung sau.
+
 ## Nội dung dự kiến
 
 1. Tổng quan và phạm vi hệ thống.
