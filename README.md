@@ -29,7 +29,7 @@
 - [x] Đã xác nhận kết nối JDBC SQL Server thành công trong quá trình làm việc trước.
 - [x] Có tài liệu phân tích phụ thuộc hàm và chuẩn hóa 3NF phiên bản 0.1.
 - [x] Có checklist triển khai SSMS 22 và Java Swing để tiến tới nhập dữ liệu thực tế.
-- [ ] Stored procedure, function, view, trigger, roles và bộ truy vấn nghiệp vụ.
+- [x] Đã viết bản đầu: 4 views, 2 functions, 4 procedures, 3 triggers, 7 indexes, 5 database roles và 22 truy vấn nghiệp vụ; chưa chạy xác minh trên SQL Server.
 - [ ] Dữ liệu lớn theo yêu cầu đồ án và kiểm thử đồng thời.
 - [ ] Ứng dụng Java Swing hoàn chỉnh, kiểm thử trên database thật.
 - [ ] Backup/restore, đóng gói và minh chứng demo.
@@ -39,7 +39,12 @@ Chỉ đánh dấu hạng mục hoàn thành khi đã chạy và có minh chứn
 
 ## Tài liệu dự án
 
-- [Hướng dẫn thứ tự chạy script database](database/README.md)
+- [Toàn bộ hướng dẫn database và thứ tự thực thi](database/README.md)
+- [22 truy vấn nghiệp vụ](database/queries/01-truy-van-nghiep-vu.sql)
+- [Views, functions, procedures, triggers và indexes](database/programmability/)
+- [Database roles và phân quyền](database/security/01-roles-permissions.sql)
+- [Cấu hình SQL Server Audit](database/security/02-sql-server-audit-setup.sql)
+
 - [Script kiểm tra toàn vẹn dữ liệu (chỉ đọc)](database/diagnostics/01-kiem-tra-toan-ven-du-lieu.sql)
 
 - [Danh mục tài liệu và quy tắc phân loại](docs/README.md) — phân biệt tài liệu báo cáo, kỹ thuật và ghi chú nội bộ.
