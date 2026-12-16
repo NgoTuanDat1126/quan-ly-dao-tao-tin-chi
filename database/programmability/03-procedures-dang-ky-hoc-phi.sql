@@ -64,6 +64,17 @@ BEGIN
         IF @MaHocKy IS NULL
             THROW 51003, N'Lop tin chi khong ton tai.', 1;
 
+        SET @LockResource = CONCAT(N'LOPTINCHI:', @MaLopTinChi);
+
+        EXEC @LockResult = sys.sp_getapplock
+            @Resource = @LockResource,
+            @LockMode = 'Exclusive',
+            @LockOwner = 'Transaction',
+            @LockTimeout = 10000;
+
+        IF @LockResult < 0
+            THROW 51009, N'Khong the lay khoa dong bo si so lop tin chi.', 1;
+
         IF @TrangThaiLop <> N'MO_DANG_KY'
             THROW 51004, N'Lop tin chi khong o trang thai mo dang ky.', 1;
 
