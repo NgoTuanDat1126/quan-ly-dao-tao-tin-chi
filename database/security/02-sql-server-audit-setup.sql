@@ -46,6 +46,19 @@ BEGIN
     CREATE DATABASE AUDIT SPECIFICATION [DBSpec_QuanLyDaoTaoTinChi_UserDefined]
     FOR SERVER AUDIT [Audit_QuanLyDaoTaoTinChi]
     ADD (USER_DEFINED_AUDIT_GROUP);
+END
+ELSE IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.database_audit_specifications AS S
+    JOIN sys.database_audit_specification_details AS D
+        ON D.database_specification_id = S.database_specification_id
+    WHERE S.name = N'DBSpec_QuanLyDaoTaoTinChi_UserDefined'
+      AND D.audit_action_name = N'USER_DEFINED_AUDIT_GROUP'
+)
+BEGIN
+    ALTER DATABASE AUDIT SPECIFICATION [DBSpec_QuanLyDaoTaoTinChi_UserDefined]
+    ADD (USER_DEFINED_AUDIT_GROUP);
 END;
 GO
 
@@ -64,7 +77,23 @@ WHERE name = N'Audit_QuanLyDaoTaoTinChi';
 GO
 
 /* Doc cac su kien audit do trigger dang ky ghi ra file.
-   Neu ban da doi @AuditFilePath, hay doi duong dan o tham so dau tien ben duoi. */
+   Lay folder tu trang thai audit hien tai de tranh sai khac voi duong dan da cau hinh. */
+DECLARE @CurrentAuditFile NVARCHAR(260);
+DECLARE @AuditFilePattern NVARCHAR(260);
+
+SELECT TOP (1) @CurrentAuditFile = audit_file_path
+FROM sys.dm_server_audit_status
+WHERE name = N'Audit_QuanLyDaoTaoTinChi';
+
+IF @CurrentAuditFile IS NULL
+    THROW 51401, N'Khong tim thay duong dan file audit dang hoat dong.', 1;
+
+SET @AuditFilePattern =
+    LEFT(
+        @CurrentAuditFile,
+        LEN(@CurrentAuditFile) - CHARINDEX(N'\\', REVERSE(@CurrentAuditFile)) + 1
+    ) + N'*.sqlaudit';
+
 SELECT
     event_time,
     server_principal_name,
@@ -73,7 +102,7 @@ SELECT
     user_defined_information
 FROM sys.fn_get_audit_file
 (
-    N'C:\SQLServerAudit\*.sqlaudit',
+    @AuditFilePattern,
     DEFAULT,
     DEFAULT
 )
