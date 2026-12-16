@@ -9,13 +9,14 @@
 3. `security/02-sql-server-audit-setup.sql` — cấu hình server/database audit. Trước khi chạy, tạo thư mục audit trên máy chủ và sửa biến `@AuditFilePath` thành đường dẫn mà tài khoản dịch vụ SQL Server có quyền ghi.
 4. `programmability/01-views.sql` — 4 view, trong đó có view danh sách sinh viên đã loại bỏ trường thông tin liên lạc cá nhân.
 5. `programmability/02-functions.sql` — 2 hàm tính tín chỉ đăng ký và học phí dự kiến.
-6. `programmability/05-triggers.sql` — trigger audit đăng ký và trigger kiểm tra thanh toán. Trigger audit yêu cầu bước 3 đã bật `USER_DEFINED_AUDIT_GROUP`.
+6. `programmability/05-triggers.sql` — 3 trigger: audit đăng ký, khóa/sync thanh toán và kiểm tra/đồng bộ chi tiết hóa đơn. Trigger audit yêu cầu bước 3 đã bật `USER_DEFINED_AUDIT_GROUP`.
 7. `programmability/03-procedures-dang-ky-hoc-phi.sql` — đăng ký/hủy đăng ký có transaction và khóa đồng bộ.
 8. `programmability/04-procedures-hoa-don-thanh-toan.sql` — lập hóa đơn snapshot và thanh toán đủ một lần; trigger ở bước 6 tự chuyển trạng thái hóa đơn sau thanh toán.
 9. `programmability/06-indexes.sql` — 7 chỉ mục phục vụ các mẫu truy vấn đã xác định.
 10. `security/01-roles-permissions.sql` — tạo 5 database roles và cấp quyền tối thiểu. Chưa tự tạo database users hoặc gán thành viên; cần xác định principal thật.
 11. `diagnostics/01-kiem-tra-toan-ven-du-lieu.sql` — truy vấn chẩn đoán chỉ đọc.
 12. `queries/01-truy-van-nghiep-vu.sql` — 22 truy vấn nghiệp vụ minh họa. Các biến ID mẫu cần đổi sang ID đang có.
+13. `tests/01-kiem-tra-cau-truc-va-toan-ven.sql` — 23 smoke assertions về cấu trúc và tính toàn vẹn; chỉ ghi vào bảng tạm, không sửa dữ liệu nghiệp vụ.
 
 ### Script cần kiểm tra riêng
 
@@ -35,8 +36,9 @@
 | Hạng mục | Mức độ |
 |---|---|
 | Schema 19 bảng và seed nhỏ | Người dùng đã xác nhận chạy thành công ở phiên làm việc trước |
-| Views (4), functions (2), procedures (4), triggers (2), indexes (7), roles (5) | Đã viết và lưu; chưa có bằng chứng chạy trên SQL Server ở phiên hiện tại |
+| Views (4), functions (2), procedures (4), triggers (3), indexes (7), roles (5) | Đã viết và lưu; chưa có bằng chứng chạy trên SQL Server ở phiên hiện tại |
 | 22 truy vấn nghiệp vụ | Đã viết; chưa chạy đối chiếu kết quả |
+| SQL smoke assertions (23 checks) | Đã viết; chưa chạy đối chiếu kết quả | `tests/01-kiem-tra-cau-truc-va-toan-ven.sql`; không thay thế 15 automated tests Java/Testcontainers |
 | Diagnostics | Đã viết; chưa chạy đối chiếu kết quả |
 | Concurrency, dữ liệu lớn, hiệu năng, backup/restore | Chưa thực hiện kiểm chứng |
 
