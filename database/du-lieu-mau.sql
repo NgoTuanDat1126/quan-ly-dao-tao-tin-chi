@@ -1,4 +1,4 @@
-﻿/*
+/*
     DU LIEU MAU - QUAN LY DAO TAO TIN CHI
     SQL Server | Du kien chay sau khi da tao schema 19 bang.
 
@@ -252,7 +252,7 @@ BEGIN TRY
 
     IF NOT EXISTS (SELECT 1 FROM HoaDonHocPhi WHERE MaSinhVien=@SV1 AND MaHocKy=@HK1)
         INSERT INTO HoaDonHocPhi(MaSinhVien, MaHocKy, MaTaiKhoanLap, HanThanhToan, TongTien, TrangThai)
-        VALUES (@SV1, @HK1, @TKAdmin, '2026-09-15', 2250000, N'DA_THANH_TOAN');
+        VALUES (@SV1, @HK1, @TKAdmin, '2027-01-15', 2250000, N'DA_THANH_TOAN');
     SET @HoaDon1 = (SELECT MaHoaDon FROM HoaDonHocPhi WHERE MaSinhVien=@SV1 AND MaHocKy=@HK1);
 
     IF NOT EXISTS (SELECT 1 FROM ChiTietHoaDon WHERE MaDangKy=@DK1)
@@ -269,7 +269,7 @@ BEGIN TRY
     /* Hoa don SV2: chua thanh toan, mot dong chi tiet */
     IF NOT EXISTS (SELECT 1 FROM HoaDonHocPhi WHERE MaSinhVien=@SV2 AND MaHocKy=@HK1)
         INSERT INTO HoaDonHocPhi(MaSinhVien, MaHocKy, MaTaiKhoanLap, HanThanhToan, TongTien, TrangThai)
-        VALUES (@SV2, @HK1, @TKAdmin, '2026-09-15', 1200000, N'CHUA_THANH_TOAN');
+        VALUES (@SV2, @HK1, @TKAdmin, '2027-01-15', 1200000, N'CHUA_THANH_TOAN');
     SET @HoaDon2 = (SELECT MaHoaDon FROM HoaDonHocPhi WHERE MaSinhVien=@SV2 AND MaHocKy=@HK1);
 
     IF NOT EXISTS (SELECT 1 FROM ChiTietHoaDon WHERE MaDangKy=@DK3)
