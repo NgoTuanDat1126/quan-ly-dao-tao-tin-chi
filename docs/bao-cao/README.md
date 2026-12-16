@@ -1,14 +1,18 @@
 # Tài liệu có thể biên tập để báo cáo giảng viên
 
-<small>Đây là khu vực dành cho nội dung sản phẩm học thuật, không phải nơi lưu ghi chú công việc.</small>
+Đây là khu vực dành cho nội dung sản phẩm học thuật, không phải nơi lưu ghi chú công việc.
 
 Chỉ đưa vào đây tài liệu đã được duyệt về mặt nội dung và đã kiểm chứng đối với các kết quả thực nghiệm. Bản nháp phải ghi rõ **NHÁP** hoặc **CHỜ DUYỆT**.
 
-## Bản thảo đang có
+## Báo cáo tiến độ
+
+- [Báo cáo tiến độ ngày 17/12/2026](bao-cao-tien-do-2026-12-17.md) — bản báo cáo tiến độ để gửi giảng viên, có mô tả trạng thái và đường dẫn minh chứng. Cần nhóm bổ sung ảnh chụp/log thực tế nếu có trước khi nộp.
+
+## Bản thảo nội dung báo cáo cuối
 
 - [Bản thảo nội dung có thể hoàn thiện trước](ban-thao-noi-dung-co-the-hoan-thien-truoc.md) — NHÁP; tổng quan, phân tích nghiệp vụ, thiết kế/chuẩn hóa và trạng thái SQL. Phần ứng dụng Java và kết quả thực nghiệm sẽ được bổ sung sau.
 
-## Nội dung dự kiến
+## Nội dung dự kiến của báo cáo cuối
 
 1. Tổng quan và phạm vi hệ thống.
 2. Phân tích yêu cầu, tác nhân, Use Case và quy tắc nghiệp vụ.
