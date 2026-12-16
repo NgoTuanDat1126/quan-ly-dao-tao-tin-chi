@@ -45,6 +45,19 @@ BEGIN
         FOR JSON PATH
     );
 
+    /* sp_audit_write bi bo qua neu USER_DEFINED_AUDIT_GROUP chua duoc bat.
+       Kiem tra database audit specification truoc khi ghi de tranh audit ao. */
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM sys.database_audit_specifications AS S
+        JOIN sys.database_audit_specification_details AS D
+            ON D.database_specification_id = S.database_specification_id
+        WHERE S.is_state_enabled = 1
+          AND D.audit_action_name = N'USER_DEFINED_AUDIT_GROUP'
+    )
+        THROW 51200, N'Chua bat USER_DEFINED_AUDIT_GROUP; hay chay database/security/02-sql-server-audit-setup.sql truoc khi ghi dang ky.', 1;
+
     SET @Information = LEFT
     (
         CONCAT(
