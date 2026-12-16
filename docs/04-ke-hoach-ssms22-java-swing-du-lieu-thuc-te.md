@@ -38,12 +38,15 @@
 
 ### SSMS-03 — Bổ sung đối tượng SQL
 Tạo script riêng, không sửa trực tiếp script tạo 19 bảng đã duyệt:
-- [ ] `database/programmability/01-views.sql`: ít nhất 3 view, trong đó có view chỉ hiển thị dữ liệu theo quyền.
-- [ ] `database/programmability/02-functions.sql`: ít nhất 2 function; chỉ dùng function cho phép tính/tra cứu phù hợp, không đặt thao tác ghi dữ liệu vào function.
-- [ ] `database/programmability/03-procedures.sql`: ít nhất 3 procedure, ưu tiên đăng ký tín chỉ, lập hóa đơn, ghi nhận thanh toán; dùng transaction, TRY/CATCH và tham số.
-- [ ] `database/programmability/04-triggers.sql`: trigger audit và trigger bảo vệ một quy tắc nghiệp vụ cần cưỡng chế ở database; tránh lặp logic hoặc gây side effect khó dự đoán.
-- [ ] `database/programmability/05-indexes.sql`: bổ sung index sau khi xem truy vấn thực tế và execution plan.
+- [x] `database/programmability/01-views.sql`: đã tạo 3 view tổng quan lớp, danh sách đăng ký và chi tiết hóa đơn; chưa có view lọc theo quyền, chưa chạy kiểm chứng.
+- [x] `database/programmability/02-functions.sql`: đã tạo 2 function tính tín chỉ đăng ký và học phí dự kiến; chưa chạy kiểm chứng.
+- [x] `database/programmability/03-procedures-dang-ky-hoc-phi.sql`: đã tạo procedure đăng ký và hủy đăng ký, có transaction, TRY/CATCH, khóa ứng dụng; chưa chạy kiểm chứng.
+- [x] `database/programmability/04-procedures-hoa-don-thanh-toan.sql`: đã tạo procedure lập hóa đơn snapshot và thanh toán đủ một lần; chưa chạy kiểm chứng.
+- [ ] `database/programmability/05-triggers.sql`: trigger audit và trigger bảo vệ quy tắc phù hợp.
+- [ ] `database/programmability/06-indexes.sql`: bổ sung index sau khi xem truy vấn thực tế và execution plan.
 - [ ] `database/security/01-roles-permissions.sql`: role quản trị, đào tạo/giảng viên, sinh viên; GRANT tối thiểu, không dùng tài khoản sysadmin trong ứng dụng.
+
+**Lưu ý kiểm thử:** các script đã được lưu trong repository nhưng chưa chạy trên SQL Server trong đợt này. Chỉ đánh dấu đã kiểm chứng sau khi chạy trên database thử nghiệm và lưu kết quả. View lọc theo quyền còn thiếu; logic tiên quyết đang chờ ngưỡng điểm đạt; chính sách hóa đơn 0 đồng cần xác nhận.
 - **Đầu ra:** scripts SQL riêng, có thứ tự chạy và hướng dẫn rollback nếu cần.
 
 ### SSMS-04 — Củng cố quy tắc nghiệp vụ trước khi nhập dữ liệu lớn
