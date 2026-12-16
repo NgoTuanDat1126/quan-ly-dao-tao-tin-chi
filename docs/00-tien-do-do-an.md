@@ -37,6 +37,13 @@
 - Đã bổ sung [ghi chú rà soát tĩnh SQL đợt 3](noi-bo/ra-soat-tinh-sql-dot-3.md) và [kịch bản đo hiệu năng trước/sau index](../database/performance/README.md), kèm script benchmark Q06, Q09, Q11.
 - **Chưa thực thi:** không có kết quả compile/run SQL Server, smoke tests, audit file, concurrency test, permission test hoặc execution plan. Các số liệu hiệu năng vẫn để trống.
 
+## 2B. Bộ minh chứng và truy vết yêu cầu – 17/12/2026
+
+- Đã tạo [ma trận đối chiếu yêu cầu và minh chứng](bao-cao/ma-tran-doi-chieu-yeu-cau-va-minh-chung.md), bao phủ phân tích/thiết kế, SQL, dữ liệu lớn, hiệu năng, đồng thời, bảo mật, ứng dụng, kiểm thử, Docker và sản phẩm nộp.
+- Ma trận phân biệt rõ nội dung đã duyệt, đã soạn, đã chạy theo xác nhận trước đó và phần chưa có kiểm chứng; không tự đánh dấu các script SQL mới là đã chạy.
+- Đã lập checklist E01–E12 để nhóm thu thập ảnh/log thực tế. Hiện đây là danh sách cần thu thập, không phải minh chứng đã có.
+- Đã ghi rõ các khác biệt cần xin ý kiến giảng viên: JDBC/Swing so với ORM/OpenAPI, mã đề tài DT01–DT10 và khả năng đáp ứng Testcontainers/Docker Compose.
+
 ## 3. Checklist theo yêu cầu giảng viên
 
 | Tiêu chí | Trạng thái hiện tại | Việc còn lại |
