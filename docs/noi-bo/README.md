@@ -7,6 +7,8 @@ Khu vực này không phải tài liệu nộp giảng viên. Dùng để lưu t
 - [Rà soát tĩnh SQL – đợt 1](ra-soat-tinh-sql-dot-1.md): kiểm kê repository và các rủi ro về bảo mật ứng dụng, vai trò lập hóa đơn, audit và phạm vi quyền đọc; chưa phải kết quả chạy SQL Server.
 - [Ghi chú trigger audit](ghi-chu-trigger-audit.md): phương án ghi audit vào SQL Server Audit file, chờ xác minh thực tế.
 
+- [Rà soát tĩnh SQL – đợt 3](ra-soat-tinh-sql-dot-3.md): đối chiếu views, functions, queries, diagnostics, audit setup, smoke assertions, triggers, indexes và roles; có kịch bản đo hiệu năng đi kèm, chưa thực thi SQL Server.
+
 ## Được phép lưu
 
 - Câu hỏi cần xác minh với giảng viên.
