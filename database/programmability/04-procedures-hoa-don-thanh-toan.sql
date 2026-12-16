@@ -198,13 +198,16 @@ BEGIN
         INSERT INTO dbo.ThanhToan(MaHoaDon, SoTien, PhuongThuc, GhiChu)
         VALUES (@MaHoaDon, @SoTien, @PhuongThuc, @GhiChu);
 
-        UPDATE dbo.HoaDonHocPhi
-        SET TrangThai = N'DA_THANH_TOAN'
-        WHERE MaHoaDon = @MaHoaDon
-          AND TrangThai = N'CHUA_THANH_TOAN';
-
-        IF @@ROWCOUNT <> 1
-            THROW 51117, N'Khong the cap nhat trang thai hoa don.', 1;
+        /* Trigger trg_ThanhToan_KiemTraVaKhoaGiaoDich se doi trang thai hoa don
+           thanh DA_THANH_TOAN sau khi xac nhan so tien thanh toan bang tong tien. */
+        IF NOT EXISTS
+        (
+            SELECT 1
+            FROM dbo.HoaDonHocPhi
+            WHERE MaHoaDon = @MaHoaDon
+              AND TrangThai = N'DA_THANH_TOAN'
+        )
+            THROW 51117, N'Trigger thanh toan chua cap nhat trang thai hoa don; kiem tra trigger va SQL Server Audit.', 1;
 
         COMMIT TRANSACTION;
 
