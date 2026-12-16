@@ -72,6 +72,15 @@ GRANT SELECT ON OBJECT::dbo.vw_ThongTinSinhVienCoBan TO role_quan_tri;
 GRANT EXECUTE ON SCHEMA::dbo TO role_quan_tri;
 GO
 
+/* Explicitly clear broad direct grants from roles that must use approved views/procedures.
+   These REVOKE statements do not remove permissions inherited through another role or public. */
+REVOKE SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.SinhVien FROM role_sinh_vien;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.TaiKhoan FROM role_sinh_vien;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.TaiKhoan FROM role_giang_vien;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.HoaDonHocPhi FROM role_sinh_vien;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.ChiTietHoaDon FROM role_sinh_vien;
+GO
+
 /* Membership examples - replace with actual database users after they are provisioned.
 ALTER ROLE role_ung_dung ADD MEMBER [db_user_java_application];
 ALTER ROLE role_quan_tri ADD MEMBER [db_user_quan_tri];
