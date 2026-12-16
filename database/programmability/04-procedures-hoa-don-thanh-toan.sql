@@ -76,7 +76,7 @@ BEGIN
         IF EXISTS
         (
             SELECT 1
-            FROM dbo.DangKyTinChi AS DK
+            FROM dbo.DangKyTinChi AS DK WITH (UPDLOCK, HOLDLOCK)
             JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
             JOIN dbo.HocPhan AS HP ON HP.MaHocPhan = LTC.MaHocPhan
             LEFT JOIN dbo.DonGiaHocPhi AS DG WITH (UPDLOCK, HOLDLOCK)
@@ -92,7 +92,7 @@ BEGIN
         IF EXISTS
         (
             SELECT 1
-            FROM dbo.DangKyTinChi AS DK
+            FROM dbo.DangKyTinChi AS DK WITH (UPDLOCK, HOLDLOCK)
             JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
             WHERE DK.MaSinhVien = @MaSinhVien
               AND LTC.MaHocKy = @MaHocKy
@@ -102,7 +102,7 @@ BEGIN
             THROW 51108, N'Mot dang ky dang hoat dong da duoc dua vao hoa don khac.', 1;
 
         SELECT @TongTien = SUM(CONVERT(DECIMAL(12,2), HP.SoTinChi) * DG.DonGia)
-        FROM dbo.DangKyTinChi AS DK
+        FROM dbo.DangKyTinChi AS DK WITH (UPDLOCK, HOLDLOCK)
         JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
         JOIN dbo.HocPhan AS HP ON HP.MaHocPhan = LTC.MaHocPhan
         JOIN dbo.DonGiaHocPhi AS DG WITH (UPDLOCK, HOLDLOCK)
@@ -133,10 +133,10 @@ BEGIN
             HP.SoTinChi,
             DG.DonGia,
             CONVERT(DECIMAL(12,2), HP.SoTinChi * DG.DonGia)
-        FROM dbo.DangKyTinChi AS DK
+        FROM dbo.DangKyTinChi AS DK WITH (UPDLOCK, HOLDLOCK)
         JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
         JOIN dbo.HocPhan AS HP ON HP.MaHocPhan = LTC.MaHocPhan
-        JOIN dbo.DonGiaHocPhi AS DG
+        JOIN dbo.DonGiaHocPhi AS DG WITH (UPDLOCK, HOLDLOCK)
             ON DG.MaHocKy = LTC.MaHocKy
            AND DG.NhomHocPhan = HP.NhomHocPhan
         WHERE DK.MaSinhVien = @MaSinhVien
