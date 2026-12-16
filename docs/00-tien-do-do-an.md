@@ -29,6 +29,14 @@
 | Báo cáo tiến độ gửi giảng viên | Đã tạo bản Markdown ngày 17/12/2026, có liên kết minh chứng | docs/bao-cao/bao-cao-tien-do-2026-12-17.md; cần nhóm bổ sung ảnh/log thực tế nếu có trước khi nộp |
 | Word/PDF báo cáo cuối | Đã có Word bản nháp 0.1 ở phiên làm việc | Bản nháp cục bộ chưa phải final; báo cáo PDF 30–50 trang, phụ lục và minh chứng thực nghiệm chưa hoàn thành |
 
+## 2A. Cập nhật rà soát kỹ thuật ngày 17/12/2026
+
+- Đã rà soát tĩnh trực tiếp views, functions, 22 truy vấn, diagnostics, audit setup, 23 smoke assertions, procedures, triggers, indexes và phân quyền.
+- Đã đối chiếu assertion 19 với thủ tục hủy đăng ký: đăng ký đã nằm trong chi tiết hóa đơn không được hủy qua luồng thông thường; assertion hiện phù hợp với quy tắc đang triển khai và được giữ nguyên.
+- Ghi nhận các điểm cần xác minh: payload audit nhiều dòng có thể bị cắt ở 4.000 ký tự; audit chưa bao phủ thanh toán; vai trò lập hóa đơn và danh tính người dùng qua SQL login dùng chung chưa được ràng buộc đầy đủ; quyền đọc dữ liệu cá nhân theo từng người dùng còn thiếu.
+- Đã bổ sung [ghi chú rà soát tĩnh SQL đợt 3](noi-bo/ra-soat-tinh-sql-dot-3.md) và [kịch bản đo hiệu năng trước/sau index](../database/performance/README.md), kèm script benchmark Q06, Q09, Q11.
+- **Chưa thực thi:** không có kết quả compile/run SQL Server, smoke tests, audit file, concurrency test, permission test hoặc execution plan. Các số liệu hiệu năng vẫn để trống.
+
 ## 3. Checklist theo yêu cầu giảng viên
 
 | Tiêu chí | Trạng thái hiện tại | Việc còn lại |
