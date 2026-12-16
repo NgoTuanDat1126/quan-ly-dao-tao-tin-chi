@@ -2,6 +2,11 @@
 
 Khu vực này không phải tài liệu nộp giảng viên. Dùng để lưu thông tin phục vụ điều phối và ra quyết định trong quá trình làm đồ án.
 
+## Ghi chú hiện có
+
+- [Rà soát tĩnh SQL – đợt 1](ra-soat-tinh-sql-dot-1.md): kiểm kê repository và các rủi ro về bảo mật ứng dụng, vai trò lập hóa đơn, audit và phạm vi quyền đọc; chưa phải kết quả chạy SQL Server.
+- [Ghi chú trigger audit](ghi-chu-trigger-audit.md): phương án ghi audit vào SQL Server Audit file, chờ xác minh thực tế.
+
 ## Được phép lưu
 
 - Câu hỏi cần xác minh với giảng viên.
