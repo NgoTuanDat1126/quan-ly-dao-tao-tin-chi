@@ -110,3 +110,71 @@ BEGIN
     JOIN inserted AS I ON I.MaHoaDon = HD.MaHoaDon;
 END;
 GO
+
+/* Trigger 3: kiem tra chi tiet hoa don va dong bo TongTien.
+   - Moi chi tiet phai thuoc dung sinh vien/hoc ky cua hoa don.
+   - Dang ky phai dang hoat dong luc tao chi tiet.
+   - So tin chi va don gia phai dung voi du lieu tai thoi diem ghi chi tiet.
+   - Khong cho sua chi tiet cua hoa don da co thanh toan.
+   - Cap nhat TongTien tu tong cac dong chi tiet bi tac dong. */
+CREATE OR ALTER TRIGGER dbo.trg_ChiTietHoaDon_KiemTraVaDongBoTongTien
+ON dbo.ChiTietHoaDon
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM
+        (
+            SELECT MaHoaDon FROM inserted
+            UNION
+            SELECT MaHoaDon FROM deleted
+        ) AS Affected
+        JOIN dbo.ThanhToan AS TT ON TT.MaHoaDon = Affected.MaHoaDon
+    )
+        THROW 51221, N'Khong duoc sua chi tiet hoa don da thanh toan.', 1;
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM inserted AS I
+        JOIN dbo.HoaDonHocPhi AS HD ON HD.MaHoaDon = I.MaHoaDon
+        JOIN dbo.DangKyTinChi AS DK ON DK.MaDangKy = I.MaDangKy
+        JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
+        JOIN dbo.HocPhan AS HP ON HP.MaHocPhan = LTC.MaHocPhan
+        LEFT JOIN dbo.DonGiaHocPhi AS DG
+            ON DG.MaHocKy = HD.MaHocKy
+           AND DG.NhomHocPhan = HP.NhomHocPhan
+        WHERE DK.MaSinhVien <> HD.MaSinhVien
+           OR LTC.MaHocKy <> HD.MaHocKy
+           OR DK.TrangThai <> 'DANG_KY'
+           OR I.SoTinChiTinhPhi <> HP.SoTinChi
+           OR DG.MaDonGia IS NULL
+           OR I.DonGiaApDung <> DG.DonGia
+    )
+        THROW 51222, N'Chi tiet hoa don khong khop sinh vien, hoc ky, dang ky hoac don gia hien hanh.', 1;
+
+    ;WITH AffectedInvoices AS
+    (
+        SELECT MaHoaDon FROM inserted
+        UNION
+        SELECT MaHoaDon FROM deleted
+    ),
+    InvoiceTotals AS
+    (
+        SELECT
+            A.MaHoaDon,
+            COALESCE(SUM(CT.ThanhTien), CONVERT(DECIMAL(12,2), 0)) AS TongTienMoi
+        FROM AffectedInvoices AS A
+        LEFT JOIN dbo.ChiTietHoaDon AS CT ON CT.MaHoaDon = A.MaHoaDon
+        GROUP BY A.MaHoaDon
+    )
+    UPDATE HD
+    SET TongTien = IT.TongTienMoi
+    FROM dbo.HoaDonHocPhi AS HD
+    JOIN InvoiceTotals AS IT ON IT.MaHoaDon = HD.MaHoaDon;
+END;
+GO
