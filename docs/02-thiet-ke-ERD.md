@@ -1,7 +1,7 @@
 # THIẾT KẾ CƠ SỞ DỮ LIỆU ERD
 ## Hệ thống quản lý đào tạo theo tín chỉ
 
-- Phiên bản: 1.0
+- Phiên bản: 1.2
 - Trạng thái: Đã được duyệt.
 - Nền tảng triển khai: Microsoft SQL Server Database Engine; ứng dụng Java Swing kết nối bằng JDBC.
 - Công cụ quản lý CSDL: SQL Server Management Studio (SSMS) 22.
@@ -41,10 +41,10 @@ Cơ sở dữ liệu gồm 19 bảng, chia thành 5 nhóm:
 | MaTaiKhoan | INT | PK, IDENTITY |
 | MaSinhVien | INT | FK → SinhVien, NULL |
 | MaGiangVien | INT | FK → GiangVien, NULL |
-| TenDangNhap | NVARCHAR(50) | NOT NULL, UQ |
-| MatKhauHash | NVARCHAR(255) | NOT NULL |
+| TenDangNhap | VARCHAR(50) | NOT NULL, UQ |
+| MatKhauHash | VARCHAR(255) | NOT NULL |
 | VaiTro | VARCHAR(20) | NOT NULL, CK |
-| TrangThai | BIT | NOT NULL, DF = 1 |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 | NgayTao | DATETIME2 | NOT NULL, DF = SYSDATETIME() |
 
 Giá trị `VaiTro`: `QUAN_TRI`, `SINH_VIEN`, `GIANG_VIEN`.
@@ -62,8 +62,8 @@ Quy tắc vai trò và hồ sơ:
 |---|---|---|
 | MaKhoa | INT | PK, IDENTITY |
 | MaKhoaCode | VARCHAR(20) | NOT NULL, UQ |
-| TenKhoa | NVARCHAR(100) | NOT NULL |
-| TrangThai | BIT | NOT NULL, DF = 1 |
+| TenKhoa | NVARCHAR(150) | NOT NULL |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 ### 2.3. Bảng `Nganh`
 
@@ -72,7 +72,7 @@ Quy tắc vai trò và hồ sơ:
 | MaNganh | INT | PK, IDENTITY |
 | MaKhoa | INT | FK → Khoa, NOT NULL |
 | MaNganhCode | VARCHAR(20) | NOT NULL, UQ |
-| TenNganh | NVARCHAR(100) | NOT NULL |
+| TenNganh | NVARCHAR(150) | NOT NULL |
 
 ### 2.4. Bảng `ChuongTrinhHoc`
 
@@ -81,8 +81,8 @@ Quy tắc vai trò và hồ sơ:
 | MaChuongTrinh | INT | PK, IDENTITY |
 | MaNganh | INT | FK → Nganh, NOT NULL |
 | TenChuongTrinh | NVARCHAR(150) | NOT NULL |
-| KhoaApDung | NVARCHAR(20) | NOT NULL |
-| TrangThai | BIT | NOT NULL, DF = 1 |
+| KhoaApDung | NVARCHAR(30) | NOT NULL |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 ### 2.5. Bảng `LopSinhVien`
 
@@ -92,7 +92,7 @@ Quy tắc vai trò và hồ sơ:
 | MaChuongTrinh | INT | FK → ChuongTrinhHoc, NOT NULL |
 | MaLopCode | VARCHAR(20) | NOT NULL, UQ |
 | TenLop | NVARCHAR(100) | NOT NULL |
-| KhoaHoc | NVARCHAR(20) | NOT NULL |
+| KhoaHoc | NVARCHAR(30) | NOT NULL |
 
 Ngành của lớp được suy ra qua chương trình học; không lưu lặp `MaNganh`.
 
@@ -103,13 +103,13 @@ Ngành của lớp được suy ra qua chương trình học; không lưu lặp 
 | MaSinhVien | INT | PK, IDENTITY |
 | MaLop | INT | FK → LopSinhVien, NOT NULL |
 | MaSinhVienCode | VARCHAR(20) | NOT NULL, UQ |
-| HoTen | NVARCHAR(100) | NOT NULL |
+| HoTen | NVARCHAR(150) | NOT NULL |
 | NgaySinh | DATE | NULL |
 | GioiTinh | NVARCHAR(10) | NULL |
-| Email | VARCHAR(100) | NULL |
-| SoDienThoai | VARCHAR(15) | NULL |
-| DiaChi | NVARCHAR(255) | NULL |
-| TrangThai | NVARCHAR(20) | NOT NULL |
+| Email | VARCHAR(150) | NULL |
+| SoDienThoai | VARCHAR(20) | NULL |
+| DiaChi | NVARCHAR(300) | NULL |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 ### 2.7. Bảng `GiangVien`
 
@@ -118,10 +118,10 @@ Ngành của lớp được suy ra qua chương trình học; không lưu lặp 
 | MaGiangVien | INT | PK, IDENTITY |
 | MaKhoa | INT | FK → Khoa, NOT NULL |
 | MaGiangVienCode | VARCHAR(20) | NOT NULL, UQ |
-| HoTen | NVARCHAR(100) | NOT NULL |
-| Email | VARCHAR(100) | NULL |
-| SoDienThoai | VARCHAR(15) | NULL |
-| TrangThai | BIT | NOT NULL, DF = 1 |
+| HoTen | NVARCHAR(150) | NOT NULL |
+| Email | VARCHAR(150) | NULL |
+| SoDienThoai | VARCHAR(20) | NULL |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 ### Nhóm B – Học phần và chương trình đào tạo
 
@@ -135,7 +135,7 @@ Ngành của lớp được suy ra qua chương trình học; không lưu lặp 
 | SoTinChi | TINYINT | NOT NULL, CK > 0 |
 | NhomHocPhan | NVARCHAR(100) | NOT NULL |
 | MoTa | NVARCHAR(500) | NULL |
-| TrangThai | BIT | NOT NULL, DF = 1 |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 `NhomHocPhan` xác định nhóm dùng để tra đơn giá học phí trong từng học kỳ. Ví dụ: `DAI_CUONG`, `CO_SO_NGANH`, `CHUYEN_NGANH`. Giá trị nhóm phải thống nhất với `DonGiaHocPhi.NhomHocPhan`.
 
@@ -154,7 +154,7 @@ Hai cột tạo thành khóa chính ghép. Không cho phép một học phần t
 |---|---|---|
 | MaChuongTrinh | INT | PK (ghép), FK → ChuongTrinhHoc |
 | MaHocPhan | INT | PK (ghép), FK → HocPhan |
-| LoaiHocPhan | NVARCHAR(20) | NOT NULL |
+| LoaiHocPhan | VARCHAR(20) | NOT NULL |
 | HocKyDuKien | TINYINT | NOT NULL |
 
 Khóa chính ghép `(MaChuongTrinh, MaHocPhan)`. `LoaiHocPhan` dự kiến nhận các giá trị như `BAT_BUOC`, `TU_CHON`.
@@ -170,12 +170,12 @@ Khóa chính ghép `(MaChuongTrinh, MaHocPhan)`. `LoaiHocPhan` dự kiến nhậ
 | TenHocKy | NVARCHAR(30) | NOT NULL |
 | NgayBatDau | DATE | NOT NULL |
 | NgayKetThuc | DATE | NOT NULL |
-| MoDangKy | DATETIME2 | NULL |
-| DongDangKy | DATETIME2 | NULL |
-| HanHuy | DATETIME2 | NULL |
+| MoDangKy | DATE | NULL |
+| DongDangKy | DATE | NULL |
+| HanHuy | DATE | NULL |
 
 - UNIQUE `(TenNamHoc, TenHocKy)`.
-- CHECK `NgayBatDau < NgayKetThuc`.
+- CHECK `NgayBatDau <= NgayKetThuc`.
 - Khi các mốc đăng ký được nhập, kiểm tra thời gian mở trước thời gian đóng và hạn hủy phù hợp.
 - Năm học được lưu trực tiếp dưới dạng chuỗi, ví dụ `2026-2027`; thiết kế hiện tại không có bảng `NamHoc` riêng.
 
@@ -187,9 +187,9 @@ Khóa chính ghép `(MaChuongTrinh, MaHocPhan)`. `LoaiHocPhan` dự kiến nhậ
 | MaHocPhan | INT | FK → HocPhan, NOT NULL |
 | MaHocKy | INT | FK → HocKy, NOT NULL |
 | MaGiangVien | INT | FK → GiangVien, NOT NULL |
-| MaNhom | VARCHAR(10) | NOT NULL |
-| SiSoToiDa | SMALLINT | NOT NULL, CK > 0 |
-| TrangThai | NVARCHAR(20) | NOT NULL |
+| MaNhom | VARCHAR(20) | NOT NULL |
+| SiSoToiDa | INT | NOT NULL, CK > 0 |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 UNIQUE `(MaHocPhan, MaHocKy, MaNhom)`.
 
@@ -200,8 +200,8 @@ UNIQUE `(MaHocPhan, MaHocKy, MaNhom)`.
 | MaPhong | INT | PK, IDENTITY |
 | MaPhongCode | VARCHAR(20) | NOT NULL, UQ |
 | TenPhong | NVARCHAR(100) | NOT NULL |
-| SucChua | SMALLINT | NOT NULL, CK > 0 |
-| TrangThai | BIT | NOT NULL, DF = 1 |
+| SucChua | INT | NOT NULL, CK > 0 |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 ### 2.14. Bảng `LichHoc`
 
@@ -230,7 +230,7 @@ CHECK: `GioBatDau < GioKetThuc` và `NgayBatDau <= NgayKetThuc`.
 | MaSinhVien | INT | FK → SinhVien, NOT NULL |
 | MaLopTinChi | INT | FK → LopTinChi, NOT NULL |
 | NgayDangKy | DATETIME2 | NOT NULL, DF = SYSDATETIME() |
-| TrangThai | NVARCHAR(20) | NOT NULL |
+| TrangThai | VARCHAR(20) | NOT NULL |
 | DiemTongKet | DECIMAL(4,2) | NULL, CK 0–10 |
 | NgayCapNhatDiem | DATETIME2 | NULL |
 | MaTaiKhoanCapNhat | INT | FK → TaiKhoan, NULL |
@@ -253,7 +253,7 @@ Quy tắc:
 |---|---|---|
 | MaDonGia | INT | PK, IDENTITY |
 | MaHocKy | INT | FK → HocKy, NOT NULL |
-| NhomHocPhan | NVARCHAR(50) | NOT NULL |
+| NhomHocPhan | NVARCHAR(100) | NOT NULL |
 | DonGia | DECIMAL(10,2) | NOT NULL, CK >= 0 |
 
 UNIQUE `(MaHocKy, NhomHocPhan)`. `NhomHocPhan` phải khớp với nhóm đã khai báo tại `HocPhan.NhomHocPhan`. Ví dụ các mã nhóm: `DAI_CUONG`, `CO_SO_NGANH`, `CHUYEN_NGANH`. Khi lập hóa đơn, hệ thống lấy nhóm từ học phần rồi tra đơn giá theo học kỳ và nhóm tương ứng.
@@ -267,9 +267,9 @@ UNIQUE `(MaHocKy, NhomHocPhan)`. `NhomHocPhan` phải khớp với nhóm đã kh
 | MaHocKy | INT | FK → HocKy, NOT NULL |
 | MaTaiKhoanLap | INT | FK → TaiKhoan, NOT NULL |
 | NgayLap | DATETIME2 | NOT NULL |
-| HanThanhToan | DATETIME2 | NOT NULL |
+| HanThanhToan | DATE | NULL |
 | TongTien | DECIMAL(12,2) | NOT NULL, CK >= 0 |
-| TrangThai | NVARCHAR(20) | NOT NULL |
+| TrangThai | NVARCHAR(30) | NOT NULL |
 
 UNIQUE `(MaSinhVien, MaHocKy)`: mỗi sinh viên tối đa một hóa đơn trong một học kỳ.
 
@@ -301,8 +301,8 @@ Công thức: `ThanhTien = SoTinChiTinhPhi * DonGiaApDung`.
 | MaHoaDon | INT | FK → HoaDonHocPhi, NOT NULL, UQ |
 | NgayThanhToan | DATETIME2 | NOT NULL |
 | SoTien | DECIMAL(12,2) | NOT NULL, CK > 0 |
-| PhuongThuc | NVARCHAR(30) | NOT NULL |
-| GhiChu | NVARCHAR(255) | NULL |
+| PhuongThuc | NVARCHAR(50) | NOT NULL |
+| GhiChu | NVARCHAR(300) | NULL |
 
 UNIQUE `MaHoaDon`: mỗi hóa đơn có tối đa một bản ghi thanh toán. `SoTien` phải bằng toàn bộ `TongTien` của hóa đơn; không hỗ trợ thanh toán một phần. Ghi thanh toán và cập nhật trạng thái hóa đơn trong cùng transaction.
 
@@ -449,3 +449,4 @@ Lưu ý: sơ đồ biểu diễn quan hệ logic; các UNIQUE, CHECK, filtered i
 
 - 1.0: Tạo thiết kế ERD 19 bảng theo phương án đã được duyệt; thống nhất tên bảng, thuộc tính, khóa và quy tắc nghiệp vụ chính.
 - 1.1: Bổ sung `HocPhan.NhomHocPhan` để xác định nhóm tính học phí; thống nhất mã nhóm với `DonGiaHocPhi.NhomHocPhan`.
+- 1.2: Đồng bộ kiểu dữ liệu, độ dài, khả năng NULL và ghi chú ràng buộc trong ERD theo script SQL Server đã triển khai.
