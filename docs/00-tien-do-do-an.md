@@ -78,3 +78,11 @@ Các nhóm việc đã được xác định:
 - Các chính sách chưa có căn cứ (điểm đạt, giới hạn tín chỉ, học lại, miễn giảm, hủy sau hạn...) được đánh dấu cần xác nhận, không tự đặt giá trị.
 
 **Trạng thái:** Hoàn thành tài liệu kế hoạch/checklist; chưa triển khai các procedure, giao diện Java, generator dữ liệu lớn hoặc chạy kiểm thử theo checklist.
+
+
+## 7. Chuẩn bị báo cáo trước khi hoàn tất ứng dụng
+
+- Đã tạo [bản thảo nội dung có thể hoàn thiện trước](bao-cao/ban-thao-noi-dung-co-the-hoan-thien-truoc.md), gồm các phần tổng quan, phân tích nghiệp vụ, thiết kế/chuẩn hóa và trạng thái triển khai SQL.
+- Bản thảo phân biệt rõ nội dung đã duyệt, script đã viết và kết quả đã kiểm chứng; không tuyên bố các phần SQL mới đã chạy thành công.
+- Phần ứng dụng Java, ảnh chụp giao diện, kiểm thử thực tế, execution plan, dữ liệu lớn và backup/restore được để bổ sung sau khi có mã nguồn và minh chứng.
+- Đây là tài liệu Markdown trên GitHub, chưa phải file Word/PDF hoàn chỉnh để nộp. Báo cáo chính thức vẫn cần định dạng theo yêu cầu giảng viên, hình ERD, từ điển dữ liệu và phụ lục.
