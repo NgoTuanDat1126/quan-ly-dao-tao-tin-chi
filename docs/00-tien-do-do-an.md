@@ -62,3 +62,15 @@
 - Không đánh dấu hoàn thành chỉ vì đã viết code; cần chạy và kiểm tra.
 - Khi người dùng duyệt thay đổi thiết kế/nghiệp vụ, cập nhật tài liệu thiết kế trước khi triển khai.
 - Khi kết thúc một đợt công việc, đồng bộ các tài liệu/mã nguồn đã hoàn thiện lên GitHub, kiểm tra cập nhật rồi mới báo cáo; nếu không thể ghi repo phải nêu rõ nguyên nhân.
+
+## 6. Kế hoạch triển khai SSMS 22 và Java Swing
+
+Đã tạo tài liệu checklist chi tiết tại [docs/04-ke-hoach-ssms22-java-swing-du-lieu-thuc-te.md](04-ke-hoach-ssms22-java-swing-du-lieu-thuc-te.md).
+
+Các nhóm việc đã được xác định:
+- SSMS: kiểm kê và backup, rà soát dữ liệu, views/functions/procedures/triggers/indexes, security roles, migration, seed dữ liệu lớn, kiểm thử đồng thời và backup/restore.
+- Java Swing: xác minh dự án NetBeans, cấu hình JDBC an toàn, đăng nhập BCrypt và phân quyền, quản lý danh mục, đăng ký tín chỉ, điểm, học phí, thanh toán, báo cáo.
+- Dữ liệu thực tế: chuẩn hóa dữ liệu nguồn, nạp theo thứ tự FK, kiểm tra chất lượng, ghi nhận số dòng hợp lệ/lỗi; chỉ sử dụng dữ liệu thật khi có quyền và được phép xử lý.
+- Các chính sách chưa có căn cứ (điểm đạt, giới hạn tín chỉ, học lại, miễn giảm, hủy sau hạn...) được đánh dấu cần xác nhận, không tự đặt giá trị.
+
+**Trạng thái:** Hoàn thành tài liệu kế hoạch/checklist; chưa triển khai các procedure, giao diện Java, generator dữ liệu lớn hoặc chạy kiểm thử theo checklist.
