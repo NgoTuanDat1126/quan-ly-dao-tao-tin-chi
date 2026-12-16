@@ -1,37 +1,55 @@
 # Hệ thống quản lý đào tạo theo tín chỉ
 
-Đồ án Cơ sở dữ liệu – Đề tài số 7.
+Đồ án Cơ sở dữ liệu – hệ thống quản lý chương trình đào tạo, học phần, lớp tín chỉ, đăng ký học, kết quả học tập và học phí.
 
-## Mục tiêu
-Xây dựng hệ thống quản lý chương trình đào tạo, học phần, lớp học phần, đăng ký học, kết quả học tập và học phí; tập trung vào ràng buộc tiên quyết, kiểm tra trùng lịch và xử lý đăng ký đồng thời.
+> Mã đề tài chính thức cần đối chiếu lại với phân công/slide của giảng viên. Không suy đoán mã đề tài từ tên repository.
 
-## Trạng thái
-- [x] Đề tài số 7 được giảng viên giao chính thức.
-- [x] Phân tích nghiệp vụ bản 1.0 đã được nhóm duyệt nội dung.
-- [x] Stack Java Swing + NetBeans + SQL Server + SSMS 22 + JDBC được nhóm thống nhất.
-- [ ] Thiết kế ERD và chuẩn hóa.
-- [ ] Cài đặt CSDL, truy vấn và ứng dụng.
-
-## Công nghệ sử dụng
-- Ngôn ngữ lập trình: Java.
-- Giao diện: Java Swing (ứng dụng desktop).
+## Công nghệ đã thống nhất
+- Ngôn ngữ: Java.
+- Giao diện: Java Swing.
 - IDE: Apache NetBeans.
-- Hệ quản trị cơ sở dữ liệu: Microsoft SQL Server.
-- Công cụ quản lý cơ sở dữ liệu: SQL Server Management Studio (SSMS) 22.
-- Kết nối cơ sở dữ liệu: JDBC với Microsoft SQL Server JDBC Driver.
+- Kết nối: JDBC với Microsoft SQL Server JDBC Driver.
+- Hệ quản trị CSDL: Microsoft SQL Server.
+- Công cụ quản trị: SQL Server Management Studio (SSMS) 22.
 
-> SSMS 22 là công cụ quản lý; máy chạy ứng dụng CSDL cần cài Microsoft SQL Server Database Engine.
+> SSMS 22 là công cụ quản lý; máy chạy ứng dụng cần cài Microsoft SQL Server Database Engine.
 
-## Kiến trúc dự kiến
-Ứng dụng desktop được tổ chức theo các tầng:
+## Kiến trúc ứng dụng dự kiến
 - **View:** giao diện Java Swing.
-- **Controller:** tiếp nhận sự kiện giao diện và điều phối xử lý.
-- **Model:** các lớp đối tượng nghiệp vụ/dữ liệu.
-- **DAO:** truy vấn và thao tác dữ liệu qua JDBC.
+- **Controller/Service:** điều phối sự kiện và nghiệp vụ.
+- **Model:** đối tượng nghiệp vụ.
+- **DAO:** truy vấn/thao tác dữ liệu bằng JDBC, ưu tiên PreparedStatement và gọi stored procedure.
 - **Database:** Microsoft SQL Server.
 
-## Tài liệu
-- [Phân tích nghiệp vụ](docs/01-phan-tich-nghiep-vu.md)
+## Trạng thái dự án
+- [x] Phân tích nghiệp vụ bản đã duyệt: 3 tác nhân, 21 Use Case, 16 quy tắc nghiệp vụ.
+- [x] ERD 19 bảng đã được người dùng duyệt.
+- [x] Có script SQL tạo 19 bảng, 26 khóa ngoại và 3 filtered unique index.
+- [x] Có script dữ liệu mẫu.
+- [x] Đã xác nhận kết nối JDBC SQL Server thành công trong quá trình làm việc trước.
+- [x] Có tài liệu phân tích phụ thuộc hàm và chuẩn hóa 3NF phiên bản 0.1.
+- [x] Có checklist triển khai SSMS 22 và Java Swing để tiến tới nhập dữ liệu thực tế.
+- [ ] Stored procedure, function, view, trigger, roles và bộ truy vấn nghiệp vụ.
+- [ ] Dữ liệu lớn theo yêu cầu đồ án và kiểm thử đồng thời.
+- [ ] Ứng dụng Java Swing hoàn chỉnh, kiểm thử trên database thật.
+- [ ] Backup/restore, đóng gói và minh chứng demo.
+- [ ] Báo cáo cuối 30–50 trang, slide và video demo.
 
-## Quy trình
-Mỗi giai đoạn được hoàn thành, kiểm tra và xin nhóm duyệt trước khi chuyển sang giai đoạn tiếp theo. Nội dung được gửi duyệt trước khi cập nhật GitHub. Không commit thông tin bí mật hoặc token.
+Chỉ đánh dấu hạng mục hoàn thành khi đã chạy và có minh chứng. Dữ liệu seed hiện tại là dữ liệu minh họa, không phải dữ liệu thực tế của nhà trường.
+
+## Tài liệu dự án
+- [Theo dõi tiến độ](docs/00-tien-do-do-an.md)
+- [Yêu cầu đồ án từ slide](docs/00-yeu-cau-do-an.md)
+- [Phân tích nghiệp vụ](docs/01-phan-tich-nghiep-vu.md)
+- [Thiết kế ERD 19 bảng](docs/02-thiet-ke-ERD.md)
+- [Phân tích chuẩn hóa và phụ thuộc hàm 3NF](docs/03-phan-tich-chuan-hoa-3nf.md)
+- [Kế hoạch triển khai SSMS 22 và Java Swing](docs/04-ke-hoach-ssms22-java-swing-du-lieu-thuc-te.md)
+
+## Quy trình làm việc
+1. Rà soát hiện trạng repository và môi trường.
+2. Hoàn thiện SQL và kiểm thử trên database thử nghiệm.
+3. Hoàn thiện Java Swing theo các nghiệp vụ đã thống nhất.
+4. Sinh/nạp dữ liệu thử nghiệm, sau đó mới chuẩn bị quy trình nhập dữ liệu được phép sử dụng.
+5. Kiểm thử, backup/restore, hoàn thiện báo cáo và minh chứng.
+
+Mỗi mốc được cập nhật tài liệu và mã nguồn lên GitHub, sau đó kiểm tra lại. Không đưa mật khẩu, token, chuỗi kết nối có bí mật hoặc dữ liệu cá nhân nhạy cảm lên repository.
