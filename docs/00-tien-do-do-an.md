@@ -118,3 +118,13 @@ Các nhóm việc đã được xác định:
 - Đã cập nhật danh mục [docs/bao-cao/README.md](bao-cao/README.md) để giảng viên/nhóm truy cập báo cáo tiến độ.
 - Gói dự án Java Maven `QuanLyDaoTaoTinChi.zip` đã được người dùng gửi trong cuộc trò chuyện. Kiểm tra cấu trúc sơ bộ cho thấy có `pom.xml`, `QuanLyDaoTaoTinChi.java`, `TestConnection.java`, `util/DBConnection.java`; nội dung mã nguồn chưa được đọc/đối chiếu, chưa cập nhật lên GitHub và chưa được dùng làm minh chứng hoàn thành ứng dụng.
 - Chưa tạo bản Word/PDF mới trong đợt này. Báo cáo tiến độ Markdown trên GitHub là tài liệu đã tạo; không nhầm với Word/PDF báo cáo cuối.
+
+
+## 10. Cập nhật ngày 17/12/2026 – ma trận minh chứng và tổng hợp đợt rà soát
+
+- Đã tạo [ma trận đối chiếu yêu cầu và minh chứng](bao-cao/ma-tran-doi-chieu-yeu-cau-va-minh-chung.md), bao phủ tiêu chí môn học và checklist E01–E12.
+- Đã ánh xạ kỹ thuật truy vấn vào Q01–Q22; các ánh xạ mới là đối chiếu mã nguồn, chưa thay thế kết quả chạy truy vấn.
+- Đã hoàn thành đợt rà soát tĩnh SQL thứ ba; cập nhật [báo cáo tiến độ gửi giảng viên](bao-cao/bao-cao-tien-do-2026-12-17.md) để phản ánh đủ ba đợt rà soát.
+- Đã bổ sung script benchmark Q06, Q09, Q11 và hướng dẫn đo trước/sau index. Chưa có số liệu hiệu năng thực tế.
+- Gói Java ZIP đã nhận nhưng nội dung mã nguồn chưa được đọc/đối chiếu; chưa đưa mã vào repository hoặc xác nhận các chức năng ứng dụng.
+- Chưa có minh chứng mới về thực thi SQL objects, kiểm thử đồng thời, audit, phân quyền, dữ liệu lớn, backup/restore, automated tests hoặc Docker. Các mục này tiếp tục ở trạng thái chưa kiểm chứng/chưa hoàn thành.
