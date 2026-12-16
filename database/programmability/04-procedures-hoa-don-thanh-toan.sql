@@ -79,7 +79,7 @@ BEGIN
             FROM dbo.DangKyTinChi AS DK
             JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
             JOIN dbo.HocPhan AS HP ON HP.MaHocPhan = LTC.MaHocPhan
-            LEFT JOIN dbo.DonGiaHocPhi AS DG
+            LEFT JOIN dbo.DonGiaHocPhi AS DG WITH (UPDLOCK, HOLDLOCK)
                 ON DG.MaHocKy = LTC.MaHocKy
                AND DG.NhomHocPhan = HP.NhomHocPhan
             WHERE DK.MaSinhVien = @MaSinhVien
@@ -105,7 +105,7 @@ BEGIN
         FROM dbo.DangKyTinChi AS DK
         JOIN dbo.LopTinChi AS LTC ON LTC.MaLopTinChi = DK.MaLopTinChi
         JOIN dbo.HocPhan AS HP ON HP.MaHocPhan = LTC.MaHocPhan
-        JOIN dbo.DonGiaHocPhi AS DG
+        JOIN dbo.DonGiaHocPhi AS DG WITH (UPDLOCK, HOLDLOCK)
             ON DG.MaHocKy = LTC.MaHocKy
            AND DG.NhomHocPhan = HP.NhomHocPhan
         WHERE DK.MaSinhVien = @MaSinhVien
