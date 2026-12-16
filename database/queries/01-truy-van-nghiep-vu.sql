@@ -29,16 +29,12 @@ GO
 
 /* Q03. Cac dang ky dang hoat dong cua mot sinh vien */
 DECLARE @MaSinhVien_Q03 INT = 1;
-SELECT *
-FROM dbo.vw_DanhSachDangKyTinChi
-WHERE EXISTS
-(
-    SELECT 1 FROM dbo.DangKyTinChi DK
-    WHERE DK.MaDangKy = vw_DanhSachDangKyTinChi.MaDangKy
-      AND DK.MaSinhVien = @MaSinhVien_Q03
-      AND DK.TrangThai = 'DANG_KY'
-)
-ORDER BY TenNamHoc DESC, TenHocKy, MaHocPhanCode;
+SELECT V.*
+FROM dbo.vw_DanhSachDangKyTinChi AS V
+JOIN dbo.DangKyTinChi AS DK ON DK.MaDangKy = V.MaDangKy
+WHERE DK.MaSinhVien = @MaSinhVien_Q03
+  AND DK.TrangThai = 'DANG_KY'
+ORDER BY V.TenNamHoc DESC, V.TenHocKy, V.MaHocPhanCode;
 GO
 
 /* Q04. Lich su dang ky va huy cua mot sinh vien */
@@ -214,7 +210,7 @@ WITH ChuoiTienQuyet AS
     UNION ALL
 
     SELECT
-        CTPQ.MaHocPhan,
+        CTPQ.MaHocPhanTienQuyet AS MaHocPhan,
         TQ.MaHocPhanTienQuyet,
         CTPQ.CapDo + 1,
         CAST(CONCAT(CTPQ.DuongDan, TQ.MaHocPhanTienQuyet, N'|') AS NVARCHAR(MAX))
