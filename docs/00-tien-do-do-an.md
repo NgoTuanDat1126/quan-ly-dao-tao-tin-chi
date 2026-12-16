@@ -15,48 +15,50 @@
 
 | Hạng mục | Trạng thái | Minh chứng / ghi chú |
 |---|---|---|
-| Phân tích nghiệp vụ ban đầu | Hoàn thành bản đã duyệt | docs/01-phan-tich-nghiep-vu.md; cần rà soát đủ 3 tác nhân, 15 Use Case, 10 BR theo slide |
-| ERD | Hoàn thành bản đã duyệt | docs/02-thiet-ke-ERD.md; 19 bảng; cần bổ sung chứng minh 3NF/phụ thuộc hàm ít nhất 3 bảng |
-| SQL tạo lược đồ | Đã chạy thành công | database/quan-ly-dao-tao-tin-chi.sql; 19 bảng, 26 FK, 3 filtered unique indexes theo kết quả người dùng báo |
-| Cập nhật NhomHocPhan | Đã chạy thành công | database/cap-nhat-nhom-hoc-phan.sql |
-| Dữ liệu mẫu cơ sở | Đã chạy thành công | database/du-lieu-mau.sql; người dùng xác nhận chạy thành công; số lượng: 6 tài khoản, 3 SV, 2 GV, 5 học phần, 4 lớp tín chỉ, 5 đăng ký, 2 hóa đơn, 3 chi tiết hóa đơn, 1 thanh toán |
-| JDBC SQL Server | Kết nối thành công | Maven trên NetBeans 31; mssql-jdbc 13.6.3.jre11; Windows integrated authentication; DBConnection và TestConnection chạy thành công |
-| Word/PDF report | Chưa thực hiện | Triển khai theo 8 chương; soạn Word, cuối cùng xuất PDF |
+| Phân tích nghiệp vụ ban đầu | Hoàn thành bản đã duyệt | docs/01-phan-tich-nghiep-vu.md; 3 tác nhân, 21 Use Case, 16 BR theo bản hiện tại |
+| ERD | Hoàn thành bản đã duyệt | docs/02-thiet-ke-ERD.md; 19 bảng |
+| SQL tạo lược đồ | Đã chạy thành công theo xác nhận trước đó | database/quan-ly-dao-tao-tin-chi.sql; 19 bảng, 26 FK, 3 filtered unique indexes |
+| Cập nhật NhomHocPhan | Đã chạy thành công theo xác nhận trước đó | database/cap-nhat-nhom-hoc-phan.sql |
+| Dữ liệu mẫu cơ sở | Đã chạy thành công theo xác nhận trước đó | database/du-lieu-mau.sql; 6 tài khoản, 3 SV, 2 GV, 5 học phần, 4 lớp tín chỉ, 5 đăng ký, 2 hóa đơn, 3 chi tiết hóa đơn, 1 thanh toán |
+| JDBC SQL Server | Kết nối thành công theo xác nhận trước đó | Maven trên NetBeans 31; mssql-jdbc 13.6.3.jre11; Windows integrated authentication; DBConnection và TestConnection |
+| Phân tích phụ thuộc hàm và 3NF | Đã tạo tài liệu phân tích v0.1 | docs/03-phan-tich-chuan-hoa-3nf.md; có ma trận 19 bảng, chứng minh trên SinhVien, LopTinChi, DonGiaHocPhi, HocPhanChuongTrinh, TaiKhoan; ghi nhận thuộc tính dẫn xuất và giới hạn DDL |
+| Word/PDF report | Đã có Word bản nháp 0.1 ở phiên làm việc | Bản nháp cục bộ chưa phải final; cần đồng bộ file vào repo khi công cụ tạo/tải file khả dụng; PDF 30–50 trang chưa hoàn thành |
 
 ## 3. Checklist theo yêu cầu giảng viên
 
 | Tiêu chí | Trạng thái hiện tại | Việc còn lại |
 |---|---|---|
-| ≥3 tác nhân, ≥15 Use Case, ≥10 BR | Cần rà soát | Đếm và bổ sung nếu thiếu |
-| ERD ≥10 thực thể, quan hệ đủ loại, thực thể yếu/phân cấp | Đã có 19 bảng; chưa xác minh hết điều kiện ERD | Đối chiếu sơ đồ |
-| 3NF và chứng minh phụ thuộc hàm ≥3 bảng | Chưa có minh chứng đầy đủ | Viết phân tích chuẩn hóa |
-| ≥12 bảng, đủ ràng buộc và migration | Một phần hoàn thành | Kiểm toán DEFAULT, FK actions, migration tái lập |
-| Từ điển dữ liệu mọi cột | Chưa xác minh | Tạo phụ lục đầy đủ |
+| ≥3 tác nhân, ≥15 Use Case, ≥10 BR | Đã đạt số lượng trong tài liệu nghiệp vụ hiện tại | Tiếp tục rà soát chi tiết và truy vết |
+| ERD ≥10 thực thể, quan hệ đủ loại, thực thể yếu/phân cấp | Có 19 bảng; cần đối chiếu điều kiện thực thể yếu/phân cấp theo cách chấm | Rà soát sơ đồ và thuyết minh |
+| 3NF và chứng minh phụ thuộc hàm ≥3 bảng | Đã có tài liệu v0.1 | Rà soát với giảng viên/tiêu chí chấm; giữ rõ các giá trị dẫn xuất lưu có kiểm soát |
+| ≥12 bảng, đủ ràng buộc và migration | Có 19 bảng, 26 FK, PK/UNIQUE/CHECK/DEFAULT; migration chưa hoàn chỉnh | Bổ sung migration tái lập và kiểm tra FK actions |
+| Từ điển dữ liệu mọi cột | Có bản Word v0.1 cục bộ, chưa được xác minh hoàn toàn với DDL và chưa đồng bộ repo | Đối chiếu từng cột, sau đó đưa vào docs/phụ lục |
 | 10.000 giao dịch + 100.000 dòng một bảng | Chưa đạt | Viết script sinh dữ liệu lớn, kiểm tra ràng buộc |
 | ≥20 truy vấn nghiệp vụ | Chưa thực hiện | Tạo database/queries.sql |
 | ≥3 view | Chưa thực hiện | Tạo view, gồm view phân quyền |
 | ≥3 procedure, ≥2 function | Chưa thực hiện | Viết và kiểm thử |
 | ≥2 trigger | Chưa thực hiện | Trigger nghiệp vụ và audit |
-| ≥5 index; đo ≥3 truy vấn trước/sau | Mới có 3 filtered unique indexes đã xác nhận | Bổ sung chỉ mục và số đo execution plan |
+| ≥5 index; đo ≥3 truy vấn trước/sau | Hiện có 3 filtered unique indexes | Bổ sung chỉ mục có lý do và số đo execution plan |
 | Giao dịch/đồng thời | Chưa thực hiện | Kịch bản lớp còn 1 chỗ, nhiều SV đăng ký đồng thời |
 | ≥3 vai trò CSDL, GRANT/REVOKE | Chưa thực hiện | Tạo role và quyền tối thiểu; ứng dụng không dùng admin |
 | Backup/restore | Chưa thực hiện | Script và demo phục hồi |
 | ≥6 nghiệp vụ ứng dụng; gọi ≥1 procedure | Chưa thực hiện | Xây dựng Java Swing, gọi stored procedure |
 | ≥15 test tự động trên CSDL thật | Chưa thực hiện | Kiểm thử tầng dữ liệu; đối chiếu Testcontainers với SQL Server |
 | Docker Compose dựng toàn hệ thống | Chưa thực hiện | Đóng gói SQL Server, migration, seed và app |
-| Báo cáo PDF 30–50 trang | Chưa thực hiện | Soạn Word theo 8 chương, xuất PDF |
+| Báo cáo PDF 30–50 trang | Chưa hoàn thành | Phát triển Word bản nháp thành báo cáo có minh chứng, sau đó xuất PDF |
 | Slide bảo vệ 15 phút, video ≤7 phút | Chưa thực hiện | Làm sau khi ứng dụng và báo cáo ổn định |
 
 ## 4. Điểm cần giải quyết
-1. Slide có DT04 “Đăng ký học phần” với yêu cầu: lớp còn 1 chỗ, 50 sinh viên đăng ký đồng thời; CTE đệ quy liệt kê chuỗi tiên quyết. Cần xác nhận đây có phải mã đề tài chính thức của nhóm hay chỉ là đề tài gần miền nghiệp vụ.
+1. Slide có DT04 “Đăng ký học phần” với yêu cầu: lớp còn 1 chỗ, 50 sinh viên đăng ký đồng thời; CTE đệ quy liệt kê chuỗi tiên quyết. Chưa xác nhận đây có phải mã đề tài chính thức của nhóm hay chỉ là đề tài gần miền nghiệp vụ.
 2. Slide yêu cầu ORM và OpenAPI/Swagger, trong khi stack đã thống nhất là Java Swing + JDBC. Đây là khác biệt cần ghi nhận và hỏi giảng viên; không tự nhận JDBC tương đương ORM hoặc Swagger không cần thiết.
 3. Slide yêu cầu migration tool, Docker Compose, Testcontainers. SQL script chạy thủ công và JDBC thành công chưa đáp ứng các tiêu chí này.
 4. Mật khẩu mẫu dùng BCrypt; cần kiểm tra đăng nhập thực tế và thiết kế lưu bí mật an toàn.
 5. Dữ liệu mẫu hiện tại chỉ có vài bản ghi; không đạt yêu cầu dữ liệu lớn.
 6. Báo cáo cuối theo slide là PDF; Word là bản soạn thảo trung gian.
+7. DDL hiện tại có 26 FK không khai báo ON DELETE/ON UPDATE tường minh; SQL Server mặc định NO ACTION. Một số quy tắc liên bảng (tổng chi tiết hóa đơn, số tiền thanh toán bằng tổng hóa đơn, vai trò người lập hóa đơn) chưa được cưỡng chế trong DDL gốc; xem docs/03-phan-tich-chuan-hoa-3nf.md.
 
 ## 5. Quy tắc cập nhật
 - Sau mỗi mốc lớn, cập nhật bảng trạng thái và liên kết minh chứng.
 - Không đánh dấu hoàn thành chỉ vì đã viết code; cần chạy và kiểm tra.
 - Khi người dùng duyệt thay đổi thiết kế/nghiệp vụ, cập nhật tài liệu thiết kế trước khi triển khai.
-- Mọi thay đổi GitHub tuân theo quy trình duyệt đã thống nhất.
+- Khi kết thúc một đợt công việc, đồng bộ các tài liệu/mã nguồn đã hoàn thiện lên GitHub, kiểm tra cập nhật rồi mới báo cáo; nếu không thể ghi repo phải nêu rõ nguyên nhân.
