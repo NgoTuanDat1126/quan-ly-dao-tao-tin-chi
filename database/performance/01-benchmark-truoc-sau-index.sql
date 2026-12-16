@@ -13,8 +13,6 @@ SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 GO
 
-DECLARE @MaHocKy INT = 1;
-
 PRINT N'BENCHMARK Q06 - Top 10 lop tin chi co si so dang ky cao nhat';
 SELECT TOP (10)
     LTC.MaLopTinChi, HP.MaHocPhanCode, HP.TenHocPhan,
@@ -31,6 +29,7 @@ GROUP BY LTC.MaLopTinChi, HP.MaHocPhanCode, HP.TenHocPhan,
 ORDER BY COUNT_BIG(DK.MaDangKy) DESC, LTC.MaLopTinChi;
 GO
 
+DECLARE @MaHocKy INT = 1;
 PRINT N'BENCHMARK Q09 - Tong tin chi dang ky theo sinh vien trong hoc ky';
 SELECT
     SV.MaSinhVienCode, SV.HoTen,
