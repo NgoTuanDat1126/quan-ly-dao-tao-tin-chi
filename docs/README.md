@@ -30,6 +30,11 @@ Mã nguồn và SQL nằm ở các thư mục chức năng như `database/`, `sr
 - [Kiểm kê repository và mã nguồn](noi-bo/kiem-ke-repository-va-ma-nguon.md) — ghi chú nội bộ.
 - [Ghi chú trigger audit](noi-bo/ghi-chu-trigger-audit.md) — phương án giữ ERD 19 bảng, chờ kiểm chứng trên SQL Server.
 
+## Rà soát và đo hiệu năng
+
+- [Kịch bản đo hiệu năng](../database/performance/README.md) — quy trình đo Q06, Q09, Q11 trước/sau index; chưa có kết quả thực nghiệm.
+- [Rà soát tĩnh SQL – đợt 3](noi-bo/ra-soat-tinh-sql-dot-3.md) — ghi nhận phạm vi rà soát và các điểm cần xác minh; chỉ lưu hành nội bộ.
+
 ## Trạng thái tài liệu
 
 Mỗi tài liệu/sản phẩm cần ghi một trạng thái rõ ràng:
