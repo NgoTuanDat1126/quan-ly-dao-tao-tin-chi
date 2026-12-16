@@ -12,6 +12,7 @@ GO
    Payload chi chua ID, trang thai va diem; khong ghi ho ten, email, dien thoai. */
 CREATE OR ALTER TRIGGER dbo.trg_DangKyTinChi_Audit
 ON dbo.DangKyTinChi
+WITH EXECUTE AS OWNER
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
