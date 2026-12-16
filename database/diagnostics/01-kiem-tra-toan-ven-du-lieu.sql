@@ -184,7 +184,7 @@ JOIN dbo.HocKy AS HK ON HK.MaHocKy = LTC.MaHocKy
 WHERE DK.TrangThai = 'DANG_KY'
   AND (
        (HK.MoDangKy IS NOT NULL AND DK.NgayDangKy < CAST(HK.MoDangKy AS DATETIME2))
-    OR (HK.DongDangKy IS NOT NULL AND DK.NgayDangKy > DATEADD(DAY, 1, CAST(HK.DongDangKy AS DATETIME2)))
+    OR (HK.DongDangKy IS NOT NULL AND DK.NgayDangKy >= DATEADD(DAY, 1, CAST(HK.DongDangKy AS DATETIME2)))
   );
 GO
 
