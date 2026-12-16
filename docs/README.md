@@ -23,6 +23,10 @@ Mã nguồn và SQL nằm ở các thư mục chức năng như `database/`, `sr
 | [04-ke-hoach-ssms22-java-swing-du-lieu-thuc-te.md](04-ke-hoach-ssms22-java-swing-du-lieu-thuc-te.md) | Kế hoạch kỹ thuật | Dùng để điều hành thực hiện, không trình bày như kết quả đã hoàn thành |
 | [00-tien-do-do-an.md](00-tien-do-do-an.md) | Theo dõi nội bộ | Chỉ trích số liệu tiến độ đã xác minh; không nộp nguyên trạng |
 
+## Ghi chú kiểm kê
+
+- [Kiểm kê repository và mã nguồn](noi-bo/kiem-ke-repository-va-ma-nguon.md) — ghi nhận hiện trạng GitHub; không có mã Java trong cấu trúc repository đã kiểm tra, cần đối chiếu riêng dự án NetBeans trên máy.
+
 ## Trạng thái tài liệu
 
 Mỗi tài liệu/sản phẩm cần ghi một trạng thái rõ ràng:
