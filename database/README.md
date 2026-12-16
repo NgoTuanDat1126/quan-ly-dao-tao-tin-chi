@@ -50,3 +50,11 @@
 - Danh sách lớp của giảng viên và đăng ký/hóa đơn riêng của sinh viên cần view/procedure lọc theo danh tính người dùng trước khi cấp quyền đọc trực tiếp.
 - Trigger audit ghi vào SQL Server Audit file, không thêm bảng nghiệp vụ thứ 20.
 - Việc thêm trigger audit không thay thế kiểm thử thực tế về quyền tạo audit, đường dẫn file, sự kiện ghi và khôi phục log.
+
+
+## Cảnh báo trước khi dùng
+- Tất cả script mới trong programmability, security, queries và diagnostics mới chỉ được lưu và rà soát tĩnh; chưa có kết quả chạy trên SQL Server ở đợt này.
+- Trigger bảo vệ hóa đơn không thay thế kiểm thử transaction/concurrency. Trigger audit chưa tạo vì thiết kế 19 bảng hiện không có bảng nhật ký; cần duyệt riêng việc thêm bảng audit hoặc chọn phương án audit khác.
+- Role `role_QuanTriHeThong` là role đặc quyền, không gán cho tài khoản ứng dụng thường. Role giảng viên/sinh viên hiện chỉ có quyền đọc view tổng quan lớp; chưa cấp quyền xem danh sách sinh viên/điểm toàn trường do chưa có cơ chế lọc theo danh tính.
+- Các procedure đăng ký/hủy/lập hóa đơn hiện nhận ID tài khoản qua tham số. Không cấp EXECUTE cho người dùng cuối trước khi bổ sung xác thực danh tính tin cậy ở tầng ứng dụng/SQL session.
+- Các index bổ sung cần so sánh execution plan và chi phí ghi dữ liệu trước khi áp dụng trên môi trường thật.
