@@ -23,6 +23,10 @@ Mã nguồn và SQL nằm ở các thư mục chức năng như `database/`, `sr
 | [04-ke-hoach-ssms22-java-swing-du-lieu-thuc-te.md](04-ke-hoach-ssms22-java-swing-du-lieu-thuc-te.md) | Kế hoạch kỹ thuật | Dùng để điều hành thực hiện, không trình bày như kết quả đã hoàn thành |
 | [00-tien-do-do-an.md](00-tien-do-do-an.md) | Theo dõi nội bộ | Chỉ trích số liệu tiến độ đã xác minh; không nộp nguyên trạng |
 
+## Tài liệu học tập tham khảo
+
+- [An toàn và bảo mật hệ thống thông tin](tai-lieu-hoc-tap/an-toan-bao-mat-httt/README.md) — bộ ghi chú tra cứu 8 chương, công thức và checklist lỗi thường gặp. Đây là tài liệu học tập cá nhân, không thuộc nội dung đồ án CSDL và chưa thay thế việc đối chiếu đầy đủ với vở gốc.
+
 ## Tài liệu kỹ thuật SQL mới
 
 - [Hướng dẫn database](../database/README.md) — thứ tự chạy, cảnh báo an toàn và trạng thái xác minh.
