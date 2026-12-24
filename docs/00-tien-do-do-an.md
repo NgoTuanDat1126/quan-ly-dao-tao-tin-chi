@@ -147,3 +147,11 @@ Các nhóm việc đã được xác định:
 - Đã cập nhật [database/README.md](../database/README.md) về thứ tự chạy và lưu ý trigger audit.
 - **Trạng thái hiện tại: ĐÃ SOẠN / ĐÃ ĐẨY GITHUB, CHƯA THỰC THI.** Chưa được ghi nhận là đạt 10.000/100.000 cho đến khi chạy trên SQL Server và lưu kết quả kiểm đếm thực tế.
 - Trước khi chạy: backup database thử nghiệm; xác nhận seed cơ sở đã chạy; nếu trigger audit đã được cài thì cần bảo đảm SQL Server Audit hoạt động. Không chạy trên dữ liệu sản xuất.
+
+
+## 13. Cập nhật ngày 24/12/2026 – xác minh SQL Server Audit và điều chỉnh benchmark
+
+- Người dùng cung cấp kết quả SSMS: SQL Server Audit `Audit_QuanLyDaoTaoTinChi` có trạng thái `STARTED`; Database Audit Specification bật `USER_DEFINED_AUDIT_GROUP` với `SUCCESS AND FAILURE`; trigger `trg_DangKyTinChi_Audit` đang bật (`is_disabled = 0`).
+- Audit ghi ra file tại `C:\\SQLServerAudit\\`; kích thước file tại thời điểm kiểm tra là 8.192 byte. Cấu hình `on_failure = CONTINUE`, do đó cần phân biệt Audit đang chạy với bảo đảm không mất sự kiện nếu xảy ra lỗi ghi.
+- Đã cập nhật generator benchmark: tạo trước 10.000 cặp sinh viên/lớp vào bảng tạm, sau đó chèn đăng ký theo lô 5 dòng/lệnh để trigger tạo sự kiện Audit nhỏ hơn giới hạn 4.000 ký tự. Cách chia lô giảm rủi ro payload bị cắt; vẫn cần kiểm tra file Audit và số lượng dữ liệu sau khi người dùng thực thi.
+- **Generator vẫn CHƯA chạy trên SQL Server.** Chưa có xác nhận 100.000 sinh viên, 10.000 đăng ký hay tính toàn vẹn Audit thực tế.
