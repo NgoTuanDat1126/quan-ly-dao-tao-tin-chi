@@ -6,7 +6,7 @@
 
 1. `quan-ly-dao-tao-tin-chi.sql` — tạo database `QuanLyDaoTaoTinChi` và 19 bảng. Chỉ chạy lần đầu trên database đích trống; không chạy lại trên database đã có các bảng.
 2. `du-lieu-mau.sql` — thêm dữ liệu giả lập minh họa. Không phải dữ liệu thực tế của nhà trường.
-3. `du-lieu-benchmark-100k-10k.sql` — sinh bổ sung 100.000 sinh viên mẫu và 10.000 đăng ký tín chỉ benchmark (286 lớp, tối đa 35 SV/lớp). Chạy trên database thử nghiệm đã backup; script không xóa dữ liệu cũ và có truy vấn kiểm đếm cuối file. Nên chạy trước khi cài trigger audit; nếu trigger đã được cài thì phải bảo đảm SQL Server Audit đang hoạt động.
+3. `du-lieu-benchmark-100k-10k.sql` — sinh bổ sung 100.000 sinh viên mẫu và 10.000 đăng ký tín chỉ benchmark (286 lớp, tối đa 35 SV/lớp). Chạy trên database thử nghiệm đã backup; script không xóa dữ liệu cũ và có truy vấn kiểm đếm cuối file. BẮT BUỘC ưu tiên chạy trước khi cài `programmability/05-triggers.sql`. Nếu trigger audit đã được cài, dừng và rà soát cấu hình audit/payload trước khi chạy; không tự ý disable trigger.
 4. `security/02-sql-server-audit-setup.sql` — cấu hình SQL Server Audit. Trước khi chạy:
    - Tạo thư mục audit trên máy chủ SQL Server.
    - Sửa `@AuditFilePath` thành đường dẫn thật.
@@ -16,7 +16,7 @@
 6. `programmability/02-functions.sql` — tạo 2 function tính tổng tín chỉ đăng ký và học phí dự kiến.
 7. `programmability/03-procedures-dang-ky-hoc-phi.sql` — tạo procedure đăng ký/hủy đăng ký có transaction và khóa đồng bộ.
 8. `programmability/04-procedures-hoa-don-thanh-toan.sql` — tạo procedure lập hóa đơn snapshot và thanh toán đủ một lần.
-9. `programmability/05-triggers.sql` — tạo 3 trigger: audit đăng ký, khóa/sync thanh toán và kiểm tra/đồng bộ chi tiết hóa đơn. Trigger audit yêu cầu bước 3 đã bật `USER_DEFINED_AUDIT_GROUP`.
+9. `programmability/05-triggers.sql` — tạo 3 trigger: audit đăng ký, khóa/sync thanh toán và kiểm tra/đồng bộ chi tiết hóa đơn. Trigger audit yêu cầu bước 4 đã bật `USER_DEFINED_AUDIT_GROUP`.
 10. `programmability/06-indexes.sql` — tạo 7 nonclustered indexes ứng viên.
 11. `security/01-roles-permissions.sql` — tạo 5 database roles và cấp quyền theo nguyên tắc tối thiểu. Script không tự tạo LOGIN/USER hoặc gán thành viên.
 12. `diagnostics/01-kiem-tra-toan-ven-du-lieu.sql` — chạy các truy vấn chẩn đoán chỉ đọc.
@@ -27,7 +27,7 @@
 
 `cap-nhat-nhom-hoc-phan.sql` là script cập nhật từ một thay đổi trước đây. Không đưa vào thứ tự chạy mặc định. Đọc kỹ nội dung, backup và xác định trạng thái dữ liệu trước khi quyết định chạy.
 
-14. `performance/README.md` và `performance/01-benchmark-truoc-sau-index.sql` — chỉ dùng trên database thử nghiệm có cùng bộ dữ liệu; đo Q06, Q09, Q11 trước/sau index. Phải thu thập baseline trước khi áp dụng index; không có số liệu mẫu được điền sẵn.
+15. `performance/README.md` và `performance/01-benchmark-truoc-sau-index.sql` — chỉ dùng trên database thử nghiệm có cùng bộ dữ liệu; đo Q06, Q09, Q11 trước/sau index. Phải thu thập baseline trước khi áp dụng index; không có số liệu mẫu được điền sẵn.
 
 ## 2. Quy tắc an toàn
 
