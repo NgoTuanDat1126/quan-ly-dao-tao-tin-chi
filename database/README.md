@@ -6,21 +6,22 @@
 
 1. `quan-ly-dao-tao-tin-chi.sql` — tạo database `QuanLyDaoTaoTinChi` và 19 bảng. Chỉ chạy lần đầu trên database đích trống; không chạy lại trên database đã có các bảng.
 2. `du-lieu-mau.sql` — thêm dữ liệu giả lập minh họa. Không phải dữ liệu thực tế của nhà trường.
-3. `security/02-sql-server-audit-setup.sql` — cấu hình SQL Server Audit. Trước khi chạy:
+3. `du-lieu-benchmark-100k-10k.sql` — sinh bổ sung 100.000 sinh viên mẫu và 10.000 đăng ký tín chỉ benchmark (286 lớp, tối đa 35 SV/lớp). Chạy trên database thử nghiệm đã backup; script không xóa dữ liệu cũ và có truy vấn kiểm đếm cuối file. Nên chạy trước khi cài trigger audit; nếu trigger đã được cài thì phải bảo đảm SQL Server Audit đang hoạt động.
+4. `security/02-sql-server-audit-setup.sql` — cấu hình SQL Server Audit. Trước khi chạy:
    - Tạo thư mục audit trên máy chủ SQL Server.
    - Sửa `@AuditFilePath` thành đường dẫn thật.
    - Cấp quyền ghi cho tài khoản dịch vụ SQL Server.
    - Chạy bằng tài khoản có quyền quản trị SQL Server phù hợp.
-4. `programmability/01-views.sql` — tạo 4 view, gồm view thông tin sinh viên đã loại bỏ thông tin liên lạc cá nhân.
-5. `programmability/02-functions.sql` — tạo 2 function tính tổng tín chỉ đăng ký và học phí dự kiến.
-6. `programmability/03-procedures-dang-ky-hoc-phi.sql` — tạo procedure đăng ký/hủy đăng ký có transaction và khóa đồng bộ.
-7. `programmability/04-procedures-hoa-don-thanh-toan.sql` — tạo procedure lập hóa đơn snapshot và thanh toán đủ một lần.
-8. `programmability/05-triggers.sql` — tạo 3 trigger: audit đăng ký, khóa/sync thanh toán và kiểm tra/đồng bộ chi tiết hóa đơn. Trigger audit yêu cầu bước 3 đã bật `USER_DEFINED_AUDIT_GROUP`.
-9. `programmability/06-indexes.sql` — tạo 7 nonclustered indexes ứng viên.
-10. `security/01-roles-permissions.sql` — tạo 5 database roles và cấp quyền theo nguyên tắc tối thiểu. Script không tự tạo LOGIN/USER hoặc gán thành viên.
-11. `diagnostics/01-kiem-tra-toan-ven-du-lieu.sql` — chạy các truy vấn chẩn đoán chỉ đọc.
-12. `queries/01-truy-van-nghiep-vu.sql` — chạy 22 truy vấn minh họa. Thay các biến ID ví dụ bằng ID tồn tại trong database.
-13. `tests/01-kiem-tra-cau-truc-va-toan-ven.sql` — chạy 23 smoke assertions. Script chỉ tạo bảng tạm trong session và đọc dữ liệu nghiệp vụ.
+5. `programmability/01-views.sql` — tạo 4 view, gồm view thông tin sinh viên đã loại bỏ thông tin liên lạc cá nhân.
+6. `programmability/02-functions.sql` — tạo 2 function tính tổng tín chỉ đăng ký và học phí dự kiến.
+7. `programmability/03-procedures-dang-ky-hoc-phi.sql` — tạo procedure đăng ký/hủy đăng ký có transaction và khóa đồng bộ.
+8. `programmability/04-procedures-hoa-don-thanh-toan.sql` — tạo procedure lập hóa đơn snapshot và thanh toán đủ một lần.
+9. `programmability/05-triggers.sql` — tạo 3 trigger: audit đăng ký, khóa/sync thanh toán và kiểm tra/đồng bộ chi tiết hóa đơn. Trigger audit yêu cầu bước 3 đã bật `USER_DEFINED_AUDIT_GROUP`.
+10. `programmability/06-indexes.sql` — tạo 7 nonclustered indexes ứng viên.
+11. `security/01-roles-permissions.sql` — tạo 5 database roles và cấp quyền theo nguyên tắc tối thiểu. Script không tự tạo LOGIN/USER hoặc gán thành viên.
+12. `diagnostics/01-kiem-tra-toan-ven-du-lieu.sql` — chạy các truy vấn chẩn đoán chỉ đọc.
+13. `queries/01-truy-van-nghiep-vu.sql` — chạy 22 truy vấn minh họa. Thay các biến ID ví dụ bằng ID tồn tại trong database.
+14. `tests/01-kiem-tra-cau-truc-va-toan-ven.sql` — chạy 23 smoke assertions. Script chỉ tạo bảng tạm trong session và đọc dữ liệu nghiệp vụ.
 
 ### Script cần kiểm tra riêng
 
@@ -54,7 +55,7 @@
 | Queries | 22 truy vấn nghiệp vụ | Chưa chạy đối chiếu kết quả |
 | Diagnostics | Script chẩn đoán chỉ đọc | Chưa chạy trên database thử nghiệm |
 | Smoke tests | 23 SQL assertions | Chưa chạy; không thay thế 15 automated tests Java/Testcontainers |
-| Concurrency, dữ liệu lớn, backup/restore | Có checklist | Chưa thực hiện kiểm chứng |
+| Concurrency, dữ liệu lớn, backup/restore | Có checklist; đã bổ sung generator 100.000 SinhVien + 10.000 DangKyTinChi | Generator mới chỉ được commit, chưa chạy trên SQL Server; concurrency và backup/restore chưa kiểm chứng |
 
 ## 4. Giới hạn nghiệp vụ đang chờ xác nhận
 
