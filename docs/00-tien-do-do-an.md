@@ -53,7 +53,7 @@
 | 3NF và chứng minh phụ thuộc hàm ≥3 bảng | Đã có tài liệu v0.1 | Rà soát với giảng viên/tiêu chí chấm; giữ rõ các giá trị dẫn xuất lưu có kiểm soát |
 | ≥12 bảng, đủ ràng buộc và migration | Có 19 bảng, 26 FK, PK/UNIQUE/CHECK/DEFAULT; migration chưa hoàn chỉnh | Bổ sung migration tái lập và kiểm tra FK actions |
 | Từ điển dữ liệu mọi cột | Có bản Word v0.1 cục bộ, chưa được xác minh hoàn toàn với DDL và chưa đồng bộ repo | Đối chiếu từng cột, sau đó đưa vào docs/phụ lục |
-| 10.000 giao dịch + 100.000 dòng một bảng | Chưa đạt | Viết script sinh dữ liệu lớn, kiểm tra ràng buộc |
+| 10.000 giao dịch + 100.000 dòng một bảng | Đã soạn generator và commit lên GitHub; CHƯA chạy | Chạy `database/du-lieu-benchmark-100k-10k.sql` trên DB thử nghiệm đã backup; kiểm tra đủ 100.000 SinhVien, 10.000 DangKyTinChi, số lớp và sĩ số không vượt 35 |
 | ≥20 truy vấn nghiệp vụ | Đã viết 22 truy vấn, chưa chạy xác minh | database/queries/01-truy-van-nghiep-vu.sql; cần chạy và lưu kết quả |
 | ≥3 view | Đã viết 4 view, chưa chạy xác minh | Có view tổng quan, danh sách đăng ký, chi tiết hóa đơn và view sinh viên đã loại thông tin liên lạc; cần kiểm tra quyền đọc thực tế |
 | ≥3 procedure, ≥2 function | Đã viết 4 procedure và 2 function, chưa chạy xác minh | Đăng ký, hủy đăng ký, lập hóa đơn, thanh toán; kiểm thử trên SQL Server còn thiếu |
@@ -137,3 +137,13 @@ Các nhóm việc đã được xác định:
 - Commit tiếp theo cùng ngày đã xóa toàn bộ thư mục `docs/bao-cao/minh-chung/`. Vì vậy, tại trạng thái nhánh `main` hiện được kiểm tra, thư mục và 9 ảnh **không còn tồn tại trong cây tệp hiện tại**. Lịch sử Git vẫn ghi nhận commit tải ảnh trước đó; cần tải lại ảnh và xác minh thư mục sau khi upload nếu muốn dùng làm phụ lục báo cáo.
 - Không có bằng chứng mới đủ để xác nhận đã hoàn thành benchmark trước/sau index, kiểm thử đồng thời, kiểm thử phân quyền, audit hoặc kiểm thử toàn bộ SQL objects.
 - Trạng thái Java Swing vẫn chưa được xác minh đầu-cuối từ mã nguồn trong repository; cần đối chiếu gói Maven/NetBeans thực tế và đưa mã nguồn đã kiểm tra vào repository.
+
+
+## 12. Cập nhật ngày 24/12/2026 – chuẩn bị bộ dữ liệu benchmark lớn
+
+- Đã rà soát `database/du-lieu-mau.sql`: đây là seed minh họa cơ sở, chỉ tạo một số ít bản ghi (3 sinh viên, 5 học phần, 4 lớp tín chỉ và vài giao dịch); không đáp ứng mốc dữ liệu lớn của đề bài.
+- Đã tạo và commit [database/du-lieu-benchmark-100k-10k.sql](../database/du-lieu-benchmark-100k-10k.sql).
+- Generator được thiết kế để bổ sung 100.000 sinh viên mẫu và 10.000 giao dịch đăng ký tín chỉ; tạo 286 lớp benchmark, sức chứa 35/lớp; không xóa dữ liệu cũ, có tiền tố mã riêng để nhận diện và có truy vấn kiểm đếm sau khi chạy.
+- Đã cập nhật [database/README.md](../database/README.md) về thứ tự chạy và lưu ý trigger audit.
+- **Trạng thái hiện tại: ĐÃ SOẠN / ĐÃ ĐẨY GITHUB, CHƯA THỰC THI.** Chưa được ghi nhận là đạt 10.000/100.000 cho đến khi chạy trên SQL Server và lưu kết quả kiểm đếm thực tế.
+- Trước khi chạy: backup database thử nghiệm; xác nhận seed cơ sở đã chạy; nếu trigger audit đã được cài thì cần bảo đảm SQL Server Audit hoạt động. Không chạy trên dữ liệu sản xuất.
