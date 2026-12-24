@@ -128,3 +128,12 @@ Các nhóm việc đã được xác định:
 - Đã bổ sung script benchmark Q06, Q09, Q11 và hướng dẫn đo trước/sau index. Chưa có số liệu hiệu năng thực tế.
 - Gói Java ZIP đã nhận nhưng nội dung mã nguồn chưa được đọc/đối chiếu; chưa đưa mã vào repository hoặc xác nhận các chức năng ứng dụng.
 - Chưa có minh chứng mới về thực thi SQL objects, kiểm thử đồng thời, audit, phân quyền, dữ liệu lớn, backup/restore, automated tests hoặc Docker. Các mục này tiếp tục ở trạng thái chưa kiểm chứng/chưa hoàn thành.
+
+
+## 11. Cập nhật ngày 24/12/2026 – thực nghiệm SQL và tình trạng minh chứng ảnh
+
+- Người dùng đã cung cấp kết quả thao tác trong SSMS liên quan đến các script chỉ mục. Ghi nhận đã thực hiện bước chạy script index theo thông tin trong phiên làm việc; **chưa có đủ Actual Execution Plan và số liệu STATISTICS IO/TIME (đặc biệt logical reads) để kết luận hiệu năng tăng**.
+- Bộ ảnh minh chứng được tải lên GitHub trong commit ngày 24/12/2026 lúc 13:22 (giờ Việt Nam), gồm 9 tệp PNG trong `docs/bao-cao/minh-chung/`.
+- Commit tiếp theo cùng ngày đã xóa toàn bộ thư mục `docs/bao-cao/minh-chung/`. Vì vậy, tại trạng thái nhánh `main` hiện được kiểm tra, thư mục và 9 ảnh **không còn tồn tại trong cây tệp hiện tại**. Lịch sử Git vẫn ghi nhận commit tải ảnh trước đó; cần tải lại ảnh và xác minh thư mục sau khi upload nếu muốn dùng làm phụ lục báo cáo.
+- Không có bằng chứng mới đủ để xác nhận đã hoàn thành benchmark trước/sau index, kiểm thử đồng thời, kiểm thử phân quyền, audit hoặc kiểm thử toàn bộ SQL objects.
+- Trạng thái Java Swing vẫn chưa được xác minh đầu-cuối từ mã nguồn trong repository; cần đối chiếu gói Maven/NetBeans thực tế và đưa mã nguồn đã kiểm tra vào repository.
