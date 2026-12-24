@@ -146,8 +146,10 @@ BEGIN TRY
                 CONCAT('SEED-BENCH-', RIGHT('0000' + CONVERT(VARCHAR(4), N.N), 4))
       );
 
-    /* 3. Tao 10.000 giao dich DangKyTinChi, 35 SV / lop.
-          Chi lay sinh vien benchmark va lop benchmark; khong trung cap dang ky. */
+    /* 3. Tao tap cap SinhVien - LopTinChi benchmark.
+          Materialize truoc de tranh tinh lai ROW_NUMBER cho tung dot insert. */
+    IF OBJECT_ID('tempdb..#BenchmarkPairs') IS NOT NULL DROP TABLE #BenchmarkPairs;
+
     ;WITH StudentSet AS
     (
         SELECT
@@ -166,28 +168,42 @@ BEGIN TRY
         WHERE LTC.MaHocPhan = @MaHocPhan
           AND LTC.MaHocKy = @MaHocKy
           AND LTC.MaNhom LIKE 'SEED-BENCH-%'
-    ),
-    Pairing AS
-    (
-        SELECT
-            S.MaSinhVien,
-            C.MaLopTinChi
-        FROM StudentSet AS S
-        JOIN SectionSet AS C
-          ON C.RN = ((S.RN - 1) / 35) + 1
-        WHERE S.RN <= 10000
     )
-    INSERT INTO dbo.DangKyTinChi(MaSinhVien, MaLopTinChi, TrangThai)
-    SELECT P.MaSinhVien, P.MaLopTinChi, 'DANG_KY'
-    FROM Pairing AS P
-    WHERE NOT EXISTS
-    (
-        SELECT 1
-        FROM dbo.DangKyTinChi AS DK
-        WHERE DK.MaSinhVien = P.MaSinhVien
-          AND DK.MaLopTinChi = P.MaLopTinChi
-          AND DK.TrangThai = 'DANG_KY'
-    );
+    SELECT
+        CONVERT(INT, ROW_NUMBER() OVER (ORDER BY S.RN)) AS BatchRow,
+        S.MaSinhVien,
+        C.MaLopTinChi
+    INTO #BenchmarkPairs
+    FROM StudentSet AS S
+    JOIN SectionSet AS C
+      ON C.RN = ((S.RN - 1) / 35) + 1
+    WHERE S.RN <= 10000;
+
+    IF (SELECT COUNT(*) FROM #BenchmarkPairs) <> 10000
+        THROW 52004, N'Khong tao du 10.000 cap sinh vien - lop benchmark.', 1;
+
+    /* Trigger audit gioi han UserDefinedInformation 4.000 ky tu.
+       Moi INSERT chi gom 5 dong, tao mot audit event nho, tranh cat JSON. */
+    DECLARE @BatchStart INT = 1;
+    DECLARE @BatchSize INT = 5;
+
+    WHILE @BatchStart <= 10000
+    BEGIN
+        INSERT INTO dbo.DangKyTinChi(MaSinhVien, MaLopTinChi, TrangThai)
+        SELECT P.MaSinhVien, P.MaLopTinChi, 'DANG_KY'
+        FROM #BenchmarkPairs AS P
+        WHERE P.BatchRow BETWEEN @BatchStart AND (@BatchStart + @BatchSize - 1)
+          AND NOT EXISTS
+          (
+              SELECT 1
+              FROM dbo.DangKyTinChi AS DK
+              WHERE DK.MaSinhVien = P.MaSinhVien
+                AND DK.MaLopTinChi = P.MaLopTinChi
+                AND DK.TrangThai = 'DANG_KY'
+          );
+
+        SET @BatchStart += @BatchSize;
+    END;
 
     COMMIT TRANSACTION;
     PRINT N'Hoan tat bo sung du lieu benchmark.';
