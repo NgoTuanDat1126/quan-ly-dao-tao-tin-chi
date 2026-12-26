@@ -58,7 +58,7 @@
 | ≥3 view | Đã viết 4 view, chưa chạy xác minh | Có view tổng quan, danh sách đăng ký, chi tiết hóa đơn và view sinh viên đã loại thông tin liên lạc; cần kiểm tra quyền đọc thực tế |
 | ≥3 procedure, ≥2 function | Đã viết 4 procedure và 2 function, chưa chạy xác minh | Đăng ký, hủy đăng ký, lập hóa đơn, thanh toán; kiểm thử trên SQL Server còn thiếu |
 | ≥2 trigger | Đã viết 3 trigger, chưa chạy xác minh | Audit đăng ký qua SQL Server Audit, bảo vệ thanh toán, kiểm tra/đồng bộ chi tiết hóa đơn |
-| ≥5 index; đo ≥3 truy vấn trước/sau | Có 3 filtered unique indexes trong schema và thêm 7 nonclustered indexes trong script | Chạy script, lấy execution plan/logical reads và đo trước/sau ít nhất 3 truy vấn |
+| ≥5 index; đo ≥3 truy vấn trước/sau | Có 3 filtered unique indexes trong schema và 7 nonclustered indexes; đã chạy benchmark Q06/Q09/Q11 trên DB thử nghiệm. Q09 có thử nghiệm CTE riêng được xác minh tương đương và giảm logical reads; Q06/Q11 chưa cho thấy lợi ích từ index | Lưu ảnh Actual Execution Plan và tiếp tục đánh giá workload/index; xem `database/performance/README.md` |
 | Giao dịch/đồng thời | Đã viết transaction/locking trong procedure, chưa kiểm thử đồng thời | Dùng hai phiên SQL để xác minh tình huống chỉ còn một chỗ và lưu minh chứng |
 | ≥3 vai trò CSDL, GRANT/REVOKE | Đã viết script tạo 5 role và GRANT, chưa gán user/kiểm thử | Cần tạo principal thật, kiểm tra quyền được/không được phép; Java không dùng sysadmin |
 | Backup/restore | Chưa thực hiện | Script và demo phục hồi |
@@ -155,3 +155,16 @@ Các nhóm việc đã được xác định:
 - Audit ghi ra file tại `C:\\SQLServerAudit\\`; kích thước file tại thời điểm kiểm tra là 8.192 byte. Cấu hình `on_failure = CONTINUE`, do đó cần phân biệt Audit đang chạy với bảo đảm không mất sự kiện nếu xảy ra lỗi ghi.
 - Đã cập nhật generator benchmark: tạo trước 10.000 cặp sinh viên/lớp vào bảng tạm, sau đó chèn đăng ký theo lô 5 dòng/lệnh để trigger tạo sự kiện Audit nhỏ hơn giới hạn 4.000 ký tự. Cách chia lô giảm rủi ro payload bị cắt; vẫn cần kiểm tra file Audit và số lượng dữ liệu sau khi người dùng thực thi.
 - **Generator vẫn CHƯA chạy trên SQL Server.** Chưa có xác nhận 100.000 sinh viên, 10.000 đăng ký hay tính toàn vẹn Audit thực tế.
+
+
+## 14. Cập nhật ngày 26/12/2026 – xác minh benchmark và tối ưu Q09
+
+- Người dùng đã chạy bộ đo Q06, Q09, Q11 trên database thử nghiệm `QuanLyDaoTaoTinChi_Benchmark`, có bật Actual Execution Plan và `STATISTICS IO/TIME`.
+- Xác nhận bộ dữ liệu: 100.003 SinhVien tổng cộng (100.000 SV benchmark), 10.000 DangKyTinChi benchmark, 286 LopTinChi benchmark; 7 nonclustered indexes được kiểm tra đang bật.
+- Q06: trước index 43 logical reads, CPU 31 ms, elapsed 63 ms; sau index đo hai lần lần lượt 806/78 ms và 693/73 ms (CPU đều 31–32 ms). Kết quả hiện tại không chứng minh Q06 được cải thiện bởi index.
+- Q11: 7 logical reads trước index và 7 sau index; elapsed 13 ms trước, 134–140 ms sau. Không có bằng chứng logical reads được cải thiện.
+- Q09: các lần đo học kỳ 1 ban đầu không phù hợp vì học kỳ 1 không có đăng ký benchmark; chẩn đoán cho thấy 10.004 đăng ký hợp lệ thuộc học kỳ 3. Đã chạy lại so sánh scalar UDF và CTE cùng database, cùng học kỳ 3.
+- Q09 scalar UDF: 242.058 logical reads, CPU 594 ms, elapsed 1.043 ms. Q09 CTE: 2.740 logical reads, CPU 188 ms, elapsed 589 ms. Logical reads giảm khoảng 98,87%; CPU giảm khoảng 68,35%; elapsed giảm khoảng 43,53% trong lần đo đã cung cấp.
+- Kiểm tra tương đương toàn bộ sinh viên hoạt động: 100.003 dòng từ cách cũ, 100.003 dòng từ CTE, 0 kết quả sai khác. Giữ nguyên hàm scalar trong database; CTE mới chỉ là phương án tối ưu truy vấn Q09, chưa thay đổi hàm dùng chung.
+- Đã cập nhật [database/performance/README.md](../database/performance/README.md) với số liệu, điều kiện so sánh, giới hạn và kết luận thận trọng. Không tuyên bố mọi index đều cải thiện hiệu năng.
+- Việc còn lại: lưu ảnh Actual Execution Plan/Messages làm minh chứng, lặp thêm phép đo nếu cần độ tin cậy cao hơn, rà soát nơi gọi hàm scalar trước khi cân nhắc thay đổi mã ứng dụng.
