@@ -2,7 +2,7 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
-> **Mốc mới nhất 28/12/2026:** xem mục 15–21 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+> **Mốc mới nhất 28/12/2026:** xem mục 15–22 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
 
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
@@ -253,3 +253,9 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 - TestConnection chuyển sang kiểm tra tên database, phiên bản và metadata bảo mật, báo exit khác 0 khi sai. Build Maven offline và biên dịch mới 3 lớp PASS; kết nối Benchmark PASS/exit 0; xác thực cấu hình sai và kết nối master đều bị từ chối đúng/exit 1.
 - Kiểm tra metadata của kết nối phát triển: SQL Server Windows-only (IsIntegratedSecurityOnly=1), sysadmin=1, db_owner=1, role_ung_dung có 0 thành viên. Không coi đây là principal ứng dụng tối thiểu quyền; không thay đổi mode, login, role hoặc database trong bước này. Cần chốt cách cấp principal riêng, thiết kế đường xác thực BCrypt phù hợp trước khi gọi nghiệp vụ như tài khoản ứng dụng.
 - Đồng bộ bản mã nguồn nền tảng tại [app/](../app/) và hướng dẫn [app/README.md](../app/README.md); không đưa target, tệp IDE cá nhân hoặc .env thật lên repo. Chưa xác minh thao tác Run GUI NetBeans, chưa có 6 nghiệp vụ chạy đầu-cuối/15 test.
+
+## 22. Cập nhật ngày 28/12/2026 – điều kiện triển khai principal Java
+
+- Người dùng chấp thuận Mixed Mode và login riêng chỉ cho Benchmark, không bật sa hoặc thay đổi kết nối mạng. Kiểm tra trước thay đổi: SQL Server vẫn Windows-only, sa vô hiệu, hai database ONLINE, role_ung_dung tồn tại; không có giao dịch/yêu cầu nghiệp vụ đang hoạt động.
+- Dừng trước khi thay đổi vì phiên Windows chạy tác vụ không có quyền START/STOP dịch vụ SQLEXPRESS (Access denied). Kiểm tra TLS strict cũng không tin cậy chuỗi chứng chỉ hiện tại.
+- Chưa thay đổi mode/registry, chưa restart, chưa tạo login, user, mật khẩu hoặc quyền mới. Không có gián đoạn. Cần người quản trị máy thực hiện bước đổi mode và restart; sau đó xác minh login tối thiểu quyền và phương án chứng chỉ trước khi tích hợp GUI. Không dùng tài khoản sysadmin làm principal ứng dụng.
