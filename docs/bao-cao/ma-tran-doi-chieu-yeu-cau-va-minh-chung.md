@@ -1,6 +1,6 @@
 # Ma trận đối chiếu yêu cầu đồ án và minh chứng
 
-**Ngày cập nhật:** 17/12/2026  
+**Ngày cập nhật:** 28/12/2026  
 **Mục đích:** Giúp nhóm và giảng viên phân biệt sản phẩm đã xây dựng, nội dung đã được xác nhận chạy, và hạng mục còn thiếu minh chứng.  
 **Nguồn tiêu chí:** `docs/00-yeu-cau-do-an.md` (chuyển đổi từ slide đồ án do nhóm cung cấp).
 
@@ -22,14 +22,14 @@
 
 | Mã | Tiêu chí | Hiện trạng có căn cứ | Trạng thái | Minh chứng / việc còn lại |
 |---|---|---|---|---|
-| B01 | ≥10.000 giao dịch và ≥100.000 dòng ở một bảng | Seed hiện tại là bộ dữ liệu nhỏ | Chưa đạt | Viết generator tổng hợp, chạy trên DB thử nghiệm, lưu số dòng trước/sau |
+| B01 | ≥10.000 giao dịch và ≥100.000 dòng ở một bảng | 100.003 sinh viên, 10.005 đăng ký (10.000 benchmark), 286 lớp benchmark | Đạt về số lượng, đã kiểm đếm | `database/du-lieu-benchmark-100k-10k.sql`; mục 15 tài liệu tiến độ |
 | B02 | ≥20 truy vấn nghiệp vụ | Có 22 truy vấn đã soạn | Đã soạn, chưa chạy xác minh | `database/queries/01-truy-van-nghiep-vu.sql`; lưu kết quả từng nhóm truy vấn |
 | B03 | JOIN ≥3 bảng, OUTER JOIN, GROUP BY/HAVING, correlated subquery, CTE đệ quy, window, division/NOT EXISTS | Truy vấn hiện có các mẫu JOIN nhiều bảng, OUTER JOIN, HAVING, CTE đệ quy, window, NOT EXISTS | Đã có trong mã; cần rà soát ánh xạ từng yêu cầu và chạy | Tạo bảng truy vết query–kỹ thuật–câu hỏi nghiệp vụ |
-| B04 | ≥3 VIEW, có view phân quyền | Có 4 views | Đã soạn, chưa chạy/kiểm tra quyền thực tế | `database/programmability/01-views.sql`; thử principal riêng |
-| B05 | ≥3 procedure, ≥2 function; tham số, lỗi, transaction | Có 4 procedures và 2 functions | Đã soạn, chưa chạy xác minh | `database/programmability/02-functions.sql`, `03-...`, `04-...` |
-| B06 | ≥2 trigger: nghiệp vụ và audit | Có 3 triggers | Đã soạn, chưa chạy xác minh | `database/programmability/05-triggers.sql`; audit setup và kiểm tra rollback |
-| B07 | ≥5 index; composite, covering/partial | Có 3 filtered unique indexes trong schema và 7 nonclustered indexes | Đã soạn/đã có trong DDL; hiệu quả chưa đo | `database/programmability/06-indexes.sql`; đo trước/sau |
-| B08 | Đo ≥3 truy vấn trước/sau tối ưu | Đã có kịch bản Q06, Q09, Q11 | Kịch bản đã soạn, chưa đo | `database/performance/README.md`; lưu Actual Plan, STATISTICS IO/TIME |
+| B04 | ≥3 VIEW, có view phân quyền | 4 view đã cài, kiểm tra đọc view đúng theo role trên Benchmark | Đạt số lượng, kiểm tra quyền cơ bản đạt | `database/programmability/01-views.sql`; kiểm tra phạm vi dữ liệu theo người dùng còn thiếu |
+| B05 | ≥3 procedure, ≥2 function; tham số, lỗi, transaction | 4 procedure và 2 function đã cài; kiểm tra metadata đạt | Đủ số lượng; chưa kiểm thử đầy đủ hành vi nghiệp vụ | `database/programmability/02-functions.sql`, `03-...`, `04-...` |
+| B06 | ≥2 trigger: nghiệp vụ và audit | 3 trigger đang bật; server Audit STARTED, Audit Specification bật | Đã cài; chưa xác minh đầy đủ hành vi và sự kiện audit | `database/programmability/05-triggers.sql`; kiểm tra audit event và rollback |
+| B07 | ≥5 index; composite, covering/partial | 3 filtered unique indexes trong schema và 7 nonclustered indexes bổ sung đang bật | Đủ số lượng, đã đo một số truy vấn | `database/programmability/06-indexes.sql`; chưa chứng minh mọi index cải thiện |
+| B08 | Đo ≥3 truy vấn chậm trước/sau tối ưu | Đã đo Q06, Q09, Q11; Q09 CTE giảm 98,87% logical reads, 0 sai khác; Q06/Q11 không cải thiện | Có số liệu, còn thiếu minh chứng đủ 3 truy vấn chậm | `database/performance/README.md`; lưu Actual Plan và chọn truy vấn chậm phù hợp |
 
 ### 2.1. Truy vết kỹ thuật truy vấn trong bộ Q01–Q22
 
@@ -52,12 +52,12 @@
 |---|---|---|---|---|
 | C01 | Tái hiện lỗi đồng thời và khắc phục | Procedures có transaction/locking | Chưa có kiểm thử hai phiên | Tạo kịch bản hai session, lưu kết quả trước/sau |
 | C02 | Minh chứng k6/JMeter/hai phiên SQL | Chưa có log hoặc ảnh chạy song song | Chưa đạt | Dùng hai cửa sổ SSMS trên DB thử nghiệm |
-| C03 | ≥3 role; GRANT/REVOKE least privilege | Có script 5 database roles, GRANT/REVOKE | Đã soạn, chưa gán principal và kiểm thử | `database/security/01-roles-permissions.sql` |
-| C04 | Ứng dụng không dùng tài khoản quản trị DB | Chưa kiểm kê đầy đủ cấu hình dự án Java trong ZIP | Chưa xác minh | Kiểm tra DBConnection, cấu hình và principal thực tế |
+| C03 | ≥3 role; GRANT/REVOKE least privilege | Benchmark có 5 role, 96 quyền đúng script, 55/55 ca kiểm tra quyền đạt | Đã triển khai và kiểm tra trên Benchmark; chưa gán principal thật | `database/security/01-roles-permissions.sql`; mục 16 tài liệu tiến độ |
+| C04 | Ứng dụng không dùng tài khoản quản trị DB | Đã tìm thấy dự án Java Maven cục bộ, chưa xác minh principal thực tế | Chưa xác minh | Kiểm tra DBConnection, cấu hình và principal ứng dụng |
 | C05 | Parameterized query; BCrypt/Argon2; secrets env | Seed có BCrypt hash demo; kết nối JDBC từng được xác nhận; chưa rà soát toàn bộ mã Java | Chưa xác minh đầu-cuối | Kiểm tra mã nguồn Java; không đưa mật khẩu/connection secret lên repo |
 | C06 | Backup/restore và demo phục hồi | Chưa có bằng chứng backup/restore | Chưa đạt | Viết runbook, thực hiện backup và restore trên DB thử nghiệm |
 | C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Stack nhóm chọn là Java Swing + JDBC; đã xác nhận JDBC kết nối ở giai đoạn trước; chưa có 6 luồng đầu-cuối được kiểm chứng | Chưa đạt | Cần hỏi giảng viên về khác biệt ORM/OpenAPI so với JDBC/Swing |
-| C08 | ≥15 automated tests tầng dữ liệu trên DB thật (Testcontainers) | Có 23 SQL smoke assertions | Chưa đạt | Smoke assertions không thay thế 15 test Java/Testcontainers |
+| C08 | ≥15 automated tests tầng dữ liệu trên DB thật (Testcontainers) | 23/23 SQL smoke assertions đạt trên Benchmark; 55/55 kiểm tra quyền đạt | Chưa đạt automated tests tầng dữ liệu ứng dụng | Smoke assertions và kiểm tra quyền không thay thế 15 test Java/Testcontainers |
 | C09 | Docker Compose dựng DB, migration, seed, app | Chưa có cấu hình hoàn chỉnh | Chưa đạt | Xây dựng và kiểm thử trên máy sạch |
 | C10 | Repo, README, CONTRIBUTING, PR/reviewer, tag final | Có repository và README; chưa đủ toàn bộ quy trình release | Một phần | Bổ sung CONTRIBUTING, PR/reviewer, tag sau nghiệm thu |
 
@@ -72,6 +72,8 @@
 | D05 | Khai báo AI, nguồn mã/thư viện/dữ liệu | Có ghi chú yêu cầu trong tài liệu gốc; chưa có phụ lục hoàn chỉnh | Chưa đạt | Lập phụ lục minh bạch công cụ AI, nguồn thư viện và dữ liệu |
 
 ## 5. Checklist minh chứng thực tế cần thu thập
+
+Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–16](../00-tien-do-do-an.md): E01–E05 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền); E08 có số liệu đo, chưa đủ Actual Execution Plan. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
 
 Chỉ đánh dấu đã có khi nhóm thực sự chụp/lưu kết quả. Không dùng ảnh minh họa hoặc ảnh giao diện thay cho log chạy.
 
