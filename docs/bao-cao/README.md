@@ -9,6 +9,8 @@ Chỉ đưa vào đây tài liệu đã được duyệt về mặt nội dung v
 - [Ma trận đối chiếu yêu cầu và minh chứng](ma-tran-doi-chieu-yeu-cau-va-minh-chung.md) — bảng truy vết từng tiêu chí, trạng thái hiện tại và bằng chứng cần thu thập.
 - [Báo cáo tiến độ ngày 17/12/2026](bao-cao-tien-do-2026-12-17.md) — bản báo cáo tiến độ để gửi giảng viên, có mô tả trạng thái và đường dẫn minh chứng. Cần nhóm bổ sung ảnh chụp/log thực tế nếu có trước khi nộp.
 
+- [Kết quả kiểm thử SQL ngày 28/12/2026](ket-qua-kiem-thu-sql-2026-12-28.md) — CHỜ DUYỆT; tổng hợp thực nghiệm phân quyền, nghiệp vụ, đồng thời, Audit và dọn dẹp.
+
 ## Bản thảo nội dung báo cáo cuối
 
 - [Bản thảo nội dung có thể hoàn thiện trước](ban-thao-noi-dung-co-the-hoan-thien-truoc.md) — NHÁP; tổng quan, phân tích nghiệp vụ, thiết kế/chuẩn hóa và trạng thái SQL. Phần ứng dụng Java và kết quả thực nghiệm sẽ được bổ sung sau.
