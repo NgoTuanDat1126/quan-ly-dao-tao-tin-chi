@@ -2,7 +2,7 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
-> **Mốc mới nhất 28/12/2026:** xem mục 15–17 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+> **Mốc mới nhất 28/12/2026:** xem mục 15–18 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
 
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
@@ -223,3 +223,11 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 - Dọn 0 dòng fixture còn lại, số dòng cả 19 bảng trước/sau khớp; IDENTITY và bản ghi Audit được giữ theo cơ chế SQL Server. Smoke test sau dọn dẹp: 23/23 PASS. Không thay đổi database chính.
 - [Bảng kết quả kiểm thử SQL ngày 28/12](bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md) tổng hợp minh chứng; chưa lưu transcript gốc.
 - Cần xử lý TODO kiểm tra học phần tiên quyết trong procedure đăng ký theo quy tắc được nhóm/giảng viên xác nhận; còn kiểm thử phục hồi, ứng dụng, automated tests và migration/Docker. Không yêu cầu chạy lại những ca đã có kết quả nếu không cần tái lập minh chứng.
+
+## 18. Cập nhật ngày 28/12/2026 – triển khai điều kiện học phần tiên quyết
+
+- Đã duyệt quy tắc mô phỏng BR06: Mỗi học phần tiên quyết trực tiếp phải có ít nhất một đăng ký hợp lệ (DANG_KY), điểm tổng kết ≥ 4,00/10 ở học kỳ đã kết thúc trước ngày bắt đầu học kỳ đích và không muộn hơn ngày hiện tại. Đăng ký đã hủy, điểm NULL, điểm dưới 4,00 hoặc kết quả cùng kỳ/tương lai không được tính; nếu học lại, một lần đạt hợp lệ là đủ. Đây là quy tắc mô phỏng đã được người dùng duyệt ngày 28/12/2026, không thay thế toàn bộ quy chế và ngoại lệ của trường.
+- Cập nhật duy nhất `sp_DangKyTinChi` trên Benchmark và file `database/programmability/03-procedures-dang-ky-hoc-phi.sql`; không thay đổi procedure hủy, schema, khóa, role hoặc database chính. Mã lỗi mới 51010.
+- 14/14 ca kiểm thử tiên quyết PASS; 5 trường hợp hợp lệ tạo đúng một đăng ký, 9 trường hợp từ chối trả 51010 và không chèn dòng. Hồi quy tranh chấp chỗ cuối vẫn 1/1, phiên còn lại chờ LCK_M_U và trả 51007.
+- Xác minh định nghĩa khớp bản duyệt, quyền EXECUTE còn nguyên, 5 role và smoke test 23/23 PASS. Không còn fixture; số dòng 19 bảng không đổi. Identity/Audit giữ theo cơ chế SQL Server.
+- Chi tiết tại [bảng kết quả](bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md). Cần kiểm tra thêm trùng lịch nếu chưa có ca thực nghiệm, phục hồi, ứng dụng và kiểm thử tự động.
