@@ -2,7 +2,7 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
-> **Mốc mới nhất 28/12/2026:** xem mục 15–19 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+> **Mốc mới nhất 28/12/2026:** xem mục 15–20 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
 
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
@@ -54,7 +54,7 @@
 | ERD ≥10 thực thể, quan hệ đủ loại, thực thể yếu/phân cấp | Có 19 bảng; cần đối chiếu điều kiện thực thể yếu/phân cấp theo cách chấm | Rà soát sơ đồ và thuyết minh |
 | 3NF và chứng minh phụ thuộc hàm ≥3 bảng | Đã có tài liệu v0.1 | Rà soát với giảng viên/tiêu chí chấm; giữ rõ các giá trị dẫn xuất lưu có kiểm soát |
 | ≥12 bảng, đủ ràng buộc và migration | Có 19 bảng, 26 FK, PK/UNIQUE/CHECK/DEFAULT; migration chưa hoàn chỉnh | Bổ sung migration tái lập và kiểm tra FK actions |
-| Từ điển dữ liệu mọi cột | Có bản Word v0.1 cục bộ, chưa được xác minh hoàn toàn với DDL và chưa đồng bộ repo | Đối chiếu từng cột, sau đó đưa vào docs/phụ lục |
+| Từ điển dữ liệu mọi cột | Đã biên tập phụ lục A, 19 bảng/116 cột; tên, kiểu, nullability khớp catalog hai DB | Rà soát ý nghĩa/ví dụ và duyệt trước khi đưa vào Word/PDF |
 | 10.000 giao dịch + 100.000 dòng một bảng | Đã soạn generator và commit lên GitHub; CHƯA chạy | Chạy `database/du-lieu-benchmark-100k-10k.sql` trên DB thử nghiệm đã backup; kiểm tra đủ 100.000 SinhVien, 10.000 DangKyTinChi, số lớp và sĩ số không vượt 35 |
 | ≥20 truy vấn nghiệp vụ | Đã viết 22 truy vấn, chưa chạy xác minh | database/queries/01-truy-van-nghiep-vu.sql; cần chạy và lưu kết quả |
 | ≥3 view | Đã viết 4 view, chưa chạy xác minh | Có view tổng quan, danh sách đăng ký, chi tiết hóa đơn và view sinh viên đã loại thông tin liên lạc; cần kiểm tra quyền đọc thực tế |
@@ -238,3 +238,10 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 - Demo backup/restore trên database fixture riêng rất nhỏ: full COPY_ONLY + CHECKSUM, VERIFYONLY, FILELISTONLY, xóa một marker (1 → 0), restore sang database tên mới với MOVE, marker phục hồi (0 → 1), DB ONLINE, DBCC CHECKDB không báo lỗi. Backup khoảng 3,46 MiB; hai DB và backup tổng khoảng 35,46 MiB; đã xóa đúng các DB/file thử nghiệm sau khi xác minh. Không backup/restore DB đồ án lớn hoặc thay đổi database chính.
 - [Kịch bản tái lập demo](../database/backup/01-demo-sao-luu-phuc-hoi.sql) được soạn theo các bước thực tế đã chạy, có guard và cấu hình đường dẫn/dung lượng; wrapper chưa chạy lại toàn bộ để tránh phát sinh thêm tệp trên ổ đĩa đang gần đầy. [Chi tiết số liệu](bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md).
 - Ba nghiệp vụ trọng tâm (tiên quyết, trùng lịch, chống vượt sĩ số đồng thời) đã có ca đại diện được kiểm thử trên Benchmark. Tiếp theo ưu tiên nội dung báo cáo/từ điển dữ liệu, minh chứng hiệu năng còn thiếu, migration và tích hợp Java; các test nguyên bản tầng dữ liệu ứng dụng vẫn chưa hoàn thành.
+
+## 20. Cập nhật ngày 28/12/2026 – bản thảo 0.2 và từ điển dữ liệu
+
+- Đã biên tập trực tiếp [bản thảo báo cáo 0.2](bao-cao/ban-thao-noi-dung-co-the-hoan-thien-truoc.md) theo 8 chương của slide. Chương 1–6 cập nhật phân tích/thiết kế, cài đặt SQL, kết quả kiểm thử, tối ưu Q09, đồng thời và phục hồi. Chương 7 về Java và chương 8 còn bổ sung; chưa dàn trang Word/PDF, trạng thái CHỜ DUYỆT.
+- Tạo [Phụ lục A – Từ điển dữ liệu](bao-cao/phu-luc-a-tu-dien-du-lieu.md) từ DDL và ERD đã duyệt: đầy đủ 19 bảng, 116 cột, kiểu, ràng buộc, ý nghĩa và ví dụ giả lập. Không thay đổi schema.
+- Đọc trực tiếp catalog SQL Server: cả database chính và Benchmark ONLINE, 19/19 bảng, 116/116 tên/kiểu/nullability (18 NULL), 17/17 IDENTITY(1,1), 4/4 DEFAULT SYSDATETIME(), 19/19 PK, 14/14 UQ, 21/21 CHECK, 26/26 FK, 3/3 filtered unique index. 26 FK NO ACTION, 21 CHECK và FK đều bật/trusted; index hỗ trợ khóa và điều kiện lọc khớp trong phạm vi kiểm tra. Không truy vấn dữ liệu nghiệp vụ hoặc chạy lại test nặng.
+- Đồng bộ README và ma trận yêu cầu; giữ các trạng thái lịch sử để truy vết. Còn cần nhóm duyệt bản thảo/phụ lục, hình ERD, minh chứng plan 3 truy vấn chậm, Java, migration/test tự động/Docker, phân công, sản phẩm nộp cuối. Không tự gắn tỷ lệ hoàn thành toàn đồ án từ số ca SQL.
