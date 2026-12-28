@@ -26,7 +26,7 @@
 | B02 | ≥20 truy vấn nghiệp vụ | Có 22 truy vấn đã soạn | Đã soạn, chưa chạy xác minh | `database/queries/01-truy-van-nghiep-vu.sql`; lưu kết quả từng nhóm truy vấn |
 | B03 | JOIN ≥3 bảng, OUTER JOIN, GROUP BY/HAVING, correlated subquery, CTE đệ quy, window, division/NOT EXISTS | Truy vấn hiện có các mẫu JOIN nhiều bảng, OUTER JOIN, HAVING, CTE đệ quy, window, NOT EXISTS | Đã có trong mã; cần rà soát ánh xạ từng yêu cầu và chạy | Tạo bảng truy vết query–kỹ thuật–câu hỏi nghiệp vụ |
 | B04 | ≥3 VIEW, có view phân quyền | 4 view đã cài, kiểm tra đọc view đúng theo role trên Benchmark | Đạt số lượng, kiểm tra quyền cơ bản đạt | `database/programmability/01-views.sql`; kiểm tra phạm vi dữ liệu theo người dùng còn thiếu |
-| B05 | ≥3 procedure, ≥2 function; tham số, lỗi, transaction | 4 procedure và 2 function đã cài; 11/11 ca nghiệp vụ/trigger và 14/14 ca tiên quyết đạt trên Benchmark | Đã kiểm thử ca đại diện; chưa triển khai bản tiên quyết mới trên database chính | [Kết quả 28/12](ket-qua-kiem-thu-sql-2026-12-28.md) |
+| B05 | ≥3 procedure, ≥2 function; tham số, lỗi, transaction | 4 procedure và 2 function đã cài; 11/11 ca nghiệp vụ/trigger, 14/14 ca tiên quyết, 6/6 ca trùng lịch đạt trên Benchmark | Đã kiểm thử ca đại diện; chưa triển khai bản tiên quyết mới trên database chính | [Kết quả 28/12](ket-qua-kiem-thu-sql-2026-12-28.md) |
 | B06 | ≥2 trigger: nghiệp vụ và audit | 3 trigger đang bật; bảo vệ giao dịch thanh toán, snapshot hóa đơn và 6 event Audit 1201 được xác minh | Đã kiểm thử ca đại diện | [Kết quả 28/12](ket-qua-kiem-thu-sql-2026-12-28.md); chưa bao phủ mọi nghiệp vụ |
 | B07 | ≥5 index; composite, covering/partial | 3 filtered unique indexes trong schema và 7 nonclustered indexes bổ sung đang bật | Đủ số lượng, đã đo một số truy vấn | `database/programmability/06-indexes.sql`; chưa chứng minh mọi index cải thiện |
 | B08 | Đo ≥3 truy vấn chậm trước/sau tối ưu | Đã đo Q06, Q09, Q11; Q09 CTE giảm 98,87% logical reads, 0 sai khác; Q06/Q11 không cải thiện | Có số liệu, còn thiếu minh chứng đủ 3 truy vấn chậm | `database/performance/README.md`; lưu Actual Plan và chọn truy vấn chậm phù hợp |
@@ -55,7 +55,7 @@
 | C03 | ≥3 role; GRANT/REVOKE least privilege | Benchmark có 5 role, 96 quyền đúng script, 55/55 ca kiểm tra quyền đạt | Đã triển khai và kiểm tra trên Benchmark; chưa gán principal thật | `database/security/01-roles-permissions.sql`; mục 16 tài liệu tiến độ |
 | C04 | Ứng dụng không dùng tài khoản quản trị DB | Đã tìm thấy dự án Java Maven cục bộ, chưa xác minh principal thực tế | Chưa xác minh | Kiểm tra DBConnection, cấu hình và principal ứng dụng |
 | C05 | Parameterized query; BCrypt/Argon2; secrets env | Seed có BCrypt hash demo; kết nối JDBC từng được xác nhận; chưa rà soát toàn bộ mã Java | Chưa xác minh đầu-cuối | Kiểm tra mã nguồn Java; không đưa mật khẩu/connection secret lên repo |
-| C06 | Backup/restore và demo phục hồi | Chưa có bằng chứng backup/restore | Chưa đạt | Viết runbook, thực hiện backup và restore trên DB thử nghiệm |
+| C06 | Backup/restore và demo phục hồi | Demo 1 → 0 → 1 trên fixture nhỏ; backup COPY_ONLY/CHECKSUM, VERIFYONLY, restore MOVE, CHECKDB không lỗi | Đã chứng minh quy trình phục hồi fixture; chưa backup/restore đầy đủ DB đồ án | [Kịch bản tái lập](../../database/backup/01-demo-sao-luu-phuc-hoi.sql), [kết quả](ket-qua-kiem-thu-sql-2026-12-28.md) |
 | C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Stack nhóm chọn là Java Swing + JDBC; đã xác nhận JDBC kết nối ở giai đoạn trước; chưa có 6 luồng đầu-cuối được kiểm chứng | Chưa đạt | Cần hỏi giảng viên về khác biệt ORM/OpenAPI so với JDBC/Swing |
 | C08 | ≥15 automated tests tầng dữ liệu trên DB thật (Testcontainers) | 23/23 SQL smoke assertions đạt trên Benchmark; 55/55 kiểm tra quyền đạt | Chưa đạt automated tests tầng dữ liệu ứng dụng | Smoke assertions và kiểm tra quyền không thay thế 15 test Java/Testcontainers |
 | C09 | Docker Compose dựng DB, migration, seed, app | Chưa có cấu hình hoàn chỉnh | Chưa đạt | Xây dựng và kiểm thử trên máy sạch |
@@ -73,7 +73,7 @@
 
 ## 5. Checklist minh chứng thực tế cần thu thập
 
-Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–18](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có số liệu đo, chưa đủ Actual Execution Plan. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
+Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–19](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, 6/6 ca trùng lịch, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có số liệu đo, chưa đủ Actual Execution Plan; E09 có kết quả demo phục hồi fixture nhỏ 1 → 0 → 1. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
 
 Chỉ đánh dấu đã có khi nhóm thực sự chụp/lưu kết quả. Không dùng ảnh minh họa hoặc ảnh giao diện thay cho log chạy.
 
