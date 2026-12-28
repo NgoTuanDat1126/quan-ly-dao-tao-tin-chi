@@ -14,9 +14,9 @@
 | A02 | ERD ≥10 thực thể; có 1–1, 1–n, n–n và yếu/phân cấp | Thiết kế 19 bảng đã được người dùng duyệt | Đã duyệt thiết kế; cần đối chiếu tiêu chí thực thể yếu/phân cấp | `docs/02-thiet-ke-ERD.md`; cần ảnh ERD và chú giải quan hệ |
 | A03 | Mọi bảng 3NF; chứng minh FD ≥3 bảng | Có bản phân tích v0.1, chứng minh nhiều bảng tiêu biểu | Bản nháp cần rà soát | `docs/03-phan-tich-chuan-hoa-3nf.md`; đối chiếu từng FD với DDL |
 | A04 | Phi chuẩn hóa phải có lý do và cách giữ nhất quán | Có giải thích các snapshot/dữ liệu dẫn xuất như tổng tiền hóa đơn | Đã có giải thích ban đầu | Cần hoàn thiện trong chương thiết kế và kiểm tra procedure/trigger |
-| A05 | ≥12 bảng; PK/FK, ON DELETE/UPDATE, UNIQUE, CHECK, NOT NULL, DEFAULT | DDL có 19 bảng, 26 FK, khóa và constraint; FK dùng mặc định NO ACTION | Schema đã được xác nhận chạy trước đó; tiêu chí FK action cần trình bày rõ | `database/quan-ly-dao-tao-tin-chi.sql`; bổ sung migration và kiểm kê FK action |
+| A05 | ≥12 bảng; PK/FK, ON DELETE/UPDATE, UNIQUE, CHECK, NOT NULL, DEFAULT | Catalog hai DB khớp DDL: 19 bảng, 116 cột, 19 PK, 26 FK NO ACTION, 14 UQ, 21 CHECK, 4 DEFAULT, 3 filtered unique index | Đã xác minh schema và các thuộc tính catalog đã kiểm tra | [Phụ lục A](phu-luc-a-tu-dien-du-lieu.md); migration riêng vẫn chưa đạt |
 | A06 | Migration tool | Script DDL chạy thủ công | Chưa đạt | Chọn công cụ migration, tạo phiên bản và kiểm thử dựng mới |
-| A07 | Từ điển dữ liệu mọi cột | Có bản Word v0.1 cục bộ, chưa đối chiếu hoàn toàn và chưa lưu repo | Chưa đạt bản chính thức | Đối chiếu từng cột với DDL; đưa vào phụ lục/repo |
+| A07 | Từ điển dữ liệu mọi cột | Phụ lục A có 19 bảng, 116 cột: kiểu, ràng buộc, nghĩa và ví dụ; ERD/DDL/catalog khớp tên, kiểu, nullability | Đã biên tập và xác minh cấu trúc; CHỜ DUYỆT nội dung | [Từ điển dữ liệu](phu-luc-a-tu-dien-du-lieu.md) |
 
 ## 2. Dữ liệu, truy vấn và lập trình CSDL
 
@@ -65,15 +65,15 @@
 
 | Mã | Tiêu chí | Hiện trạng có căn cứ | Trạng thái | Minh chứng / việc còn lại |
 |---|---|---|---|---|
-| D01 | Báo cáo PDF 30–50 trang, đúng định dạng | Có bản Word nháp 0.1 cục bộ và báo cáo tiến độ Markdown | Chưa đạt báo cáo cuối | Hoàn thiện nội dung, trích dẫn, phụ lục và xuất PDF |
-| D02 | Phụ lục từ điển dữ liệu, phân công | Chưa có bản đã đối chiếu và xác nhận phân công | Chưa đạt | Hoàn thiện từ điển và bảng phân công do nhóm xác nhận |
+| D01 | Báo cáo PDF 30–50 trang, đúng định dạng | Bản thảo 0.2 trên GitHub đã biên tập chương 1–6 theo số liệu, chương 7–8 còn bổ sung | NHÁP, chưa dàn trang Word/PDF | [Bản thảo](ban-thao-noi-dung-co-the-hoan-thien-truoc.md); hoàn thiện ứng dụng, trích dẫn và định dạng |
+| D02 | Phụ lục từ điển dữ liệu, phân công | Từ điển A đã có và đối chiếu catalog, chưa có phân công đã xác nhận | Một phần; chờ nhóm duyệt và bổ sung phân công | [Phụ lục A](phu-luc-a-tu-dien-du-lieu.md); xác nhận đóng góp thật của nhóm |
 | D03 | Slide 15 phút | Chưa hoàn thành bản bảo vệ cuối | Chưa đạt | Soạn sau khi ứng dụng và báo cáo ổn định |
 | D04 | Video demo ≤7 phút | Chưa có video demo hoàn chỉnh | Chưa đạt | Quay từ hệ thống chạy thực tế |
 | D05 | Khai báo AI, nguồn mã/thư viện/dữ liệu | Có ghi chú yêu cầu trong tài liệu gốc; chưa có phụ lục hoàn chỉnh | Chưa đạt | Lập phụ lục minh bạch công cụ AI, nguồn thư viện và dữ liệu |
 
 ## 5. Checklist minh chứng thực tế cần thu thập
 
-Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–19](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, 6/6 ca trùng lịch, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có số liệu đo, chưa đủ Actual Execution Plan; E09 có kết quả demo phục hồi fixture nhỏ 1 → 0 → 1. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
+Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–20](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, 6/6 ca trùng lịch, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có số liệu đo, chưa đủ Actual Execution Plan; E09 có kết quả demo phục hồi fixture nhỏ 1 → 0 → 1. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
 
 Chỉ đánh dấu đã có khi nhóm thực sự chụp/lưu kết quả. Không dùng ảnh minh họa hoặc ảnh giao diện thay cho log chạy.
 
