@@ -1,6 +1,6 @@
 # Database scripts
 
-**Mục tiêu:** hướng dẫn chạy và kiểm tra SQL theo thứ tự. Tất cả script mới cần chạy trên database thử nghiệm trước; hiện chưa có bằng chứng thực thi các script mới trên instance SQL Server của nhóm.
+**Mục tiêu:** hướng dẫn chạy và kiểm tra SQL theo thứ tự. Tất cả script mới cần chạy trên database thử nghiệm trước; kết quả đã xác minh ngày 28/12/2026 được ghi tại [tiến độ](../docs/00-tien-do-do-an.md) và [bảng kết quả kiểm thử](../docs/bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md).
 
 ## 1. Thứ tự triển khai
 
@@ -59,7 +59,7 @@
 
 ## 4. Giới hạn nghiệp vụ đang chờ xác nhận
 
-- Procedure đăng ký chưa kiểm tra học phần tiên quyết vì chưa có ngưỡng điểm đạt được duyệt.
+- Procedure đăng ký hiện kiểm tra mọi tiên quyết trực tiếp, ngưỡng mô phỏng 4,00/10, học kỳ trước đã hoàn thành và đăng ký không hủy; thiếu điều kiện trả 51010. Đã kiểm thử 14/14 ca trên Benchmark. Bản cập nhật chưa triển khai trên database chính. Khi chạy trên Benchmark, không giữ USE cố định trỏ sang database chính; kiểm tra DB_NAME() trước khi ALTER.
 - Hóa đơn tổng tiền 0 hiện bị từ chối; cần xác nhận chính sách miễn phí/miễn giảm trước khi thay đổi.
 - Quy tắc giới hạn tín chỉ, học lại/cải thiện điểm và ngoại lệ hủy đăng ký chưa được tự đặt.
 - Trigger audit ghi vào SQL Server Audit file, không thêm bảng nghiệp vụ thứ 20 để giữ ERD 19 bảng đã duyệt.
