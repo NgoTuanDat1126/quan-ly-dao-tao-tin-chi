@@ -1,12 +1,14 @@
-# BẢN THẢO NỘI DUNG BÁO CÁO – PHẦN CÓ THỂ HOÀN THIỆN TRƯỚC
+# BẢN THẢO NỘI DUNG BÁO CÁO – QUẢN LÝ ĐÀO TẠO THEO TÍN CHỈ
 
-> **Trạng thái: NHÁP – chưa phải báo cáo cuối.** Tài liệu này tập hợp nội dung có thể viết dựa trên phân tích nghiệp vụ, thiết kế ERD và phân tích chuẩn hóa đã lưu trong repository. Các kết quả thực nghiệm chưa có minh chứng không được mô tả là đã hoàn thành. Phần ứng dụng Java sẽ được bổ sung sau khi kiểm tra mã nguồn dự án NetBeans.
+> **Trạng thái: NHÁP 0.2 – CHỜ DUYỆT nội dung (28/12/2026).** Bản thảo theo 8 chương của slide K75, cập nhật thực nghiệm SQL ngày 24–28/12. Chương 1–6 được biên tập trên thiết kế đã duyệt và kết quả đã kiểm chứng; chương 7–8 còn nội dung cần bổ sung. Chưa dàn trang Word/PDF, chưa phải bản nộp cuối.
 
 ## 1. Tổng quan đề tài
 
 ### 1.1. Bối cảnh và lý do chọn đề tài
 
 Đào tạo theo hệ thống tín chỉ phát sinh nhiều nhóm dữ liệu có quan hệ với nhau, gồm chương trình đào tạo, học phần, học kỳ, lớp học phần, lịch học, đăng ký, kết quả học tập và học phí. Các thao tác như đăng ký lớp học phần có thể được gửi đồng thời; nếu chỉ kiểm tra ở giao diện, hệ thống có nguy cơ ghi nhận đăng ký trùng hoặc vượt sĩ số.
+
+Đề tài số 7 theo danh sách đề tài riêng của lớp là “Quản lý đào tạo theo tín chỉ” (theo phân công được nhóm xác nhận). Ba vấn đề trọng tâm là kiểm tra tiên quyết, tránh trùng lịch và bảo đảm sĩ số khi đăng ký đồng thời. Không đồng nhất số 7 của danh sách lớp với mã DT07 trong slide danh mục mẫu.
 
 Vì vậy, đề tài tập trung xây dựng cơ sở dữ liệu và ứng dụng hỗ trợ quản lý các nghiệp vụ đào tạo tín chỉ, đồng thời chú trọng tính toàn vẹn, giao dịch, phân quyền và khả năng truy vấn dữ liệu.
 
@@ -70,7 +72,7 @@ Tài liệu phân tích đã xác định 16 quy tắc BR01–BR16. Những quy 
 - Mã sinh viên, mã giảng viên và mã học phần phải duy nhất.
 - Một sinh viên chỉ có một đăng ký đang hoạt động cho cùng một lớp tín chỉ; nếu hủy rồi đăng ký lại thì tạo bản ghi mới để giữ lịch sử.
 - Chỉ đăng ký lớp đang mở và trong thời gian cho phép.
-- Phải đáp ứng điều kiện học phần tiên quyết.
+- **BR06 – tiên quyết:** phải đạt tất cả học phần tiên quyết trực tiếp. Theo quy tắc mô phỏng được duyệt ngày 28/12, mỗi học phần tiên quyết phải có ít nhất một đăng ký DANG_KY với điểm tổng kết ≥ 4,00/10 ở học kỳ đã kết thúc trước học kỳ đích và không muộn hơn ngày hiện tại. Điểm NULL, điểm thấp, đăng ký HUY, kết quả cùng kỳ hoặc tương lai không được tính. Nếu học lại, một kết quả hợp lệ đạt là đủ. Quy tắc này không đại diện đầy đủ mọi ngoại lệ theo quy chế đào tạo thực tế.
 - Không được có lịch học giao nhau.
 - Số đăng ký hợp lệ không vượt sĩ số tối đa.
 - Kiểm tra sĩ số và ghi nhận đăng ký phải an toàn khi có nhiều yêu cầu đồng thời.
@@ -78,7 +80,18 @@ Tài liệu phân tích đã xác định 16 quy tắc BR01–BR16. Những quy 
 - Học phí được tính theo số tín chỉ tính phí nhân đơn giá áp dụng tại thời điểm lập; chi tiết hóa đơn lưu ảnh chụp dữ liệu để đối chiếu.
 - Người dùng chỉ được truy cập dữ liệu thuộc phạm vi quyền của mình.
 
-### 2.5. Yêu cầu phi chức năng
+### 2.5. Truy vết các nghiệp vụ trọng tâm
+
+| Yêu cầu | Quy tắc | Thành phần CSDL |
+|---|---|---|
+| UC14, FR14 – đăng ký học phần | BR04–BR09 | sp_DangKyTinChi, unique index lọc, kiểm tra tiên quyết, lịch và sĩ số trong transaction |
+| UC15, FR15 – hủy đăng ký | BR10 | sp_HuyDangKyTinChi, trạng thái HUY, trigger Audit |
+| UC17, FR17 – nhập điểm | BR11–BR12 | DangKyTinChi.DiemTongKet, thông tin người cập nhật; quyền giảng viên theo lớp còn cần hiện thực ứng dụng |
+| UC19, FR19–FR20 – học phí, thanh toán | BR15 | DonGiaHocPhi, HoaDonHocPhi, ChiTietHoaDon, ThanhToan, procedure và trigger |
+
+Chi tiết toàn bộ 21 yêu cầu chức năng, 21 UC và 16 BR tại [đặc tả nghiệp vụ](../01-phan-tich-nghiep-vu.md). Ba tác nhân, 21 UC và 16 BR đáp ứng các ngưỡng định lượng của slide, không đồng nghĩa toàn bộ chức năng ứng dụng đã triển khai.
+
+### 2.6. Yêu cầu phi chức năng
 
 Các yêu cầu phi chức năng tập trung vào bảo mật mật khẩu, phân quyền, toàn vẹn dữ liệu, nhất quán khi đăng ký đồng thời, kiến trúc dễ bảo trì, khả năng tạo/cập nhật CSDL nhất quán, kiểm thử nghiệp vụ, backup/restore, ghi log an toàn và giao diện tiếng Việt.
 
@@ -90,13 +103,29 @@ Nhóm đã duyệt thiết kế gồm **19 bảng**. Mô hình tách các nhóm 
 
 Thiết kế sử dụng khóa chính, khóa ngoại, khóa duy nhất và các ràng buộc phù hợp để giảm dữ liệu lặp, duy trì quan hệ giữa các thực thể và bảo vệ lịch sử học tập/tài chính. Chi tiết tên bảng, thuộc tính, khóa và quan hệ được trình bày trong tài liệu [Thiết kế ERD 19 bảng](../02-thiet-ke-ERD.md).
 
+| Nhóm dữ liệu | Các bảng |
+|---|---|
+| Tài khoản và tổ chức (7) | Khoa, Nganh, ChuongTrinhHoc, LopSinhVien, SinhVien, GiangVien, TaiKhoan |
+| Học phần và chương trình (3) | HocPhan, HocPhanTienQuyet, HocPhanChuongTrinh |
+| Học kỳ và lớp (4) | HocKy, LopTinChi, PhongHoc, LichHoc |
+| Đăng ký/kết quả (1) | DangKyTinChi |
+| Học phí (4) | DonGiaHocPhi, HoaDonHocPhi, ChiTietHoaDon, ThanhToan |
+
+Mô hình thể hiện các quan hệ:
+- 1–n: một khoa có nhiều ngành; một lớp tín chỉ có nhiều đăng ký; nhiều lịch học cùng tham chiếu một lớp tín chỉ.
+- 1–0..1: một hóa đơn có tối đa một ThanhToan; ThanhToan.MaHoaDon là NOT NULL, UNIQUE.
+- n–n: chương trình đào tạo và học phần liên kết thông qua HocPhanChuongTrinh. Khóa chính ghép gồm hai FK bắt buộc tạo quan hệ định danh; nhóm cần rà soát cách trình bày thực thể yếu/phân cấp theo rubric, không tự coi bảng liên kết là thực thể yếu cổ điển nếu chưa phân tích.
+- Học phần tiên quyết là quan hệ tự tham chiếu qua HocPhanTienQuyet. CHECK chỉ ngăn tự tham chiếu trực tiếp; chưa cưỡng chế chống chu trình nhiều cấp ở DDL.
+
+Sơ đồ và quan hệ gốc tại [ERD 19 bảng](../02-thiet-ke-ERD.md); trước khi xuất hình chính thức cần nhóm rà soát ký hiệu quan hệ định danh và không định danh.
+
 ### 3.2. Một số quyết định nghiệp vụ có ảnh hưởng đến mô hình
 
 - Lịch sử đăng ký được giữ lại; hủy đăng ký là thay đổi trạng thái chứ không xóa bản ghi.
 - Một sinh viên chỉ có một đăng ký đang hoạt động cho một lớp tín chỉ; chỉ mục duy nhất có điều kiện hỗ trợ quy tắc này.
 - Hóa đơn được lập theo sinh viên và học kỳ; một hóa đơn được thanh toán một lần, toàn bộ số tiền.
 - Chi tiết hóa đơn lưu số tín chỉ tính phí, đơn giá áp dụng và thành tiền tại thời điểm lập để không làm thay đổi chứng từ cũ khi đơn giá hiện tại thay đổi.
-- Không bổ sung bảng ngoài 19 bảng đã duyệt nếu chưa có quyết định thay đổi thiết kế.
+- Không bổ sung bảng ngoài 19 bảng đã duyệt nếu chưa có quyết định thay đổi thiết kế. Phương án lược bỏ ChiTietHoaDon từng được xem xét nhưng không được chọn vì cần giữ lịch sử tín chỉ, đơn giá và đối soát từng học phần. Phương án để nhà trường tự đăng ký thay sinh viên cũng không được chọn vì làm mất nghiệp vụ kiểm tra tiên quyết, trùng lịch và tranh chỗ cuối. Nhóm đã chọn cách đặt tên bảng tiếng Việt không dấu dễ hiểu và giữ 19 bảng.
 
 ### 3.3. Chuẩn hóa và phụ thuộc hàm
 
@@ -106,9 +135,19 @@ Ví dụ, trong bảng SinhVien, mã sinh viên và mã sinh viên nghiệp vụ
 
 Trong bảng LopTinChi, mã lớp tín chỉ là khóa chính; tổ hợp học phần, học kỳ và nhóm được khai báo duy nhất theo quy tắc định danh đã thống nhất. Trong bảng DonGiaHocPhi, mã đơn giá và tổ hợp học kỳ–nhóm học phần xác định đơn giá áp dụng.
 
-Thiết kế tránh lưu lặp các thuộc tính mô tả của bảng cha trong bảng con. Một số giá trị dẫn xuất được lưu có kiểm soát:
+Theo phân tích chuẩn hóa hiện có, các phụ thuộc hàm tiêu biểu có thể trình bày:
+
+| Bảng | Khóa ứng viên và phụ thuộc hàm minh họa |
+|---|---|
+| SinhVien | MaSinhVien → các thuộc tính hồ sơ và MaLop; MaSinhVienCode → MaSinhVien và hồ sơ (mã duy nhất) |
+| LopTinChi | MaLopTinChi → MaHocPhan, MaHocKy, MaGiangVien, MaNhom, SiSoToiDa, TrangThai; (MaHocPhan, MaHocKy, MaNhom) là khóa ứng viên |
+| DonGiaHocPhi | MaDonGia → MaHocKy, NhomHocPhan, DonGia; (MaHocKy, NhomHocPhan) → DonGia |
+| HocPhanChuongTrinh | (MaChuongTrinh, MaHocPhan) → LoaiHocPhan, HocKyDuKien; mỗi thuộc tính mô tả ngữ cảnh học phần trong chương trình |
+| TaiKhoan | MaTaiKhoan và TenDangNhap là các khóa ứng viên; vai trò và FK hồ sơ được ràng buộc bằng CHECK |
+
+Thiết kế tránh lưu lặp các thuộc tính mô tả của bảng cha trong bảng con. Các bảng danh mục và bảng liên kết được phân tích theo 1NF/2NF/3NF trong [tài liệu chuẩn hóa của nhóm](../03-phan-tich-chuan-hoa-3nf.md). Một số giá trị dẫn xuất được lưu có kiểm soát và cần nêu rõ ngoại lệ thay vì tuyên bố mọi bảng đạt 3NF tuyệt đối:
 - ChiTietHoaDon.ThanhTien là tích của số tín chỉ tính phí và đơn giá áp dụng; ràng buộc cùng dòng kiểm tra công thức.
-- HoaDonHocPhi.TongTien là tổng hợp các dòng chi tiết được lưu tại thời điểm phát hành để bảo toàn giá trị lịch sử. Việc đối chiếu tổng tiền phải được thực hiện trong quy trình lập hóa đơn/giao dịch, không thể chỉ dựa vào CHECK constraint thông thường.
+- HoaDonHocPhi.TongTien là tổng hợp các dòng chi tiết được lưu tại thời điểm phát hành để bảo toàn giá trị lịch sử. Việc đối chiếu tổng tiền phải được thực hiện trong quy trình lập hóa đơn/giao dịch, không thể chỉ dựa vào CHECK constraint thông thường. Trigger cập nhật tổng hợp và bảo vệ hóa đơn đã thanh toán; kiểm thử thực tế cho thấy snapshot chi tiết không đổi khi đơn giá thay đổi.
 
 ### 3.4. Giới hạn toàn vẹn cần xử lý ở tầng nghiệp vụ
 
@@ -116,38 +155,227 @@ Một số quy tắc liên bảng hoặc nhiều dòng không thể được b�
 
 DDL hiện khai báo 26 khóa ngoại không chỉ định tường minh ON DELETE/ON UPDATE; SQL Server áp dụng hành vi mặc định NO ACTION. Điều này ngăn xóa/cập nhật bản ghi cha khi còn bản ghi con tham chiếu, phù hợp với việc bảo toàn hồ sơ và chứng từ. Nếu thay đổi chính sách xóa/cập nhật, cần đánh giá từng quan hệ và cập nhật migration/tài liệu.
 
-## 4. Phần triển khai CSDL – trạng thái tại thời điểm soạn thảo
+### 3.5. Lược đồ vật lý và từ điển dữ liệu
 
-Repository hiện có script tạo 19 bảng, dữ liệu mẫu, 4 view, 2 function, 4 stored procedure, 3 trigger, 7 nonclustered index, 5 database role, 22 truy vấn nghiệp vụ, script diagnostics và 23 smoke assertions.
+DDL tạo 19 bảng, 26 khóa ngoại, các PK, khóa duy nhất ghép, CHECK, NOT NULL, DEFAULT và 3 filtered unique index. Các kiểu dữ liệu NVARCHAR cho văn bản tiếng Việt, VARCHAR cho mã, DECIMAL cho điểm/tiền, DATE và TIME(0) cho lịch, DATETIME2 cho thời điểm. Không dùng kiểu số dấu phẩy động để lưu tiền.
 
-Người dùng đã xác nhận trước đó rằng schema 19 bảng và dữ liệu mẫu cơ sở đã chạy thành công. Tuy nhiên, các script view/function/procedure/trigger/index/security mới được viết và lưu trong repository, chưa có bằng chứng chạy xác minh trên SQL Server trong đợt rà soát này. Vì vậy, báo cáo chỉ ghi nhận đây là các script đã xây dựng, không khẳng định kết quả thực thi thành công.
+[Phụ lục A – Từ điển dữ liệu](phu-luc-a-tu-dien-du-lieu.md) gồm đầy đủ 116 cột, kiểu, ràng buộc, ý nghĩa và ví dụ giả lập. Đối chiếu tĩnh ERD–DDL và kiểm tra trực tiếp catalog trên cả hai database đều đạt 116/116 tên, kiểu và nullability, 17/17 IDENTITY đúng seed/increment, 4/4 DEFAULT, 19/19 PK, 14/14 UQ, 21/21 CHECK, 26/26 FK, 3/3 filtered unique index. FK và CHECK đang bật/trusted; FK NO ACTION. Các ràng buộc được mô tả theo DDL, không suy ra mọi tình huống nghiệp vụ từ metadata. Migration theo công cụ và ảnh ERD xuất chính thức vẫn còn phải hoàn thiện.
 
-Các nội dung còn cần minh chứng gồm kiểm thử quyền bằng principal riêng, kiểm thử audit, kiểm thử giao dịch đồng thời bằng hai phiên SQL, đo execution plan/logical reads trước và sau tối ưu, nạp dữ liệu lớn và backup/restore.
+## 4. Cài đặt cơ sở dữ liệu và kết quả kiểm thử
 
-## 5. Truy vấn, tối ưu và kiểm thử – trạng thái tại thời điểm soạn thảo
+### 4.1. Triển khai và dữ liệu thử nghiệm
 
-Đã chuẩn bị 22 truy vấn nghiệp vụ và 7 nonclustered index ứng viên. Chưa có kết quả thực thi, execution plan hoặc số liệu logical reads/time để kết luận truy vấn đã được tối ưu. Script 23 smoke assertions là kiểm tra SQL ở mức cơ bản; chưa thay thế yêu cầu tối thiểu 15 kiểm thử tự động tầng dữ liệu trên CSDL thật.
+CSDL được triển khai trên SQL Server; kiểm kê trực tiếp ngày 28/12/2026 sử dụng phiên bản 17.0.1000.7. Các ca có ghi dữ liệu và kiểm thử phân quyền được thực hiện trên database `QuanLyDaoTaoTinChi_Benchmark` bằng dữ liệu giả lập riêng. Database chính `QuanLyDaoTaoTinChi` không bị thay đổi trong các đợt thử nghiệm này. Hai database có cùng số lượng dữ liệu tổng hợp đã kiểm đếm, nhưng không kết luận mọi bản ghi giống nhau.
 
-## 6. Giao dịch và truy cập đồng thời – trạng thái tại thời điểm soạn thảo
+| Đối tượng/dữ liệu | Số lượng | Trạng thái |
+|---|---:|---|
+| Bảng nghiệp vụ / khóa ngoại | 19 / 26 | Có mặt trên cả hai database |
+| SinhVien tổng / benchmark | 100.003 / 100.000 | Đã kiểm đếm |
+| DangKyTinChi tổng / benchmark | 10.005 / 10.000 | Đã kiểm đếm |
+| LopTinChi tổng / benchmark | 290 / 286 | Đã kiểm đếm |
+| Views / functions / procedures | 4 / 2 / 4 | Đã triển khai |
+| Trigger đang bật / index bổ sung đang bật | 3 / 7 | Đã xác minh |
+| Database role | 5 | Đã triển khai và kiểm thử trên Benchmark; database chính chưa áp dụng |
 
-Nghiệp vụ đăng ký tín chỉ là trọng tâm của xử lý đồng thời do nhiều sinh viên có thể đăng ký cùng lớp trong thời gian ngắn. Thiết kế yêu cầu thao tác kiểm tra điều kiện, giữ chỗ và ghi nhận đăng ký được thực hiện trong transaction; cần kiểm thử bằng hai phiên SQL hoặc công cụ tải để chứng minh không vượt sĩ số và không tạo đăng ký đang hoạt động trùng.
+Script seed sinh dữ liệu lớn có tiền tố nhận diện riêng; dữ liệu không phải hồ sơ sinh viên thật. Mức 10.000 bản ghi giao dịch và 100.000 bản ghi ở bảng lớn đã đạt. Kết nối Java/JDBC từng được xác nhận ở giai đoạn trước, nhưng các thử nghiệm SQL hiện tại được thực hiện trực tiếp trên server, không phải qua ứng dụng Java.
 
-Tại thời điểm soạn thảo, chưa có biên bản chạy kiểm thử đồng thời, nên chưa kết luận vấn đề đã được tái hiện và khắc phục thành công.
+### 4.2. View và function
 
-## 7. Ứng dụng Java – nội dung chờ đối chiếu mã nguồn
+| Đối tượng | Mục đích |
+|---|---|
+| vw_TongQuanLopTinChi | Lớp, học phần, kỳ và số chỗ còn lại để tra cứu |
+| vw_DanhSachDangKyTinChi | Tổng hợp danh sách đăng ký theo lớp và sinh viên |
+| vw_ChiTietHoaDonHocPhi | Tra cứu hóa đơn và dòng chi tiết |
+| vw_ThongTinSinhVienCoBan | Thông tin sinh viên cơ bản, loại bỏ cột liên hệ nhạy cảm |
+| fn_TongTinChiDangKy | Tính tổng tín chỉ đăng ký đang hoạt động trong học kỳ |
+| fn_HocPhiDuKien | Tính học phí dự kiến theo học kỳ và đơn giá |
 
-Phần này sẽ được bổ sung sau khi kiểm tra dự án Maven/NetBeans do nhóm cung cấp: cấu trúc package, giao diện Swing thực tế, cấu hình JDBC, xác thực BCrypt, DAO/service, các nghiệp vụ đã kết nối SQL Server, cách gọi stored procedure và kết quả chạy thử. Không suy diễn chức năng ứng dụng chỉ từ tên file hoặc cấu trúc thư mục.
+4 view và 2 function đã được xác minh có mặt; kết quả truy vấn cơ sở từng được ghi nhận trong ảnh SSMS ngày 24/12. Các view được cấp quyền đọc có chọn lọc; giới hạn theo từng giảng viên/sinh viên vẫn cần triển khai đầy đủ ở tầng nghiệp vụ.
+
+### 4.3. Stored procedure và các điểm kiểm tra
+
+| Procedure | Mục đích và xử lý chính |
+|---|---|
+| sp_DangKyTinChi | Kiểm tra tài khoản sinh viên, cửa sổ đăng ký, trạng thái lớp, trùng đăng ký, sĩ số, lịch và tiên quyết; ghi trong giao dịch |
+| sp_HuyDangKyTinChi | Xác minh chủ sở hữu, hạn hủy và đăng ký chưa thuộc hóa đơn; đổi trạng thái HUY |
+| sp_LapHoaDonHocPhi | Kiểm tra sinh viên/học kỳ/đơn giá, từ chối hóa đơn trùng; lập hóa đơn và chi tiết snapshot trong giao dịch |
+| sp_ThanhToanHoaDonHocPhi | Kiểm tra hóa đơn chưa thanh toán, số tiền đúng toàn bộ; ghi nhận một giao dịch và xác minh trạng thái sau trigger |
+
+Các thủ tục dùng TRY/CATCH, transaction, XACT_ABORT và rollback khi lỗi. Quy tắc tiên quyết thêm vào bản đang chạy trên Benchmark ngày 28/12, chưa triển khai lên database chính. Lỗi 51010 biểu thị thiếu ít nhất một tiên quyết trực tiếp đã đạt. Lỗi 51008 biểu thị trùng lịch; lỗi 51007 biểu thị hết chỗ.
+
+### 4.4. Trigger và Audit
+
+- `trg_DangKyTinChi_Audit`: ghi sự kiện 1201 cho INSERT/UPDATE/DELETE đăng ký. Thông tin thay đổi gồm ID, trạng thái và điểm, không đưa trường liên hệ cá nhân vào payload. Server Audit STARTED và database Audit Specification được bật.
+- `trg_ThanhToan_KiemTraVaKhoaGiaoDich`: chỉ chấp nhận thanh toán đúng tổng hóa đơn chưa thanh toán, cập nhật trạng thái DA_THANH_TOAN; chặn sửa/xóa giao dịch.
+- `trg_ChiTietHoaDon_KiemTraVaDongBoTongTien`: kiểm tra dòng hóa đơn khớp đăng ký, sinh viên, học kỳ và đơn giá; cập nhật tổng tiền; ngăn thay đổi chi tiết hóa đơn đã thanh toán.
+
+Đã đọc trực tiếp Audit file theo event 1201 và ID fixture, xác nhận **6 sự kiện** thành công: 4 INSERT, 1 UPDATE và 1 DELETE chứa 4 ID. Đây là minh chứng audit đăng ký; không khẳng định audit bao phủ tất cả nghiệp vụ thanh toán. Lịch sử Audit và giá trị IDENTITY giữ lại theo cơ chế SQL Server, ngay cả khi fixture đã được dọn.
+
+### 4.5. Phân quyền và bảo mật
+
+Triển khai 5 role trên Benchmark bằng GRANT/REVOKE. Kiểm tra bằng principal WITHOUT LOGIN tạm, sau kiểm tra rollback; không gán role vào tài khoản thực.
+
+| Role | Quyền trực tiếp | Ca quyền đạt |
+|---|---:|---:|
+| role_quan_tri | 81 | 11/11 |
+| role_dao_tao | 6 | 11/11 |
+| role_giang_vien | 1 | 11/11 |
+| role_sinh_vien | 1 | 11/11 |
+| role_ung_dung | 7 | 11/11 |
+| **Tổng** | **96** | **55/55** |
+
+Đối chiếu hai chiều với script không thiếu hoặc thừa quyền. Kiểm tra SELECT TOP(0) thực tế trên view/bảng; bốn trường hợp đọc TaiKhoan không được phép trả lỗi 229. Quyền EXECUTE được xác minh qua HAS_PERMS_BY_NAME, không phải gọi từng thủ tục ghi dữ liệu dưới mỗi principal. Sinh viên/giảng viên được cấp view tổng quan lớp, không trực tiếp đọc bảng tài khoản. Role ứng dụng chỉ sử dụng trong tầng ứng dụng tin cậy. Chưa xác minh cơ chế xác thực riêng từng người dùng qua Java, principal tối thiểu quyền, BCrypt và truy vấn tham số hóa.
+
+### 4.6. Kiểm thử các nghiệp vụ trọng tâm
+
+| Nhóm | Kết quả đã chạy | Ví dụ minh họa |
+|---|---:|---|
+| Kiểm tra cấu trúc/toàn vẹn (smoke assertions) | 23/23 PASS | 19 bảng, 26 FK, đối soát hóa đơn, không vượt sĩ số sau dọn dẹp |
+| Quyền | 55/55 PASS | Quyền đọc được cấp và quyền đọc bị từ chối |
+| Procedure/trigger | 11/11 PASS | Đăng ký/hủy; hóa đơn; thanh toán đúng một lần |
+| Tiên quyết | 14/14 PASS | 3,99 bị chặn 51010; 4,00 ở kỳ trước được phép |
+| Trùng lịch | 6/6 PASS | 08:00–10:00 và 09:00–11:00 bị chặn 51008; 08:00–10:00 và 10:00–11:00 được phép |
+
+Ví dụ kiểm thử hóa đơn: học phần 3 tín chỉ, giá 200.000 VND/tín chỉ, thành tiền 600.000 VND; sau khi thay đổi đơn giá thử nghiệm lên 210.000 VND, chi tiết hóa đơn vẫn giữ snapshot 200.000 VND và thành tiền 600.000 VND. Thanh toán thiếu một đồng bị từ chối (51114), thanh toán đủ ghi một giao dịch, thanh toán lần hai bị từ chối (51112), sửa giao dịch bị trigger chặn (51211).
+
+Các ca nghiệp vụ dùng fixture tự sinh, được dọn theo FK hoặc rollback sau thực thi; đối chiếu số dòng cả 19 bảng trước/sau khớp, không còn fixture. Đây là các nhóm test có phạm vi khác nhau, không cộng thành số test Java/Testcontainers và không coi là bao phủ tất cả nhánh nghiệp vụ.
+
+Nguồn minh chứng: [Bảng kết quả SQL ngày 28/12](ket-qua-kiem-thu-sql-2026-12-28.md), [script smoke test](../../database/tests/01-kiem-tra-cau-truc-va-toan-ven.sql), [script programmability](../../database/programmability/) và [script phân quyền](../../database/security/01-roles-permissions.sql). Bảng số liệu là tổng hợp thực nghiệm đã xác minh, chưa phải transcript gốc từng lần chạy.
+
+## 5. Truy vấn nghiệp vụ và tối ưu hiệu năng
+
+### 5.1. Hệ thống truy vấn
+
+Script [01-truy-van-nghiep-vu.sql](../../database/queries/01-truy-van-nghiep-vu.sql) có Q01–Q22, đáp ứng ngưỡng 20 truy vấn nghiệp vụ về số lượng. Các nhóm kỹ thuật được đối chiếu:
+
+| Kỹ thuật | Truy vấn | Câu hỏi minh họa |
+|---|---|---|
+| JOIN ≥ 3 bảng | Q02, Q08, Q12, Q14 | Lịch học theo lớp, danh sách lớp, tổng thu và doanh thu |
+| OUTER JOIN | Q06, Q13, Q16 | Giữ cả lớp/hóa đơn/học phần chưa có bản ghi liên quan |
+| GROUP BY + HAVING | Q13 | Hóa đơn nào có tổng không khớp chi tiết? |
+| Truy vấn con tương quan | Q05, Q20, Q21 | Sinh viên chưa đăng ký, học phần chưa mở, học đủ học phần bắt buộc |
+| CTE đệ quy | Q15 | Liệt kê chuỗi học phần tiên quyết (có chống lặp đường dẫn) |
+| Window function | Q10 | Xếp hạng sinh viên theo tổng tín chỉ |
+| NOT EXISTS hoặc phép chia | Q05, Q20, Q21 | Tìm thiếu đăng ký hay đăng ký đủ tất cả học phần yêu cầu |
+
+Q15 là truy vấn hiển thị chuỗi tiên quyết; không đồng nhất với điều kiện chặn đăng ký trong procedure, hiện kiểm tra tất cả quan hệ tiên quyết trực tiếp. Cần chạy và lưu kết quả đại diện cho toàn bộ nhóm kỹ thuật nếu yêu cầu minh chứng từng truy vấn.
+
+### 5.2. Chỉ mục và lý do chọn
+
+Ba filtered unique index trong DDL bảo đảm tối đa một tài khoản gắn với mỗi sinh viên hoặc giảng viên, và chỉ một đăng ký DANG_KY cho một cặp sinh viên–lớp tín chỉ. 7 chỉ mục nonclustered bổ sung được xác minh đang bật:
+
+| Index | Mục đích |
+|---|---|
+| IX_DangKyTinChi_LopTinChi_TrangThai | Đếm sĩ số theo lớp/trạng thái |
+| IX_DangKyTinChi_SinhVien_TrangThai | Tra cứu đăng ký hoạt động và lịch/điểm của sinh viên |
+| IX_LopTinChi_HocKy_TrangThai | Danh sách lớp mở theo học kỳ |
+| IX_LichHoc_Phong_Thu_Ngay | Tra lịch phòng theo thứ và khoảng ngày |
+| IX_HoaDonHocPhi_HocKy_TrangThai | Tra cứu hóa đơn theo học kỳ/trạng thái |
+| IX_ChiTietHoaDon_MaHoaDon | Truy cập các dòng chi tiết theo hóa đơn |
+| IX_LopTinChi_MaGiangVien_MaHocKy | Tra cứu lớp của giảng viên theo học kỳ |
+
+Các index có khóa ghép và một số có INCLUDE để bao phủ cột cần tra cứu. Mục tiêu giảm đọc/tránh tra bảng bổ sung phải được kiểm chứng bằng plan và số liệu, không suy ra mọi index có lợi chỉ vì chúng tồn tại.
+
+### 5.3. Phương pháp đo
+
+Trên `QuanLyDaoTaoTinChi_Benchmark` ngày 26/12/2026, nhóm đo logical reads, CPU và elapsed time qua STATISTICS IO/TIME, có bật Actual Execution Plan theo xác nhận người thực hiện. Để so sánh hai phương án cần cùng dữ liệu, phạm vi lọc, trạng thái chỉ mục và đầu ra; elapsed time còn bị ảnh hưởng bởi cache, tải hệ thống và khối lượng kết quả SSMS hiển thị.
+
+### 5.4. Kết quả của các index và đối chứng
+
+| Truy vấn | Logical reads trước | Logical reads sau | CPU trước/sau (ms) | Elapsed trước/sau (ms) | Đánh giá |
+|---|---:|---:|---|---|---|
+| Q06 | 43 | 806 / 693 | 31 / 32,31 | 63 / 78,73 | Reads tăng, chưa chứng minh cải thiện |
+| Q11 | 7 | 7 / 7 | 0 / 0,0 | 13 / 134,140 | Reads không đổi |
+
+Q11 chỉ có workload hóa đơn nhỏ trên seed, nên được giữ làm đối chứng âm, không tự coi là truy vấn chậm đã tối ưu. Lần đo Q09 trước/sau index cũ dùng học kỳ chưa đồng nhất; học kỳ 1 không có đăng ký benchmark. Không dùng kết quả đó để kết luận lợi ích index.
+
+### 5.5. Tối ưu Q09 bằng CTE thay scalar UDF
+
+Bản cũ gọi `fn_TongTinChiDangKy` theo từng sinh viên. Bản thử nghiệm mới tổng hợp số tín chỉ theo MaSinhVien một lần bằng CTE rồi LEFT JOIN vào SinhVien.
+
+Cả hai phương án trên database benchmark cùng dữ liệu, cùng trạng thái index, học kỳ MaHocKy = 3 (10.004 đăng ký hợp lệ). Kết quả trả về 100.003 dòng ở cả hai phương án, đối chiếu toàn bộ cho số sai khác bằng 0.
+
+| Chỉ số | Scalar UDF | CTE | Mức giảm |
+|---|---:|---:|---:|
+| Logical reads | 242.058 | 2.740 | 98,87% |
+| CPU (ms) | 594 | 188 | 68,35% |
+| Elapsed (ms) | 1.043 | 589 | 43,53% |
+| Dòng trả về | 100.003 | 100.003 | 0 sai khác |
+
+Lần đo cho thấy giảm rõ logical reads, phù hợp với việc loại bỏ gọi hàm theo từng dòng; DangKyTinChi trong scalar UDF có scan count 100.003, 200.110 logical reads, trong bản CTE có 792 logical reads. Giữ nguyên hàm dùng chung; bản tối ưu là thay đổi ở truy vấn thử nghiệm, không phải chứng minh index giúp mọi truy vấn.
+
+[Chi tiết số liệu đo](../../database/performance/README.md). Để đáp ứng đầy đủ rubric tiêu chí ít nhất 3 truy vấn chậm, nhóm còn cần lưu Actual Execution Plan trước/sau cho các truy vấn phù hợp, tái lập phép đo cùng điều kiện và chọn thêm ứng viên chậm trên dữ liệu hiện có. Script benchmark cũ có USE và học kỳ cố định; khi tái lập dùng đúng database thử nghiệm và học kỳ có dữ liệu, không chạy nhầm database chính. Không suy diễn một phép tối ưu thành hoàn thành toàn tiêu chí.
+
+## 6. Giao dịch, đồng thời và khả năng phục hồi
+
+### 6.1. Bài toán tranh chấp chỗ cuối
+
+Nếu hai sinh viên đồng thời đọc thấy một chỗ còn lại rồi ghi đăng ký bằng hai câu lệnh riêng không khóa, cả hai có thể vượt qua kiểm tra trước khi người kia ghi. Khi đó ràng buộc UNIQUE cặp sinh viên–lớp chỉ ngăn cùng một sinh viên đăng ký trùng, không ngăn hai sinh viên khác nhau vượt sĩ số. Cần bảo đảm việc xác định sĩ số và INSERT không thể xen kẽ sai.
+
+### 6.2. Cách xử lý trong SQL Server
+
+`sp_DangKyTinChi` bao bọc toàn bộ kiểm tra và ghi nhận trong transaction:
+1. Kiểm tra tài khoản sinh viên hợp lệ.
+2. Lấy application lock theo sinh viên (`SINHVIEN:<ID>`, chủ sở hữu transaction) để đồng bộ các thao tác của cùng sinh viên.
+3. Đọc lớp với UPDLOCK, HOLDLOCK, lấy application lock theo lớp (`LOPTINCHI:<ID>`).
+4. Kiểm tra trạng thái lớp, cửa sổ đăng ký, đăng ký trùng, sĩ số, trùng lịch và tiên quyết.
+5. Khi đạt điều kiện mới INSERT, COMMIT; nếu lỗi thì ROLLBACK và THROW mã lỗi rõ ràng.
+
+Filtered unique index bổ sung bảo vệ một đăng ký hoạt động cho một cặp sinh viên–lớp. Procedure hủy cũng phối hợp khóa theo sinh viên. Đây là thiết kế hướng đến nhất quán cho các luồng qua procedure; quyền trực tiếp vào bảng phải được hạn chế vì người gọi bỏ qua procedure có thể bỏ qua quy tắc liên bảng.
+
+### 6.3. Thực nghiệm hai phiên
+
+Đã sử dụng hai kết nối SQL Server độc lập trên Benchmark với lớp fixture chỉ còn một chỗ. Mỗi kịch bản chạy một lần; sau bổ sung tiên quyết, thực hiện một phép hồi quy nữa.
+
+| Kịch bản | Phiên A | Phiên B | Sĩ số cuối |
+|---|---|---|---|
+| Không khóa, check-then-INSERT trực tiếp | Đọc còn 1 chỗ, INSERT thành công | Đọc còn 1 chỗ, INSERT thành công | **2/1** – vượt sĩ số |
+| Dùng stored procedure | Đăng ký thành công | Chờ LCK_M_U, sau đó lỗi 51007 | **1/1** – đúng sĩ số |
+| Hồi quy sau cập nhật tiên quyết | Đăng ký thành công | Chờ khóa và lỗi 51007 | **1/1** – đúng sĩ số |
+
+Kịch bản không khóa được cố ý dựng trong fixture để tái hiện lỗi, không phải lỗi của procedure đang sử dụng. Kết quả xác minh giải pháp trong tình huống hai phiên giống mục tiêu của đề tài. Chưa thực hiện tải 50 client hoặc chứng minh không thể deadlock trong mọi kịch bản. Số dòng 19 bảng trước/sau được đối chiếu và smoke test vẫn 23/23.
+
+### 6.4. Sao lưu, phục hồi và kiểm tra toàn vẹn
+
+Đã diễn tập độc lập trên database fixture nhỏ gồm bảng Khoa và một dòng marker. Chọn đường dẫn SQL Server có quyền ghi và đánh giá dung lượng; hai DB và bản backup phát sinh khoảng 35,46 MiB. Không sao lưu hoặc phục hồi toàn bộ database đồ án lớn trong lần này.
+
+| Bước | Kết quả |
+|---|---|
+| Full backup COPY_ONLY, CHECKSUM | Thành công, 3.629.056 byte |
+| VERIFYONLY / FILELISTONLY | Thành công |
+| Kiểm tra marker trước xóa | 1 |
+| Mô phỏng xóa nhầm marker | 0 |
+| RESTORE sang database mới với MOVE, CHECKSUM | Thành công |
+| Marker phục hồi / marker tại nguồn | 1 / 0 |
+| Trạng thái và DBCC CHECKDB | ONLINE, không báo lỗi |
+
+Chuỗi 1 → 0 → 1 chứng minh dữ liệu marker được lấy lại từ bản sao lưu, không ghi đè database nguồn. Hai DB fixture, tệp MDF/LDF và backup thử nghiệm đã dọn. [Kịch bản tái lập sao lưu/phục hồi](../../database/backup/01-demo-sao-luu-phuc-hoi.sql) được soạn theo quy trình đã chạy, có guard và yêu cầu xác nhận dung lượng, nhưng chưa thực thi toàn bộ wrapper độc lập. Chưa chứng minh phục hồi toàn bộ DB đồ án.
+
+### 6.5. Đánh giá
+
+Kết quả đã xác nhận ba nghiệp vụ trọng tâm của nhóm ở mức ca đại diện: tiên quyết, trùng lịch và tranh chỗ cuối; kiểm toán đăng ký và sao lưu/phục hồi fixture cũng có kết quả. Những yêu cầu chưa hoàn thành là chứng minh toàn bộ nhánh nghiệp vụ, kiểm thử tải theo tiêu chí riêng nếu áp dụng, bảo mật theo người dùng cuối, kiểm thử tự động tầng dữ liệu ứng dụng và khả năng dựng sạch. Không cần chạy lại các ca đã đạt nếu không cần tái lập minh chứng.
+
+## 7. Tích hợp ứng dụng – chờ hoàn thiện
+
+Kiến trúc dự kiến Java Swing theo View – Controller/Service – DAO – Model, kết nối JDBC SQL Server. Dự án Maven/NetBeans cục bộ đã được kiểm kê thấy pom.xml, QuanLyDaoTaoTinChi.java, TestConnection.java và util/DBConnection.java; kết nối JDBC từng được xác nhận. Chưa kiểm tra nội dung và build phiên bản hiện tại, mã nguồn chưa có trên repository, chưa có minh chứng sáu luồng nghiệp vụ đầu-cuối.
+
+Cần bổ sung: xác thực BCrypt, role theo người dùng, truy vấn tham số hóa, cấu hình bí mật ngoài mã nguồn, các nghiệp vụ đăng ký/hủy và nghiệp vụ quản lý chính, gọi stored procedure, tối thiểu 15 kiểm thử tự động trên CSDL thật, migration và Docker Compose. JDBC không phải ORM. Việc đáp ứng rubric ORM/OpenAPI bằng stack desktop cần làm rõ theo yêu cầu giảng viên. Không trình bày chức năng chưa chạy hoặc mockup như kết quả thực tế.
 
 ## 8. Kết luận tạm thời
 
-Đồ án đã có nền tảng phân tích nghiệp vụ, thiết kế ERD 19 bảng và phân tích chuẩn hóa. Các script SQL mở rộng, truy vấn và kiểm tra đã được chuẩn bị trong repository. Những phần cần hoàn thiện tiếp theo là kiểm chứng thực thi trên SQL Server, dữ liệu lớn, đo hiệu năng, kiểm thử đồng thời, phân quyền, backup/restore, kiểm thử tự động và tích hợp đầy đủ ứng dụng Java Swing.
+Đồ án đã hình thành nền tảng nghiệp vụ, thiết kế cơ sở dữ liệu 19 bảng và phân tích chuẩn hóa; CSDL được triển khai, có dữ liệu benchmark đạt ngưỡng, 22 truy vấn, 4 view, 2 function, 4 procedure, 3 trigger, 7 index bổ sung. Đã thực nghiệm 23/23 smoke checks, 55/55 kiểm tra quyền trên Benchmark, 11/11 ca nghiệp vụ/trigger, 14/14 kiểm tra tiên quyết, 6/6 kiểm tra trùng lịch, hai phiên tranh chỗ cuối, Audit và phục hồi fixture. Q09 đã giảm logical reads 98,87% bằng CTE trên một bộ dữ liệu được kiểm tra tương đương.
 
-Bản thảo này chỉ là nội dung có thể chuẩn bị trước từ tài liệu hiện có. Trước khi nộp bản cuối, nhóm cần bổ sung hình ERD, từ điển dữ liệu đã đối chiếu DDL, ảnh chụp SSMS/ứng dụng, kết quả kiểm thử và các phụ lục theo yêu cầu giảng viên.
+Chưa thể coi toàn đồ án hoàn thành: còn Actual Execution Plan và ít nhất ba truy vấn chậm phù hợp; nhóm rà soát phụ lục từ điển và xuất ảnh ERD; migration, Java Swing, principal ứng dụng, kiểm thử tự động và Docker; phụ lục phân công, trích dẫn nguồn và khai báo AI theo quy định. Chưa xuất PDF 30–50 trang, slide 15 phút, video ≤7 phút và tag final. Sau khi nhóm duyệt các phần đã biên tập, bổ sung chương 7 và chốt chương 8 từ kết quả thực tế.
 
-## Tài liệu nội bộ dùng để biên tập
+## Tài liệu nguồn dùng để biên tập
 
-1. [Phân tích nghiệp vụ](../01-phan-tich-nghiep-vu.md).
-2. [Thiết kế ERD 19 bảng](../02-thiet-ke-ERD.md).
-3. [Phân tích chuẩn hóa 3NF](../03-phan-tich-chuan-hoa-3nf.md).
-4. [Yêu cầu đồ án từ slide](../00-yeu-cau-do-an.md).
-5. [Hướng dẫn và trạng thái database](../../database/README.md).
+1. Slide Đồ án Cơ sở dữ liệu K75; [bản đối chiếu yêu cầu](../00-yeu-cau-do-an.md).
+2. [Phân tích nghiệp vụ](../01-phan-tich-nghiep-vu.md).
+3. [Thiết kế ERD](../02-thiet-ke-ERD.md) và [phân tích chuẩn hóa](../03-phan-tich-chuan-hoa-3nf.md).
+4. [DDL và hướng dẫn triển khai](../../database/README.md).
+5. [Phụ lục A – từ điển dữ liệu](phu-luc-a-tu-dien-du-lieu.md).
+6. [Bảng kết quả kiểm thử ngày 28/12](ket-qua-kiem-thu-sql-2026-12-28.md).
+7. [Số liệu hiệu năng Q06, Q09, Q11](../../database/performance/README.md).
+8. [Ma trận đối chiếu yêu cầu và minh chứng](ma-tran-doi-chieu-yeu-cau-va-minh-chung.md).
+
+Danh mục này giúp truy vết nguồn, chưa phải danh mục trích dẫn IEEE/APA cuối. Nhóm cần rà soát lý do thiết kế, giải thích SQL, khai báo AI và các đóng góp thực tế theo quy định học thuật trong slide.
