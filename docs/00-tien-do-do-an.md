@@ -2,7 +2,7 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
-> **Mốc mới nhất 28/12/2026:** xem mục 15–16 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+> **Mốc mới nhất 28/12/2026:** xem mục 15–17 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
 
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
@@ -61,7 +61,7 @@
 | ≥3 procedure, ≥2 function | Đã viết 4 procedure và 2 function, chưa chạy xác minh | Đăng ký, hủy đăng ký, lập hóa đơn, thanh toán; kiểm thử trên SQL Server còn thiếu |
 | ≥2 trigger | Đã viết 3 trigger, chưa chạy xác minh | Audit đăng ký qua SQL Server Audit, bảo vệ thanh toán, kiểm tra/đồng bộ chi tiết hóa đơn |
 | ≥5 index; đo ≥3 truy vấn trước/sau | Có 3 filtered unique indexes trong schema và 7 nonclustered indexes; đã chạy benchmark Q06/Q09/Q11 trên DB thử nghiệm. Q09 có thử nghiệm CTE riêng được xác minh tương đương và giảm logical reads; Q06/Q11 chưa cho thấy lợi ích từ index | Lưu ảnh Actual Execution Plan và tiếp tục đánh giá workload/index; xem `database/performance/README.md` |
-| Giao dịch/đồng thời | Đã viết transaction/locking trong procedure, chưa kiểm thử đồng thời | Dùng hai phiên SQL để xác minh tình huống chỉ còn một chỗ và lưu minh chứng |
+| Giao dịch/đồng thời | Đã tái hiện lỗi 2/1 khi không khóa và xác minh procedure 1/1 trên hai phiên Benchmark | Lưu thêm log/ảnh nếu cần; kiểm thử tải lớn chưa thực hiện |
 | ≥3 vai trò CSDL, GRANT/REVOKE | Benchmark: 5 role, 96 quyền, 55/55 kiểm tra quyền; database chính chưa triển khai | Cần kiểm chứng principal Java thực tế, không dùng sysadmin; xem mục 16 |
 | Backup/restore | Chưa thực hiện | Script và demo phục hồi |
 | ≥6 nghiệp vụ ứng dụng; gọi ≥1 procedure | Chưa thực hiện | Xây dựng Java Swing, gọi stored procedure |
@@ -213,3 +213,13 @@ Server Audit `Audit_QuanLyDaoTaoTinChi`: STARTED. Hai database có số lượng
 Quyền thực tế được xác minh qua SELECT TOP(0) và HAS_PERMS_BY_NAME; 4 thử nghiệm đọc bảng TaiKhoan không được phép trả lỗi 229. Các kiểm tra EXECUTE chỉ xác minh quyền, không gọi thủ tục ghi dữ liệu. Đã kiểm tra cả quyền được phép và không được phép; không tự bổ sung quyền ngoài script.
 
 Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó FAIL nay PASS. Database chính vẫn **0/5 role**, không thay đổi dữ liệu nghiệp vụ hay tài khoản thật. Hạng mục phân quyền trên Benchmark đã có kết quả kiểm tra; chưa chứng minh kết nối Java dùng principal ứng dụng tối thiểu quyền hoặc kiểm soát dữ liệu cá nhân đầu-cuối. Tiếp theo: kiểm thử hành vi procedure, đồng thời, audit event và phục hồi trên môi trường thử nghiệm.
+
+## 17. Cập nhật ngày 28/12/2026 – kiểm thử procedure, đồng thời và Audit
+
+- Đối chiếu 4 procedure và 3 trigger trên Benchmark với script 03–05: cả 7 định nghĩa khớp sau chuẩn hóa.
+- 11/11 ca nghiệp vụ đạt: đăng ký/hủy, đăng ký trùng/hết chỗ, hủy không thuộc tài khoản, lập hóa đơn/snapshot, hóa đơn trùng, thanh toán thiếu/đủ/lần hai, trigger bảo vệ giao dịch.
+- Tái hiện bằng hai phiên SQL độc lập: phương án check-then-INSERT trực tiếp không khóa có 2 đăng ký cho 1 chỗ; `sp_DangKyTinChi` chỉ cho 1, phiên còn lại chờ khóa và lỗi 51007. Đây là thử nghiệm có kiểm soát, không phải kiểm thử tải lớn.
+- Đọc file Audit: xác nhận 6 sự kiện event 1201 thành công cho 4 ID đăng ký fixture: 4 INSERT, 1 UPDATE, 1 DELETE chứa 4 ID.
+- Dọn 0 dòng fixture còn lại, số dòng cả 19 bảng trước/sau khớp; IDENTITY và bản ghi Audit được giữ theo cơ chế SQL Server. Smoke test sau dọn dẹp: 23/23 PASS. Không thay đổi database chính.
+- [Bảng kết quả kiểm thử SQL ngày 28/12](bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md) tổng hợp minh chứng; chưa lưu transcript gốc.
+- Cần xử lý TODO kiểm tra học phần tiên quyết trong procedure đăng ký theo quy tắc được nhóm/giảng viên xác nhận; còn kiểm thử phục hồi, ứng dụng, automated tests và migration/Docker. Không yêu cầu chạy lại những ca đã có kết quả nếu không cần tái lập minh chứng.
