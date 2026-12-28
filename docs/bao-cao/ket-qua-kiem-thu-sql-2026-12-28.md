@@ -77,6 +77,33 @@ Chạy lại [23 smoke assertions](../../database/tests/01-kiem-tra-cau-truc-va-
 
 ## 6. Hạn chế và bước còn lại
 
-- Kiểm tra điều kiện học phần tiên quyết vẫn là TODO trong sp_DangKyTinChi; cần xác định quy tắc điểm đạt phù hợp phạm vi nhóm rồi triển khai và kiểm thử riêng.
+- Tại thời điểm đợt kiểm thử mục 2–5, tiên quyết vẫn là TODO; sau đó ngày 28/12 đã duyệt và triển khai trên Benchmark, xem mục 7.
 - Chưa kiểm thử tải lớn, toàn bộ nhánh ngoại lệ, kết nối Java qua principal tối thiểu quyền, backup/restore phục hồi sau xóa nhầm, migration/Docker hoặc automated tests tầng dữ liệu.
 - Cần lưu/chụp thêm transcript hoặc log thực thi đã loại thông tin nhạy cảm để làm phụ lục minh chứng nếu được yêu cầu. Bảng này lưu số liệu quan sát, không tái tạo log giả.
+
+## 7. Kiểm thử tiên quyết sau khi bổ sung BR06 (cùng ngày)
+
+Mỗi học phần tiên quyết trực tiếp phải có ít nhất một đăng ký hợp lệ (DANG_KY), điểm tổng kết ≥ 4,00/10 ở học kỳ đã kết thúc trước ngày bắt đầu học kỳ đích và không muộn hơn ngày hiện tại. Đăng ký đã hủy, điểm NULL, điểm dưới 4,00 hoặc kết quả cùng kỳ/tương lai không được tính; nếu học lại, một lần đạt hợp lệ là đủ. Đây là quy tắc mô phỏng đã được người dùng duyệt ngày 28/12/2026, không thay thế toàn bộ quy chế và ngoại lệ của trường.
+
+Procedure đăng ký được triển khai trên Benchmark theo [script cập nhật](../../database/programmability/03-procedures-dang-ky-hoc-phi.sql) và trả 51010 khi không đầy đủ điều kiện. Mỗi trường hợp dùng dữ liệu QATEST riêng, chạy một lần.
+
+| Ca kiểm thử | Kết quả quan sát |
+|---|---|
+| Không có tiên quyết | Đăng ký thành công |
+| Chưa có kết quả | 51010 |
+| Điểm NULL | 51010 |
+| Điểm 3,99 | 51010 |
+| Điểm 4,00 kỳ trước | Đăng ký thành công |
+| Đăng ký tiên quyết đã hủy | 51010 |
+| Kết quả cùng kỳ | 51010 |
+| Kết quả kỳ tương lai | 51010 |
+| Hai tiên quyết, thiếu một | 51010 |
+| Hai tiên quyết, đạt cả hai | Đăng ký thành công |
+| Học lại, từng đạt 4,00 rồi đạt 3,99 | Đăng ký thành công |
+| Kỳ tiên quyết chưa kết thúc hôm nay | 51010 |
+| Kỳ tiên quyết kết thúc hôm nay, trước kỳ đích | Đăng ký thành công |
+| Kỳ tiên quyết kết thúc đúng ngày bắt đầu kỳ đích trong tương lai | 51010 |
+
+**14/14 PASS:** năm ca hợp lệ tạo một đăng ký DANG_KY; chín ca từ chối trả đúng 51010, không chèn đăng ký lớp đích. Hồi quy hai phiên (SPID 65/67) tranh chỗ cuối với lớp không tiên quyết: 1/1, phiên thứ hai thực sự chờ LCK_M_U và nhận 51007.
+
+Định nghĩa procedure trên Benchmark khớp bản duyệt sau chuẩn hóa cú pháp CREATE OR ALTER và xuống dòng; procedure hủy và database chính không đổi. Quyền EXECUTE của role ứng dụng và role quản trị giữ nguyên. 5/5 role, 23/23 smoke test, 0 bản ghi fixture; số dòng cả 19 bảng trước/sau khớp (100.003 sinh viên, 10.005 đăng ký, 290 lớp, 5 học phần, 1 quan hệ tiên quyết). Các IDENTITY và sự kiện Audit vẫn được giữ theo cơ chế SQL Server.
