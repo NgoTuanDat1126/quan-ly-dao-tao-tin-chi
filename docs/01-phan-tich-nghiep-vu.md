@@ -1,7 +1,7 @@
 # PHÂN TÍCH NGHIỆP VỤ
 ## Hệ thống quản lý đào tạo theo tín chỉ – Đề tài số 7
 
-- Phiên bản: 1.2
+- Phiên bản: 1.3
 - Trạng thái: Phân tích nghiệp vụ và thiết kế CSDL 19 bảng đã được duyệt; các chính sách đào tạo chưa có quy định chính thức tiếp tục được ghi nhận tại mục 11.
 - Phạm vi: Tổng quan, mục tiêu, phạm vi, tác nhân, yêu cầu chức năng, Use Case, quy tắc nghiệp vụ và yêu cầu phi chức năng.
 
@@ -166,7 +166,7 @@ Bản đề xuất có 21 Use Case.
 | BR03 | Mỗi học phần có một mã học phần duy nhất và số tín chỉ phải thuộc miền giá trị hợp lệ. |
 | BR04 | Một sinh viên chỉ được có một đăng ký đang hoạt động đối với cùng một lớp tín chỉ. Nếu đã hủy, sinh viên có thể đăng ký lại bằng một bản ghi mới khi còn đủ điều kiện; lịch sử lần đăng ký trước được giữ lại. |
 | BR05 | Chỉ được đăng ký lớp học phần đang mở và trong thời gian đăng ký cho phép. |
-| BR06 | Sinh viên phải đáp ứng các học phần tiên quyết đã khai báo trước khi đăng ký học phần yêu cầu. |
+| BR06 | Mỗi học phần tiên quyết trực tiếp phải có ít nhất một đăng ký hợp lệ (DANG_KY), điểm tổng kết ≥ 4,00/10 ở học kỳ đã kết thúc trước ngày bắt đầu học kỳ đích và không muộn hơn ngày hiện tại. Đăng ký đã hủy, điểm NULL, điểm dưới 4,00 hoặc kết quả cùng kỳ/tương lai không được tính; nếu học lại, một lần đạt hợp lệ là đủ. Đây là quy tắc mô phỏng đã được người dùng duyệt ngày 28/12/2026, không thay thế toàn bộ quy chế và ngoại lệ của trường. |
 | BR07 | Sinh viên không được có hai lớp học phần có khoảng thời gian học giao nhau trong cùng thời điểm. |
 | BR08 | Số sinh viên đăng ký hợp lệ của lớp học phần không được vượt sĩ số tối đa. |
 | BR09 | Việc kiểm tra sĩ số và ghi nhận đăng ký phải an toàn khi có nhiều yêu cầu đồng thời; không được vượt sĩ số do race condition. |
@@ -211,7 +211,7 @@ Quy ước: View không viết câu SQL trực tiếp. View gọi Controller; Co
 
 | Vấn đề | Use Case | Quy tắc | Hướng kiểm soát dự kiến |
 |---|---|---|---|
-| Tiên quyết | UC14 | BR06 | Tầng nghiệp vụ truy vấn kết quả học phần tiên quyết trước khi ghi nhận đăng ký. |
+| Tiên quyết | UC14 | BR06 | `sp_DangKyTinChi` kiểm tra tất cả tiên quyết trực tiếp trước INSERT; thiếu một điều kiện trả 51010. |
 | Trùng lịch | UC14 | BR07 | Truy vấn SQL kiểm tra giao nhau giữa các khoảng lịch đã đăng ký và lịch lớp mới. |
 | Sĩ số đồng thời | UC14 | BR08, BR09 | Transaction SQL Server kết hợp khóa phù hợp/cập nhật có điều kiện; kiểm thử nhiều phiên đồng thời. |
 | Đăng ký trùng | UC14 | BR04 | UNIQUE trên cặp sinh viên – lớp học phần. |
@@ -224,7 +224,7 @@ Không tự ý đặt chính sách đào tạo khi chưa có quy định chính 
 
 1. Có yêu cầu phiên bản Java cụ thể không (ví dụ JDK 17 hay 21) và phiên bản NetBeans nào được dùng?
 2. Phiên bản SQL Server Database Engine nào sẽ được cài trên máy chạy CSDL? SSMS 22 đã được thống nhất là công cụ quản lý.
-3. Điều kiện tiên quyết là đã học, đã đạt điểm tối thiểu, hay được phép học đồng thời một số trường hợp?
+3. Điều kiện tiên quyết đã chốt cho phạm vi mô phỏng ngày 28/12/2026 theo BR06; các ngoại lệ hoặc học đồng thời theo quy chế thực tế chưa nằm trong phạm vi này.
 4. Có cho phép đăng ký lại học phần đã đạt không? Cách tính GPA khi học lại thế nào?
 5. Có giới hạn số tín chỉ tối thiểu/tối đa mỗi học kỳ không?
 6. Lịch học được biểu diễn theo tiết, giờ bắt đầu/kết thúc hay ca học? Có lịch học nhiều buổi/tuần không?
