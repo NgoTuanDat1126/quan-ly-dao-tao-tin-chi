@@ -357,7 +357,18 @@ Kết quả đã xác nhận ba nghiệp vụ trọng tâm của nhóm ở mức
 
 ## 7. Tích hợp ứng dụng – chờ hoàn thiện
 
-Kiến trúc dự kiến Java Swing theo View – Controller/Service – DAO – Model, kết nối JDBC SQL Server. Dự án Maven/NetBeans cục bộ đã được kiểm kê thấy pom.xml, QuanLyDaoTaoTinChi.java, TestConnection.java và util/DBConnection.java; kết nối JDBC từng được xác nhận. Chưa kiểm tra nội dung và build phiên bản hiện tại, mã nguồn chưa có trên repository, chưa có minh chứng sáu luồng nghiệp vụ đầu-cuối.
+Kiến trúc dự kiến Java Swing theo View – Controller/Service – DAO – Model, kết nối JDBC SQL Server. Bước nền tảng Maven/JDBC được xác minh trực tiếp ngày 28/12, mã nguồn được đồng bộ tại [app/](../../app/).
+
+| Hạng mục | Kết quả |
+|---|---|
+| NetBeans / Maven | 31 / 3.9.16 |
+| JDK / Java target | 26.0.2.1 / 26 |
+| Driver | mssql-jdbc 13.6.3.jre11 |
+| Build offline, biên dịch mới | PASS, 3 lớp |
+| TestConnection trên Benchmark | PASS, exit 0 |
+| Sai cấu hình auth hoặc kết nối master | Bị chặn, exit 1 |
+
+Kết nối được tách sang biến môi trường; mặc định profile Windows local dùng Benchmark, không password ghi cứng; TLS bật, strict yêu cầu chứng chỉ tin cậy. Trên instance hiện tại, kết nối JDBC dev dùng Windows Authentication only và có quyền sysadmin/db_owner, role_ung_dung chưa có thành viên. Đây là kết nối thử nghiệm, chưa đáp ứng principal tối thiểu quyền. Không đổi thiết lập xác thực hoặc quyền server. Main mới ở mức Hello World, chưa có màn hình Swing/DAO/service hoặc BCrypt; không có luồng nghiệp vụ Java đầu-cuối được chứng minh.
 
 Cần bổ sung: xác thực BCrypt, role theo người dùng, truy vấn tham số hóa, cấu hình bí mật ngoài mã nguồn, các nghiệp vụ đăng ký/hủy và nghiệp vụ quản lý chính, gọi stored procedure, tối thiểu 15 kiểm thử tự động trên CSDL thật, migration và Docker Compose. JDBC không phải ORM. Việc đáp ứng rubric ORM/OpenAPI bằng stack desktop cần làm rõ theo yêu cầu giảng viên. Không trình bày chức năng chưa chạy hoặc mockup như kết quả thực tế.
 

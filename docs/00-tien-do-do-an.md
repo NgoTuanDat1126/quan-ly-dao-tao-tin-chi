@@ -2,7 +2,7 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
-> **Mốc mới nhất 28/12/2026:** xem mục 15–20 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+> **Mốc mới nhất 28/12/2026:** xem mục 15–21 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
 
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
@@ -245,3 +245,11 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 - Tạo [Phụ lục A – Từ điển dữ liệu](bao-cao/phu-luc-a-tu-dien-du-lieu.md) từ DDL và ERD đã duyệt: đầy đủ 19 bảng, 116 cột, kiểu, ràng buộc, ý nghĩa và ví dụ giả lập. Không thay đổi schema.
 - Đọc trực tiếp catalog SQL Server: cả database chính và Benchmark ONLINE, 19/19 bảng, 116/116 tên/kiểu/nullability (18 NULL), 17/17 IDENTITY(1,1), 4/4 DEFAULT SYSDATETIME(), 19/19 PK, 14/14 UQ, 21/21 CHECK, 26/26 FK, 3/3 filtered unique index. 26 FK NO ACTION, 21 CHECK và FK đều bật/trusted; index hỗ trợ khóa và điều kiện lọc khớp trong phạm vi kiểm tra. Không truy vấn dữ liệu nghiệp vụ hoặc chạy lại test nặng.
 - Đồng bộ README và ma trận yêu cầu; giữ các trạng thái lịch sử để truy vết. Còn cần nhóm duyệt bản thảo/phụ lục, hình ERD, minh chứng plan 3 truy vấn chậm, Java, migration/test tự động/Docker, phân công, sản phẩm nộp cuối. Không tự gắn tỷ lệ hoàn thành toàn đồ án từ số ca SQL.
+
+## 21. Cập nhật ngày 28/12/2026 – nền tảng Java Maven/JDBC
+
+- Rà soát dự án NetBeans thực tế: NetBeans 31, Maven đi kèm 3.9.16, JDK 26.0.2.1 dùng build (PATH mặc định Java 17.0.12), POM release 26, Microsoft JDBC 13.6.3.jre11. Ba lớp ban đầu (main Hello World, TestConnection, DBConnection); chưa có Swing GUI, DAO/service, BCrypt hoặc automated tests.
+- Đã chuẩn hóa POM XML, giữ phiên bản công nghệ và API DBConnection.getConnection(), đưa cấu hình qua biến môi trường, chuyển database mặc định sang Benchmark. TLS bật, chỉ profile Windows localhost/SQLEXPRESS local dev tin chứng chỉ không xác minh; strict dùng chứng chỉ được JVM tin cậy. Không đưa password/secret vào mã nguồn.
+- TestConnection chuyển sang kiểm tra tên database, phiên bản và metadata bảo mật, báo exit khác 0 khi sai. Build Maven offline và biên dịch mới 3 lớp PASS; kết nối Benchmark PASS/exit 0; xác thực cấu hình sai và kết nối master đều bị từ chối đúng/exit 1.
+- Kiểm tra metadata của kết nối phát triển: SQL Server Windows-only (IsIntegratedSecurityOnly=1), sysadmin=1, db_owner=1, role_ung_dung có 0 thành viên. Không coi đây là principal ứng dụng tối thiểu quyền; không thay đổi mode, login, role hoặc database trong bước này. Cần chốt cách cấp principal riêng, thiết kế đường xác thực BCrypt phù hợp trước khi gọi nghiệp vụ như tài khoản ứng dụng.
+- Đồng bộ bản mã nguồn nền tảng tại [app/](../app/) và hướng dẫn [app/README.md](../app/README.md); không đưa target, tệp IDE cá nhân hoặc .env thật lên repo. Chưa xác minh thao tác Run GUI NetBeans, chưa có 6 nghiệp vụ chạy đầu-cuối/15 test.

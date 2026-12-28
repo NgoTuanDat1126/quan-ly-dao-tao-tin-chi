@@ -53,10 +53,10 @@
 | C01 | Tái hiện lỗi đồng thời và khắc phục | Hai phiên: check-then-INSERT 2/1; sp_DangKyTinChi 1/1, một phiên lỗi 51007 | Đã tái hiện và kiểm chứng xử lý trên Benchmark | [Kết quả 28/12](ket-qua-kiem-thu-sql-2026-12-28.md) |
 | C02 | Minh chứng k6/JMeter/hai phiên SQL | Hai kết nối SQL Server độc lập, phiên thứ hai chờ LCK_M_U | Đã thực thi hai phiên; cần lưu thêm transcript nếu yêu cầu | [Kết quả 28/12](ket-qua-kiem-thu-sql-2026-12-28.md), chưa thử tải lớn |
 | C03 | ≥3 role; GRANT/REVOKE least privilege | Benchmark có 5 role, 96 quyền đúng script, 55/55 ca kiểm tra quyền đạt | Đã triển khai và kiểm tra trên Benchmark; chưa gán principal thật | `database/security/01-roles-permissions.sql`; mục 16 tài liệu tiến độ |
-| C04 | Ứng dụng không dùng tài khoản quản trị DB | Đã tìm thấy dự án Java Maven cục bộ, chưa xác minh principal thực tế | Chưa xác minh | Kiểm tra DBConnection, cấu hình và principal ứng dụng |
-| C05 | Parameterized query; BCrypt/Argon2; secrets env | Seed có BCrypt hash demo; kết nối JDBC từng được xác nhận; chưa rà soát toàn bộ mã Java | Chưa xác minh đầu-cuối | Kiểm tra mã nguồn Java; không đưa mật khẩu/connection secret lên repo |
+| C04 | Ứng dụng không dùng tài khoản quản trị DB | JDBC dev kết nối Benchmark PASS, Windows-only; sysadmin=1, db_owner=1, role_ung_dung chưa có thành viên | Chưa đạt; đã xác định blocker thật | Cấp principal ứng dụng riêng tối thiểu quyền theo phương án được duyệt |
+| C05 | Parameterized query; BCrypt/Argon2; secrets env | Tách cấu hình JDBC qua env; POM chưa có BCrypt, chưa có DAO nghiệp vụ | Một phần; chưa xác minh đầu-cuối | [app/README.md](../../app/README.md); triển khai BCrypt, DAO và principal tối thiểu quyền |
 | C06 | Backup/restore và demo phục hồi | Demo 1 → 0 → 1 trên fixture nhỏ; backup COPY_ONLY/CHECKSUM, VERIFYONLY, restore MOVE, CHECKDB không lỗi | Đã chứng minh quy trình phục hồi fixture; chưa backup/restore đầy đủ DB đồ án | [Kịch bản tái lập](../../database/backup/01-demo-sao-luu-phuc-hoi.sql), [kết quả](ket-qua-kiem-thu-sql-2026-12-28.md) |
-| C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Stack nhóm chọn là Java Swing + JDBC; đã xác nhận JDBC kết nối ở giai đoạn trước; chưa có 6 luồng đầu-cuối được kiểm chứng | Chưa đạt | Cần hỏi giảng viên về khác biệt ORM/OpenAPI so với JDBC/Swing |
+| C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Maven/JDK 26 build PASS, TestConnection Benchmark PASS; mới 3 lớp, main Hello World; chưa có GUI/DAO | Chưa đạt | [app/](../../app/); triển khai nghiệp vụ, hỏi giảng viên về khác biệt ORM/OpenAPI |
 | C08 | ≥15 automated tests tầng dữ liệu trên DB thật (Testcontainers) | 23/23 SQL smoke assertions đạt trên Benchmark; 55/55 kiểm tra quyền đạt | Chưa đạt automated tests tầng dữ liệu ứng dụng | Smoke assertions và kiểm tra quyền không thay thế 15 test Java/Testcontainers |
 | C09 | Docker Compose dựng DB, migration, seed, app | Chưa có cấu hình hoàn chỉnh | Chưa đạt | Xây dựng và kiểm thử trên máy sạch |
 | C10 | Repo, README, CONTRIBUTING, PR/reviewer, tag final | Có repository và README; chưa đủ toàn bộ quy trình release | Một phần | Bổ sung CONTRIBUTING, PR/reviewer, tag sau nghiệm thu |
@@ -73,7 +73,7 @@
 
 ## 5. Checklist minh chứng thực tế cần thu thập
 
-Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–20](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, 6/6 ca trùng lịch, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có số liệu đo, chưa đủ Actual Execution Plan; E09 có kết quả demo phục hồi fixture nhỏ 1 → 0 → 1. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
+Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–21](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, 6/6 ca trùng lịch, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có số liệu đo, chưa đủ Actual Execution Plan; E09 có kết quả demo phục hồi fixture nhỏ 1 → 0 → 1. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
 
 Chỉ đánh dấu đã có khi nhóm thực sự chụp/lưu kết quả. Không dùng ảnh minh họa hoặc ảnh giao diện thay cho log chạy.
 

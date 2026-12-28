@@ -34,7 +34,8 @@
 - [x] Q09 thử nghiệm CTE giảm logical reads 98,87%, 0 sai khác; Q06/Q11 chưa cải thiện. Chưa đủ minh chứng actual plan cho tối thiểu ba truy vấn chậm.
 - [x] Bản thảo báo cáo 0.2 chương 1–6 và phụ lục từ điển dữ liệu 116 cột đã biên tập; ERD/DDL/catalog khớp 116/116, CHỜ DUYỆT.
 - [ ] Hoàn thiện ảnh ERD, migration, cách dựng sạch và Docker Compose.
-- [ ] Ứng dụng Java Swing, principal tối thiểu quyền, 6 nghiệp vụ đầu-cuối và ≥15 test tự động. Đã tìm thấy dự án Maven cục bộ và xác nhận JDBC trước đó nhưng chưa kiểm thử các luồng Java.
+- [x] Nền tảng Maven/JDK 26 tại `app/`: build offline và kết nối JDBC tới Benchmark thành công; tách cấu hình kết nối qua biến môi trường, không lưu mật khẩu.
+- [ ] Giao diện Java Swing, BCrypt, principal tối thiểu quyền, 6 nghiệp vụ đầu-cuối và ≥15 test tự động. Profile Windows dev đang có quyền sysadmin/db_owner; chưa đáp ứng yêu cầu ứng dụng không dùng tài khoản quản trị.
 - [ ] Báo cáo cuối 30–50 trang, phụ lục phân công/khai báo AI, slide, video và tag final.
 
 Các kiểm thử có ghi dữ liệu và cập nhật tiên quyết/phân quyền thực hiện trên `QuanLyDaoTaoTinChi_Benchmark`; chưa triển khai bản tiên quyết mới và 5 role lên database chính. Số ca đạt ở từng nhóm không phải tỷ lệ hoàn thành toàn đồ án. Dữ liệu là giả lập, không phải dữ liệu thực tế của nhà trường.
@@ -51,6 +52,7 @@ Các kiểm thử có ghi dữ liệu và cập nhật tiên quyết/phân quy�
 
 - [Danh mục tài liệu và quy tắc phân loại](docs/README.md) — phân biệt tài liệu báo cáo, kỹ thuật và ghi chú nội bộ.
 - [Tài liệu báo cáo](docs/bao-cao/README.md)
+- [Mã nguồn Maven và hướng dẫn Java](app/README.md) — nền tảng kết nối, chưa có GUI chức năng.
 - [Bản thảo báo cáo 0.2](docs/bao-cao/ban-thao-noi-dung-co-the-hoan-thien-truoc.md) và [phụ lục từ điển dữ liệu](docs/bao-cao/phu-luc-a-tu-dien-du-lieu.md)
 - [Kết quả kiểm thử SQL ngày 28/12](docs/bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md)
 - [Kịch bản backup/restore fixture](database/backup/01-demo-sao-luu-phuc-hoi.sql)
