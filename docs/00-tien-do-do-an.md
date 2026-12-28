@@ -2,7 +2,7 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
-> **Mốc mới nhất 28/12/2026:** xem mục 15 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+> **Mốc mới nhất 28/12/2026:** xem mục 15–16 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
 
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
@@ -62,7 +62,7 @@
 | ≥2 trigger | Đã viết 3 trigger, chưa chạy xác minh | Audit đăng ký qua SQL Server Audit, bảo vệ thanh toán, kiểm tra/đồng bộ chi tiết hóa đơn |
 | ≥5 index; đo ≥3 truy vấn trước/sau | Có 3 filtered unique indexes trong schema và 7 nonclustered indexes; đã chạy benchmark Q06/Q09/Q11 trên DB thử nghiệm. Q09 có thử nghiệm CTE riêng được xác minh tương đương và giảm logical reads; Q06/Q11 chưa cho thấy lợi ích từ index | Lưu ảnh Actual Execution Plan và tiếp tục đánh giá workload/index; xem `database/performance/README.md` |
 | Giao dịch/đồng thời | Đã viết transaction/locking trong procedure, chưa kiểm thử đồng thời | Dùng hai phiên SQL để xác minh tình huống chỉ còn một chỗ và lưu minh chứng |
-| ≥3 vai trò CSDL, GRANT/REVOKE | Đã viết script tạo 5 role và GRANT, chưa gán user/kiểm thử | Cần tạo principal thật, kiểm tra quyền được/không được phép; Java không dùng sysadmin |
+| ≥3 vai trò CSDL, GRANT/REVOKE | Benchmark: 5 role, 96 quyền, 55/55 kiểm tra quyền; database chính chưa triển khai | Cần kiểm chứng principal Java thực tế, không dùng sysadmin; xem mục 16 |
 | Backup/restore | Chưa thực hiện | Script và demo phục hồi |
 | ≥6 nghiệp vụ ứng dụng; gọi ≥1 procedure | Chưa thực hiện | Xây dựng Java Swing, gọi stored procedure |
 | ≥15 test tự động trên CSDL thật | Chưa thực hiện | Kiểm thử tầng dữ liệu; đối chiếu Testcontainers với SQL Server |
@@ -195,3 +195,21 @@ Server Audit `Audit_QuanLyDaoTaoTinChi`: STARTED. Hai database có số lượng
 **Ứng dụng:** tìm thấy dự án NetBeans Maven cục bộ có pom.xml và ba lớp nguồn: QuanLyDaoTaoTinChi.java, TestConnection.java, util/DBConnection.java. Chưa kiểm tra nội dung, build hoặc sáu luồng nghiệp vụ đầu-cuối; mã nguồn Java vẫn chưa có trên nhánh main. Không đưa thông tin máy cá nhân hoặc bí mật lên repository.
 
 **Ưu tiên tiếp theo:** khắc phục và kiểm chứng phân quyền trên database thử nghiệm, kiểm thử nghiệp vụ/đồng thời/audit/restore theo yêu cầu, hoàn thiện từ điển dữ liệu và báo cáo, sau đó kiểm kê và triển khai ứng dụng Java theo phạm vi giảng viên chấp thuận. Chưa chạy lại benchmark Q09 vì đã có kết quả đo ngày 26/12.
+
+## 16. Cập nhật ngày 28/12/2026 – triển khai và kiểm thử phân quyền trên Benchmark
+
+- Triển khai đúng [script phân quyền](../database/security/01-roles-permissions.sql) (blob `051eb9c5b70999d0c4d2898c29ed7d9b02bdcb42`) trên `QuanLyDaoTaoTinChi_Benchmark`; bỏ USE cố định, kiểm tra DB_NAME(), dùng transaction và rollback nếu lỗi. Không sửa database chính.
+- Đã xác minh 5 role và 96 quyền trực tiếp; đối chiếu hai chiều với script: 0 quyền thiếu, 0 quyền thừa. Kiểm thử qua 5 user thử nghiệm WITHOUT LOGIN; rollback sau kiểm tra, còn 0 user thử nghiệm và 0 thành viên của các role.
+
+| Role | Số quyền trực tiếp | Ca kiểm tra đạt |
+|---|---:|---:|
+| role_quan_tri | 81 | 11/11 |
+| role_dao_tao | 6 | 11/11 |
+| role_giang_vien | 1 | 11/11 |
+| role_sinh_vien | 1 | 11/11 |
+| role_ung_dung | 7 | 11/11 |
+| **Tổng** | **96** | **55/55** |
+
+Quyền thực tế được xác minh qua SELECT TOP(0) và HAS_PERMS_BY_NAME; 4 thử nghiệm đọc bảng TaiKhoan không được phép trả lỗi 229. Các kiểm tra EXECUTE chỉ xác minh quyền, không gọi thủ tục ghi dữ liệu. Đã kiểm tra cả quyền được phép và không được phép; không tự bổ sung quyền ngoài script.
+
+Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó FAIL nay PASS. Database chính vẫn **0/5 role**, không thay đổi dữ liệu nghiệp vụ hay tài khoản thật. Hạng mục phân quyền trên Benchmark đã có kết quả kiểm tra; chưa chứng minh kết nối Java dùng principal ứng dụng tối thiểu quyền hoặc kiểm soát dữ liệu cá nhân đầu-cuối. Tiếp theo: kiểm thử hành vi procedure, đồng thời, audit event và phục hồi trên môi trường thử nghiệm.
