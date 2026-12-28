@@ -1,7 +1,7 @@
 /*
     STORED PROCEDURES: DANG KY / HUY DANG KY TIN CHI
     Phu thuoc: schema 19 bang.
-    Chinh sach tien quyet chua co nguong diem dat nen chua kiem tra tien quyet.
+    Tien quyet: moi hoc phan tien quyet truc tiep phai co ket qua tong ket >= 4.00 o hoc ky truoc, dang ky chua huy. Nguong nay la quy tac mo phong da duoc nhom duyet.
 */
 USE QuanLyDaoTaoTinChi;
 GO
@@ -17,6 +17,8 @@ BEGIN
     DECLARE
         @MaSinhVien INT,
         @MaHocKy INT,
+        @MaHocPhan INT,
+        @NgayBatDauHocKy DATE,
         @MoDangKy DATE,
         @DongDangKy DATE,
         @TrangThaiLop NVARCHAR(30),
@@ -53,6 +55,8 @@ BEGIN
 
         SELECT
             @MaHocKy = LTC.MaHocKy,
+            @MaHocPhan = LTC.MaHocPhan,
+            @NgayBatDauHocKy = HK.NgayBatDau,
             @MoDangKy = HK.MoDangKy,
             @DongDangKy = HK.DongDangKy,
             @TrangThaiLop = LTC.TrangThai,
@@ -118,7 +122,29 @@ BEGIN
         )
             THROW 51008, N'Lich hoc bi trung voi mot lop sinh vien da dang ky.', 1;
 
-        /* TODO: kiem tra hoc phan tien quyet sau khi co nguong diem dat duoc duyet. */
+        /* Moi hoc phan tien quyet truc tiep phai da dat >= 4.00 o hoc ky truoc.
+           Dang ky huy, diem NULL va ket qua cung hoc ky/tuong lai khong duoc tinh.
+           Neu hoc lai, chi can it nhat mot ket qua hop le da dat. */
+        IF EXISTS
+        (
+            SELECT 1
+            FROM dbo.HocPhanTienQuyet AS TQ WITH (HOLDLOCK)
+            WHERE TQ.MaHocPhan = @MaHocPhan
+              AND NOT EXISTS
+              (
+                  SELECT 1
+                  FROM dbo.DangKyTinChi AS DK WITH (HOLDLOCK)
+                  JOIN dbo.LopTinChi AS LTC_TQ ON LTC_TQ.MaLopTinChi = DK.MaLopTinChi
+                  JOIN dbo.HocKy AS HK_TQ ON HK_TQ.MaHocKy = LTC_TQ.MaHocKy
+                  WHERE DK.MaSinhVien = @MaSinhVien
+                    AND DK.TrangThai = 'DANG_KY'
+                    AND DK.DiemTongKet >= 4.00
+                    AND LTC_TQ.MaHocPhan = TQ.MaHocPhanTienQuyet
+                    AND HK_TQ.NgayKetThuc < @NgayBatDauHocKy
+                    AND HK_TQ.NgayKetThuc <= CAST(SYSDATETIME() AS DATE)
+              )
+        )
+            THROW 51010, N'Sinh vien chua dat day du cac hoc phan tien quyet.', 1;
 
         INSERT INTO dbo.DangKyTinChi(MaSinhVien, MaLopTinChi, TrangThai)
         VALUES (@MaSinhVien, @MaLopTinChi, 'DANG_KY');
