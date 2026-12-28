@@ -55,7 +55,7 @@
 | Queries | 22 truy vấn nghiệp vụ | Chưa chạy đối chiếu kết quả |
 | Diagnostics | Script chẩn đoán chỉ đọc | Chưa chạy trên database thử nghiệm |
 | Smoke tests | 23 SQL assertions | Chưa chạy; không thay thế 15 automated tests Java/Testcontainers |
-| Concurrency, dữ liệu lớn, backup/restore | Có checklist; đã bổ sung generator 100.000 SinhVien + 10.000 DangKyTinChi | Generator mới chỉ được commit, chưa chạy trên SQL Server; concurrency và backup/restore chưa kiểm chứng |
+| Concurrency, dữ liệu lớn, backup/restore | Đã kiểm đếm 100.000 SV benchmark + 10.000 đăng ký, kiểm tra hai phiên và demo restore fixture | Xem kết quả 28/12; chưa backup/restore toàn bộ DB đồ án |
 
 ## 4. Giới hạn nghiệp vụ đang chờ xác nhận
 
@@ -64,3 +64,9 @@
 - Quy tắc giới hạn tín chỉ, học lại/cải thiện điểm và ngoại lệ hủy đăng ký chưa được tự đặt.
 - Trigger audit ghi vào SQL Server Audit file, không thêm bảng nghiệp vụ thứ 20 để giữ ERD 19 bảng đã duyệt.
 - Việc viết script không đồng nghĩa đã chạy thành công. Chỉ chuyển trạng thái sang **ĐÃ KIỂM CHỨNG** khi có kết quả SSMS, log hoặc ảnh minh chứng.
+
+## Demo sao lưu và phục hồi
+
+- [01-demo-sao-luu-phuc-hoi.sql](backup/01-demo-sao-luu-phuc-hoi.sql): tái lập quy trình trên một DB fixture độc lập; yêu cầu xác nhận đường dẫn/dung lượng, không dùng DB chính, không dùng REPLACE.
+- Thực nghiệm 28/12 đã chứng minh 1 → 0 → 1 và CHECKDB không báo lỗi. Wrapper mới được soạn theo các bước thực tế, chưa chạy lại như một file độc lập; không chạy lại một cách mù quáng trên máy có ổ gần đầy.
+- Xem [bảng kết quả SQL](../docs/bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md) mục 9. File .bak trong lần thực nghiệm đã dọn sạch; nếu chạy script mới, chỉ dọn đúng bản backup do chính lần chạy tạo.
