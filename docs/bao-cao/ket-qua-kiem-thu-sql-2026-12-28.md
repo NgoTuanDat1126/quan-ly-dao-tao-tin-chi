@@ -78,7 +78,7 @@ Chạy lại [23 smoke assertions](../../database/tests/01-kiem-tra-cau-truc-va-
 ## 6. Hạn chế và bước còn lại
 
 - Tại thời điểm đợt kiểm thử mục 2–5, tiên quyết vẫn là TODO; sau đó ngày 28/12 đã duyệt và triển khai trên Benchmark, xem mục 7.
-- Chưa kiểm thử tải lớn, toàn bộ nhánh ngoại lệ, kết nối Java qua principal tối thiểu quyền, backup/restore phục hồi sau xóa nhầm, migration/Docker hoặc automated tests tầng dữ liệu.
+- Chưa kiểm thử tải lớn, toàn bộ nhánh ngoại lệ, kết nối Java qua principal tối thiểu quyền, backup/restore toàn bộ database đồ án, migration/Docker hoặc automated tests tầng dữ liệu.
 - Cần lưu/chụp thêm transcript hoặc log thực thi đã loại thông tin nhạy cảm để làm phụ lục minh chứng nếu được yêu cầu. Bảng này lưu số liệu quan sát, không tái tạo log giả.
 
 ## 7. Kiểm thử tiên quyết sau khi bổ sung BR06 (cùng ngày)
@@ -107,3 +107,38 @@ Procedure đăng ký được triển khai trên Benchmark theo [script cập nh
 **14/14 PASS:** năm ca hợp lệ tạo một đăng ký DANG_KY; chín ca từ chối trả đúng 51010, không chèn đăng ký lớp đích. Hồi quy hai phiên (SPID 65/67) tranh chỗ cuối với lớp không tiên quyết: 1/1, phiên thứ hai thực sự chờ LCK_M_U và nhận 51007.
 
 Định nghĩa procedure trên Benchmark khớp bản duyệt sau chuẩn hóa cú pháp CREATE OR ALTER và xuống dòng; procedure hủy và database chính không đổi. Quyền EXECUTE của role ứng dụng và role quản trị giữ nguyên. 5/5 role, 23/23 smoke test, 0 bản ghi fixture; số dòng cả 19 bảng trước/sau khớp (100.003 sinh viên, 10.005 đăng ký, 290 lớp, 5 học phần, 1 quan hệ tiên quyết). Các IDENTITY và sự kiện Audit vẫn được giữ theo cơ chế SQL Server.
+
+## 8. Kiểm thử trùng lịch
+
+Mỗi ca một lần trên Benchmark, bằng fixture riêng, hai phòng học khác nhau và học phần không có tiên quyết. Các ca từ chối không chèn đăng ký lớp đích.
+
+| Ca kiểm thử | Kết quả |
+|---|---|
+| Cùng thứ, khoảng ngày giao nhau, 08:00–10:00 và 09:00–11:00 | 51008, 0 đăng ký |
+| Giờ liền kề 08:00–10:00 và 10:00–11:00 | 1 đăng ký |
+| Cùng giờ, khác thứ | 1 đăng ký |
+| Cùng thứ/giờ, khoảng ngày không giao nhau | 1 đăng ký |
+| Lịch trùng nhưng đăng ký cũ đã hủy | 1 đăng ký |
+| Lớp có hai buổi, chỉ buổi thứ hai trùng lịch | 51008, 0 đăng ký |
+
+**6/6 PASS.** Rollback fixture; số dòng cả 19 bảng trước/sau khớp (100.003 sinh viên, 10.005 đăng ký, 290 lớp, 4 LichHoc, 2 PhongHoc, 5 học phần, 2 học kỳ). Vẫn 23/23 smoke test. Không thay đổi procedure trong đợt này.
+
+## 9. Demo backup/restore sau xóa nhầm
+
+Thực nghiệm độc lập trên database nhỏ, chỉ có bảng Khoa và một marker tổng hợp. Không dùng database chính hoặc Benchmark. Đã kiểm tra dung lượng và đường dẫn SQL Server trước khi chạy; model 8 MiB data + 8 MiB log, backup 3.629.056 byte (khoảng 3,46 MiB), tổng hai DB và backup khoảng 35,46 MiB.
+
+| Thao tác | Kết quả quan sát |
+|---|---|
+| Full backup COPY_ONLY, CHECKSUM | PASS |
+| RESTORE VERIFYONLY, FILELISTONLY | PASS, hai file |
+| Marker trước xóa | 1 dòng |
+| Mô phỏng xóa một marker tại nguồn | 0 dòng |
+| RESTORE sang database tên mới với MOVE, CHECKSUM | PASS |
+| Marker tại database phục hồi | 1 dòng |
+| Marker trực tiếp tại nguồn sau restore | 0 dòng |
+| Trạng thái database phục hồi | ONLINE |
+| DBCC CHECKDB | Không báo lỗi |
+
+**Chuỗi 1 → 0 → 1 đã được chứng minh.** Hai database thử nghiệm, bốn file MDF/LDF và file backup phát sinh đã được dọn đúng tên riêng, sau khi xác minh. Lịch sử backup/restore trong msdb có thể vẫn tồn tại. Không thay đổi thiết lập, ACL hoặc database đồ án; không sao lưu/restore toàn bộ đồ án trong demo này.
+
+Có [kịch bản SQL tái lập](../../database/backup/01-demo-sao-luu-phuc-hoi.sql) soạn từ các bước đã chạy, dùng tên DB/file ngẫu nhiên có guard. Toàn bộ wrapper chưa được chạy lại như một file độc lập; không xem là minh chứng đã chạy toàn bộ wrapper. Không công bố đường dẫn máy cá nhân.
