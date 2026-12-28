@@ -2,7 +2,7 @@
 
 Đồ án Cơ sở dữ liệu – hệ thống quản lý chương trình đào tạo, học phần, lớp tín chỉ, đăng ký học, kết quả học tập và học phí.
 
-> Mã đề tài chính thức cần đối chiếu lại với phân công/slide của giảng viên. Không suy đoán mã đề tài từ tên repository.
+> Đề tài số 7 theo danh sách đề tài riêng của lớp, đã được nhóm xác nhận phân công. Không đồng nhất với mã DT07 trong slide danh mục mẫu; các tiêu chí riêng và cách đối chiếu Swing/JDBC với ORM/OpenAPI cần xác nhận theo yêu cầu giảng viên.
 
 ## Công nghệ đã thống nhất
 - Ngôn ngữ: Java.
@@ -21,21 +21,23 @@
 - **DAO:** truy vấn/thao tác dữ liệu bằng JDBC, ưu tiên PreparedStatement và gọi stored procedure.
 - **Database:** Microsoft SQL Server.
 
-## Trạng thái dự án
-- [x] Phân tích nghiệp vụ bản đã duyệt: 3 tác nhân, 21 Use Case, 16 quy tắc nghiệp vụ.
-- [x] ERD 19 bảng đã được người dùng duyệt.
-- [x] Có script SQL tạo 19 bảng, 26 khóa ngoại và 3 filtered unique index.
-- [x] Có script dữ liệu mẫu.
-- [x] Đã xác nhận kết nối JDBC SQL Server thành công trong quá trình làm việc trước.
-- [x] Có tài liệu phân tích phụ thuộc hàm và chuẩn hóa 3NF phiên bản 0.1.
-- [x] Có checklist triển khai SSMS 22 và Java Swing để tiến tới nhập dữ liệu thực tế.
-- [x] Đã viết bản đầu: 4 views, 2 functions, 4 procedures, 3 triggers, 7 indexes, 5 database roles và 22 truy vấn nghiệp vụ; chưa chạy xác minh trên SQL Server.
-- [ ] Dữ liệu lớn theo yêu cầu đồ án và kiểm thử đồng thời.
-- [ ] Ứng dụng Java Swing hoàn chỉnh, kiểm thử trên database thật.
-- [ ] Backup/restore, đóng gói và minh chứng demo.
-- [ ] Báo cáo cuối 30–50 trang, slide và video demo.
+## Trạng thái dự án (28/12/2026)
 
-Chỉ đánh dấu hạng mục hoàn thành khi đã chạy và có minh chứng. Dữ liệu seed hiện tại là dữ liệu minh họa, không phải dữ liệu thực tế của nhà trường.
+- [x] Phân tích nghiệp vụ bản đã duyệt: 3 tác nhân, 21 Use Case, 16 quy tắc nghiệp vụ.
+- [x] ERD 19 bảng đã được người dùng duyệt; có tài liệu chuẩn hóa và phụ thuộc hàm.
+- [x] Đã triển khai 19 bảng, 26 FK và 3 filtered unique index; có dữ liệu mẫu cơ sở.
+- [x] Dữ liệu benchmark: 100.000 sinh viên, 10.000 đăng ký và 286 lớp tín chỉ; số liệu kiểm đếm tổng 100.003 SV, 10.005 đăng ký, 290 lớp.
+- [x] Đã kiểm kê thực tế 4 views, 2 functions, 4 procedures, 3 triggers và 7 indexes; 22 truy vấn nghiệp vụ có mã nguồn.
+- [x] Benchmark: 5 role, 96 quyền, 55/55 kiểm tra quyền, 23/23 SQL smoke checks.
+- [x] Kiểm thử procedure/trigger 11/11, tiên quyết 14/14, trùng lịch 6/6; hai phiên tranh chỗ cuối đạt 1/1 sau xử lý, Audit có 6 sự kiện thực tế.
+- [x] Demo sao lưu và phục hồi fixture nhỏ 1 → 0 → 1, CHECKDB không báo lỗi. Chưa phục hồi toàn bộ DB đồ án; wrapper tái lập chưa chạy lại độc lập.
+- [x] Q09 thử nghiệm CTE giảm logical reads 98,87%, 0 sai khác; Q06/Q11 chưa cải thiện. Chưa đủ minh chứng actual plan cho tối thiểu ba truy vấn chậm.
+- [x] Bản thảo báo cáo 0.2 chương 1–6 và phụ lục từ điển dữ liệu 116 cột đã biên tập; ERD/DDL/catalog khớp 116/116, CHỜ DUYỆT.
+- [ ] Hoàn thiện ảnh ERD, migration, cách dựng sạch và Docker Compose.
+- [ ] Ứng dụng Java Swing, principal tối thiểu quyền, 6 nghiệp vụ đầu-cuối và ≥15 test tự động. Đã tìm thấy dự án Maven cục bộ và xác nhận JDBC trước đó nhưng chưa kiểm thử các luồng Java.
+- [ ] Báo cáo cuối 30–50 trang, phụ lục phân công/khai báo AI, slide, video và tag final.
+
+Các kiểm thử có ghi dữ liệu và cập nhật tiên quyết/phân quyền thực hiện trên `QuanLyDaoTaoTinChi_Benchmark`; chưa triển khai bản tiên quyết mới và 5 role lên database chính. Số ca đạt ở từng nhóm không phải tỷ lệ hoàn thành toàn đồ án. Dữ liệu là giả lập, không phải dữ liệu thực tế của nhà trường.
 
 ## Tài liệu dự án
 
@@ -49,6 +51,9 @@ Chỉ đánh dấu hạng mục hoàn thành khi đã chạy và có minh chứn
 
 - [Danh mục tài liệu và quy tắc phân loại](docs/README.md) — phân biệt tài liệu báo cáo, kỹ thuật và ghi chú nội bộ.
 - [Tài liệu báo cáo](docs/bao-cao/README.md)
+- [Bản thảo báo cáo 0.2](docs/bao-cao/ban-thao-noi-dung-co-the-hoan-thien-truoc.md) và [phụ lục từ điển dữ liệu](docs/bao-cao/phu-luc-a-tu-dien-du-lieu.md)
+- [Kết quả kiểm thử SQL ngày 28/12](docs/bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md)
+- [Kịch bản backup/restore fixture](database/backup/01-demo-sao-luu-phuc-hoi.sql)
 - [Tài liệu kỹ thuật](docs/ky-thuat/README.md)
 - [Ghi chú nội bộ](docs/noi-bo/README.md)
 - [Theo dõi tiến độ](docs/00-tien-do-do-an.md)
