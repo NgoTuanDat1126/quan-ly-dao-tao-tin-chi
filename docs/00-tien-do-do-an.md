@@ -2,6 +2,8 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
+> **Mốc mới nhất 28/12/2026:** xem mục 15 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
 - Nhóm: 4 thành viên.
@@ -168,3 +170,28 @@ Các nhóm việc đã được xác định:
 - Kiểm tra tương đương toàn bộ sinh viên hoạt động: 100.003 dòng từ cách cũ, 100.003 dòng từ CTE, 0 kết quả sai khác. Giữ nguyên hàm scalar trong database; CTE mới chỉ là phương án tối ưu truy vấn Q09, chưa thay đổi hàm dùng chung.
 - Đã cập nhật [database/performance/README.md](../database/performance/README.md) với số liệu, điều kiện so sánh, giới hạn và kết luận thận trọng. Không tuyên bố mọi index đều cải thiện hiệu năng.
 - Việc còn lại: lưu ảnh Actual Execution Plan/Messages làm minh chứng, lặp thêm phép đo nếu cần độ tin cậy cao hơn, rà soát nơi gọi hàm scalar trước khi cân nhắc thay đổi mã ứng dụng.
+
+## 15. Cập nhật ngày 28/12/2026 – xác minh trực tiếp SQL Server và kiểm kê Java
+
+**Phương pháp:** kết nối SQL Server bằng Windows Authentication, đọc catalog và kiểm đếm dữ liệu tổng hợp trên hai database. Chạy bộ [23 smoke assertions](../database/tests/01-kiem-tra-cau-truc-va-toan-ven.sql) trên `QuanLyDaoTaoTinChi_Benchmark` bằng bản sao đã bỏ lệnh USE cố định và kiểm tra đúng tên database trước khi chạy. Không thay đổi dữ liệu nghiệp vụ, schema, cấu hình hoặc mã nguồn Java.
+
+| Hạng mục | Database chính | Benchmark |
+|---|---:|---:|
+| Bảng nghiệp vụ | 19 | 19 |
+| Khóa ngoại | 26 | 26 |
+| Views / functions / procedures | 4 / 2 / 4 | 4 / 2 / 4 |
+| Trigger đang bật | 3/3 | 3/3 |
+| Index bổ sung đang bật | 7/7 | 7/7 |
+| Database role theo script | 0/5 | 0/5 |
+| Database Audit Specification | Bật | Bật |
+| Sinh viên tổng / benchmark | 100.003 / 100.000 | 100.003 / 100.000 |
+| Lớp tín chỉ tổng / benchmark | 290 / 286 | 290 / 286 |
+| Đăng ký tổng / thuộc lớp benchmark | 10.005 / 10.000 | 10.005 / 10.000 |
+
+Server Audit `Audit_QuanLyDaoTaoTinChi`: STARTED. Hai database có số lượng dữ liệu tổng hợp giống nhau, kể cả dữ liệu benchmark; chưa thực hiện dọn dữ liệu hoặc kết luận chúng giống nhau hoàn toàn.
+
+**Kết quả smoke test:** 22/23 PASS (95,65% của bộ kiểm tra SQL, không phải tỷ lệ hoàn thành đồ án). Nhóm cấu trúc 6/6; SQL objects và index 5/5; audit specification 1/1; toàn vẹn dữ liệu 10/10. Assertion số 12 thất bại: 0/5 role theo tên quy định. Cần xác minh và triển khai script phân quyền, sau đó kiểm thử quyền thực tế theo principal. Smoke test không thay thế kiểm thử nghiệp vụ, kiểm thử đồng thời, sự kiện audit hoặc 15 kiểm thử tự động tầng dữ liệu.
+
+**Ứng dụng:** tìm thấy dự án NetBeans Maven cục bộ có pom.xml và ba lớp nguồn: QuanLyDaoTaoTinChi.java, TestConnection.java, util/DBConnection.java. Chưa kiểm tra nội dung, build hoặc sáu luồng nghiệp vụ đầu-cuối; mã nguồn Java vẫn chưa có trên nhánh main. Không đưa thông tin máy cá nhân hoặc bí mật lên repository.
+
+**Ưu tiên tiếp theo:** khắc phục và kiểm chứng phân quyền trên database thử nghiệm, kiểm thử nghiệp vụ/đồng thời/audit/restore theo yêu cầu, hoàn thiện từ điển dữ liệu và báo cáo, sau đó kiểm kê và triển khai ứng dụng Java theo phạm vi giảng viên chấp thuận. Chưa chạy lại benchmark Q09 vì đã có kết quả đo ngày 26/12.
