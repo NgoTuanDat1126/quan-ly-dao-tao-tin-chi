@@ -2,7 +2,7 @@
 
 Đối chiếu tiêu chí gốc tại [00-yeu-cau-do-an.md](00-yeu-cau-do-an.md). Trạng thái chỉ đổi sang “Hoàn thành” khi có minh chứng.
 
-> **Mốc mới nhất 28/12/2026:** xem mục 15–18 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
+> **Mốc mới nhất 28/12/2026:** xem mục 15–19 bên dưới. Các mục lịch sử bên dưới được giữ để truy vết; kết quả mới nhất được ưu tiên khi có khác biệt.
 
 ## 1. Thông tin dự án
 - Đề tài: Quản lý đào tạo tín chỉ.
@@ -63,7 +63,7 @@
 | ≥5 index; đo ≥3 truy vấn trước/sau | Có 3 filtered unique indexes trong schema và 7 nonclustered indexes; đã chạy benchmark Q06/Q09/Q11 trên DB thử nghiệm. Q09 có thử nghiệm CTE riêng được xác minh tương đương và giảm logical reads; Q06/Q11 chưa cho thấy lợi ích từ index | Lưu ảnh Actual Execution Plan và tiếp tục đánh giá workload/index; xem `database/performance/README.md` |
 | Giao dịch/đồng thời | Đã tái hiện lỗi 2/1 khi không khóa và xác minh procedure 1/1 trên hai phiên Benchmark | Lưu thêm log/ảnh nếu cần; kiểm thử tải lớn chưa thực hiện |
 | ≥3 vai trò CSDL, GRANT/REVOKE | Benchmark: 5 role, 96 quyền, 55/55 kiểm tra quyền; database chính chưa triển khai | Cần kiểm chứng principal Java thực tế, không dùng sysadmin; xem mục 16 |
-| Backup/restore | Chưa thực hiện | Script và demo phục hồi |
+| Backup/restore | Đã demo phục hồi sau xóa nhầm trên database fixture nhỏ | Có script tái lập; chưa backup/restore đầy đủ toàn bộ DB đồ án |
 | ≥6 nghiệp vụ ứng dụng; gọi ≥1 procedure | Chưa thực hiện | Xây dựng Java Swing, gọi stored procedure |
 | ≥15 test tự động trên CSDL thật | Chưa thực hiện | Kiểm thử tầng dữ liệu; đối chiếu Testcontainers với SQL Server |
 | Docker Compose dựng toàn hệ thống | Chưa thực hiện | Đóng gói SQL Server, migration, seed và app |
@@ -231,3 +231,10 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 - 14/14 ca kiểm thử tiên quyết PASS; 5 trường hợp hợp lệ tạo đúng một đăng ký, 9 trường hợp từ chối trả 51010 và không chèn dòng. Hồi quy tranh chấp chỗ cuối vẫn 1/1, phiên còn lại chờ LCK_M_U và trả 51007.
 - Xác minh định nghĩa khớp bản duyệt, quyền EXECUTE còn nguyên, 5 role và smoke test 23/23 PASS. Không còn fixture; số dòng 19 bảng không đổi. Identity/Audit giữ theo cơ chế SQL Server.
 - Chi tiết tại [bảng kết quả](bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md). Cần kiểm tra thêm trùng lịch nếu chưa có ca thực nghiệm, phục hồi, ứng dụng và kiểm thử tự động.
+
+## 19. Cập nhật ngày 28/12/2026 – trùng lịch và phục hồi sau xóa nhầm
+
+- Kiểm thử `sp_DangKyTinChi` trên Benchmark: 6/6 ca trùng lịch PASS, gồm hai ca bị chặn 51008 và bốn ca hợp lệ được đăng ký. Rollback/dọn sạch fixture, số dòng cả 19 bảng không đổi; 23/23 smoke test PASS.
+- Demo backup/restore trên database fixture riêng rất nhỏ: full COPY_ONLY + CHECKSUM, VERIFYONLY, FILELISTONLY, xóa một marker (1 → 0), restore sang database tên mới với MOVE, marker phục hồi (0 → 1), DB ONLINE, DBCC CHECKDB không báo lỗi. Backup khoảng 3,46 MiB; hai DB và backup tổng khoảng 35,46 MiB; đã xóa đúng các DB/file thử nghiệm sau khi xác minh. Không backup/restore DB đồ án lớn hoặc thay đổi database chính.
+- [Kịch bản tái lập demo](../database/backup/01-demo-sao-luu-phuc-hoi.sql) được soạn theo các bước thực tế đã chạy, có guard và cấu hình đường dẫn/dung lượng; wrapper chưa chạy lại toàn bộ để tránh phát sinh thêm tệp trên ổ đĩa đang gần đầy. [Chi tiết số liệu](bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md).
+- Ba nghiệp vụ trọng tâm (tiên quyết, trùng lịch, chống vượt sĩ số đồng thời) đã có ca đại diện được kiểm thử trên Benchmark. Tiếp theo ưu tiên nội dung báo cáo/từ điển dữ liệu, minh chứng hiệu năng còn thiếu, migration và tích hợp Java; các test nguyên bản tầng dữ liệu ứng dụng vẫn chưa hoàn thành.
