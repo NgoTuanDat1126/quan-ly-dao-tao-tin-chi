@@ -13,19 +13,21 @@ Chỉ đưa vào đây tài liệu đã được duyệt về mặt nội dung v
 
 ## Bản thảo nội dung báo cáo cuối
 
-- [Bản thảo nội dung có thể hoàn thiện trước](ban-thao-noi-dung-co-the-hoan-thien-truoc.md) — NHÁP; tổng quan, phân tích nghiệp vụ, thiết kế/chuẩn hóa và trạng thái SQL. Phần ứng dụng Java và kết quả thực nghiệm sẽ được bổ sung sau.
+- [Bản thảo báo cáo 0.2](ban-thao-noi-dung-co-the-hoan-thien-truoc.md) — NHÁP, CHỜ DUYỆT; đã cập nhật chương 1–6 theo kết quả SQL đến 28/12, chương 7–8 còn bổ sung.
+- [Phụ lục A – Từ điển dữ liệu](phu-luc-a-tu-dien-du-lieu.md) — CHỜ DUYỆT; 19 bảng, 116 cột, ràng buộc, ý nghĩa, ví dụ giả lập; khớp catalog SQL Server.
 
-## Nội dung dự kiến của báo cáo cuối
+## Cấu trúc 8 chương theo slide giảng viên
 
-1. Tổng quan và phạm vi hệ thống.
-2. Phân tích yêu cầu, tác nhân, Use Case và quy tắc nghiệp vụ.
-3. Thiết kế dữ liệu: ERD, mô tả bảng, khóa, ràng buộc.
-4. Chuẩn hóa 1NF–3NF và phụ thuộc hàm.
-5. Cài đặt SQL Server: schema, view, function, procedure, trigger, index, role.
-6. Truy vấn, tối ưu và đo hiệu năng.
-7. Giao dịch, xử lý đồng thời, bảo mật và backup/restore.
-8. Ứng dụng Java Swing kết nối JDBC.
-9. Kiểm thử, kết quả và đánh giá.
+1. Tổng quan: bài toán, phạm vi, công nghệ.
+2. Phân tích yêu cầu: tác nhân, Use Case, BR.
+3. Thiết kế CSDL: ERD, chuẩn hóa, lược đồ vật lý, phương án được chọn/loại.
+4. Cài đặt CSDL: ràng buộc, view, procedure, trigger, phân quyền.
+5. Truy vấn và tối ưu: truy vấn tiêu biểu, index và kế hoạch trước/sau.
+6. Giao dịch và đồng thời: kịch bản lỗi, xử lý, thực nghiệm; sao lưu/phục hồi.
+7. Tích hợp ứng dụng: Java Swing/JDBC, kiểm thử, đối chiếu yêu cầu riêng.
+8. Kết luận: kết quả, hạn chế, hướng mở rộng.
+
+Phụ lục: từ điển dữ liệu, phân công thành viên, khai báo AI và nguồn tham khảo. Chưa đóng gói Word/PDF.
 
 ## Nguồn nội dung đã có
 
