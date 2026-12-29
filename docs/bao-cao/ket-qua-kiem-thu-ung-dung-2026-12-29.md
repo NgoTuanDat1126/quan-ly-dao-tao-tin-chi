@@ -91,3 +91,8 @@ Chỉ ALTER thủ tục tìm sinh viên, trả tối đa 50 dòng với mã SV v
 | Ghi nhận thanh toán mô phỏng | 1 giao dịch, hóa đơn DA_THANH_TOAN |
 
 Không thực hiện ghi dữ liệu trong lượt kiểm chứng này. Kết quả là minh chứng dữ liệu của diễn tập với người dùng; chưa có ảnh/video hoặc xác nhận độc lập từng thao tác đọc (tra cứu lớp, xem hóa đơn/chi tiết) trên giao diện. Kết hợp với 6/6 luồng DAO/service đã kiểm chứng, app đủ để tiến hành chuẩn bị kịch bản báo cáo/demo; không diễn giải là kiểm thử GUI tự động hay đạt tất cả yêu cầu K75. Dữ liệu mẫu hiện đã có hóa đơn thanh toán; để diễn tập lại đầy đủ cần bộ fixture giả lập mới, không sửa thanh toán đã ghi.
+
+## 7. Chuẩn hóa bộ demo riêng (30/12/2026)
+
+- Chuẩn hóa mã nghiệp vụ của đúng 6 bản ghi thuộc bộ demo riêng trên Benchmark: mã sinh viên/giảng viên/học phần theo mẫu SV001/GV001/HP001, nhóm lớp 001A, nhãn kỳ HK2-DEMO, nhóm học phần CO_SO_NGANH và đơn giá tương ứng. Thực hiện trong một transaction có kiểm tra trùng mã, đúng phạm vi fixture và rollback nếu vi phạm; giữ toàn bộ PK/FK, dữ liệu đăng ký, điểm, hóa đơn, thanh toán và tài khoản.
+- Kiểm tra sau cập nhật: tìm mã SV mới qua usp_TimSinhVien đúng 1 sinh viên, view lớp có mã nhóm mới, tài khoản giữ nguyên, điểm 8,00, hóa đơn/thanh toán 600.000 đồng vẫn hợp lệ, fn_HocPhiDuKien 600.000 đồng. Benchmark vẫn 100.000 sinh viên SVSEED và 10.000 đăng ký nhóm SEED-BENCH. Không sửa database chính hay danh mục dùng chung. Đây là thay đổi dữ liệu demo cục bộ, không thay schema/migration; không công khai tài khoản, thông tin đăng nhập hoặc định danh nội bộ của fixture.

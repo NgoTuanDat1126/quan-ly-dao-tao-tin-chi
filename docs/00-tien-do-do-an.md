@@ -295,3 +295,8 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 
 - Theo xác nhận của thành viên nhóm ngày 30/12/2026, giảng viên đã chấp thuận Java Swing/JDBC thay cho yêu cầu ORM và OpenAPI/Swagger. Không cần thay đổi stack để đáp ứng hai tiêu chí này theo phạm vi được chấp thuận. JDBC không phải ORM; ứng dụng hiện không có OpenAPI/Swagger. Chưa lưu văn bản/ảnh xác nhận của giảng viên trong repo; nếu có, nhóm bổ sung làm minh chứng. Không suy rộng chấp thuận sang Docker Compose, Testcontainers hoặc tiêu chí đề tài riêng.
 - Bản thảo Word đã dàn 40 trang (bìa, mục lục, 8 chương, Use Case, 16 BR, từ điển dữ liệu 19 bảng/116 cột, phân công và khai báo AI); nhóm rà soát nội dung và điền thông tin còn trống trước khi chốt PDF. Hình ERD cuối, ảnh/video demo, Docker/Testcontainers và phân công thực tế vẫn còn.
+
+## 29. Cập nhật ngày 30/12/2026 – mã nghiệp vụ demo dễ đọc
+
+- Chuẩn hóa mã nghiệp vụ của đúng 6 bản ghi thuộc bộ demo riêng trên Benchmark: mã sinh viên/giảng viên/học phần theo mẫu SV001/GV001/HP001, nhóm lớp 001A, nhãn kỳ HK2-DEMO, nhóm học phần CO_SO_NGANH và đơn giá tương ứng. Thực hiện trong một transaction có kiểm tra trùng mã, đúng phạm vi fixture và rollback nếu vi phạm; giữ toàn bộ PK/FK, dữ liệu đăng ký, điểm, hóa đơn, thanh toán và tài khoản.
+- Kiểm tra sau cập nhật: tìm mã SV mới qua usp_TimSinhVien đúng 1 sinh viên, view lớp có mã nhóm mới, tài khoản giữ nguyên, điểm 8,00, hóa đơn/thanh toán 600.000 đồng vẫn hợp lệ, fn_HocPhiDuKien 600.000 đồng. Benchmark vẫn 100.000 sinh viên SVSEED và 10.000 đăng ký nhóm SEED-BENCH. Không sửa database chính hay danh mục dùng chung. Đây là thay đổi dữ liệu demo cục bộ, không thay schema/migration; không công khai tài khoản, thông tin đăng nhập hoặc định danh nội bộ của fixture.
