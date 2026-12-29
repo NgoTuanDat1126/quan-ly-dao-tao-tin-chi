@@ -5,6 +5,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import javax.swing.table.TableModel;
 import java.util.regex.Pattern;
+import java.util.ArrayList;
+import java.util.List;
 import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -106,12 +108,12 @@ public class QuanLyDaoTaoTinChi extends JFrame {
 
     private static String label(String name){
         return switch(name){
-            case "MaLopTinChi" -> "Mã lớp"; case "MaHocKy" -> "Mã kỳ";
+            case "MaLopTinChi" -> "Mã lớp"; case "MaHocKy" -> "Mã học kỳ";
             case "TenNamHoc" -> "Năm học"; case "TenHocKy" -> "Học kỳ";
             case "MaHocPhanCode" -> "Mã học phần"; case "TenHocPhan" -> "Học phần";
             case "MaNhom" -> "Nhóm"; case "SoTinChi" -> "Tín chỉ";
             case "TenGiangVien" -> "Giảng viên"; case "SoChoConLai" -> "Chỗ trống";
-            case "TrangThai" -> "Trạng thái"; case "MaDangKy" -> "Mã đăng ký";
+            case "TrangThai" -> "Trạng thái"; case "MaDangKy" -> "Mã ĐK cá nhân";
             case "DiemTongKet" -> "Điểm tổng kết"; case "MaSinhVienCode" -> "Mã SV";
             case "HoTen" -> "Họ tên"; case "TenDangNhap" -> "Tài khoản"; case "MaHoaDon" -> "Mã hóa đơn";
             case "MaSinhVien" -> "ID sinh viên"; case "NgayLap" -> "Ngày lập";
@@ -121,33 +123,53 @@ public class QuanLyDaoTaoTinChi extends JFrame {
         };
     }
     private final class Grid extends JTable {
+        private final DisplayCodes codes;
+        private final boolean personalRegistrations, classCatalog;
+        private boolean showBenchmark=false;
         private String filterText="";
-        Grid(){setSelectionMode(ListSelectionModel.SINGLE_SELECTION);setRowHeight(27);
-            setAutoCreateRowSorter(true);setFillsViewportHeight(true);getTableHeader().setReorderingAllowed(false);}
+        private Rows raw=new Rows(List.of(),List.of());
+        Grid(DisplayCodes codes,boolean personalRegistrations,boolean classCatalog){
+            this.codes=codes;this.personalRegistrations=personalRegistrations;this.classCatalog=classCatalog;
+            setSelectionMode(ListSelectionModel.SINGLE_SELECTION);setRowHeight(27);
+            setAutoCreateRowSorter(true);setFillsViewportHeight(true);getTableHeader().setReorderingAllowed(false);
+            if(personalRegistrations)setToolTipText("Mã ĐK cá nhân là thứ tự đăng ký của sinh viên; ID gốc vẫn dùng khi thao tác.");
+        }
         void showRows(Rows rows){
-            setModel(new DefaultTableModel(rows.data().toArray(Object[][]::new),rows.headers().stream().map(QuanLyDaoTaoTinChi::label).toArray()){
+            raw=rows;
+            Rows shown=codes.present(rows,personalRegistrations);
+            setModel(new DefaultTableModel(shown.data().toArray(Object[][]::new),shown.headers().stream().map(QuanLyDaoTaoTinChi::label).toArray()){
                 public boolean isCellEditable(int r,int c){return false;}
             });
             for(int i=0;i<getColumnCount();i++)getColumnModel().getColumn(i).setPreferredWidth(125);
             setAutoResizeMode(getColumnCount()>7?AUTO_RESIZE_OFF:AUTO_RESIZE_ALL_COLUMNS);
             filter(filterText);
         }
+        void setShowBenchmark(boolean show){showBenchmark=show;filter(filterText);}
         @SuppressWarnings("unchecked")
         void filter(String value){
             filterText=value.trim();
             if(getRowSorter() instanceof TableRowSorter<?> sorter){
-                ((TableRowSorter<TableModel>)sorter).setRowFilter(filterText.isEmpty()?null:RowFilter.regexFilter("(?i)"+Pattern.quote(filterText)));
+                List<RowFilter<TableModel,Integer>> rules=new ArrayList<>();
+                if(!filterText.isEmpty())rules.add(RowFilter.regexFilter("(?i)"+Pattern.quote(filterText)));
+                if(classCatalog&&!showBenchmark)rules.add(new RowFilter<>(){
+                    public boolean include(Entry<? extends TableModel,? extends Integer> entry){
+                        return !DisplayCodes.isBenchmark(raw,entry.getIdentifier());
+                    }
+                });
+                ((TableRowSorter<TableModel>)sorter).setRowFilter(rules.isEmpty()?null:RowFilter.andFilter(rules));
             }
         }
         boolean chosen(){if(getSelectedRow()>=0)return true;status.setText("Hãy chọn một dòng trước.");return false;}
-        Object val(int i){return getValueAt(getSelectedRow(),i);}
-        int id(){return (int)val(0);}
-        void clear(){setModel(new DefaultTableModel());}
+        // Action handlers use the untouched database values, never display codes or view row numbers.
+        Object val(int i){return raw.data().get(convertRowIndexToModel(getSelectedRow()))[i];}
+        int id(){return ((Number)val(0)).intValue();}
+        void clear(){raw=new Rows(List.of(),List.of());setModel(new DefaultTableModel());}
     }
     private void home(Service s){
         getRootPane().setDefaultButton(null);body.removeAll();
         var tabs=new JTabbedPane();
-        var classes=new Grid();var lower=new Grid();
+        var codes=new DisplayCodes();
+        var classes=new Grid(codes,false,true);var lower=new Grid(codes,s.role.equals("SINH_VIEN"),false);
         boolean student=s.role.equals("SINH_VIEN"),teacher=s.role.equals("GIANG_VIEN");
         String title=student?"Sinh viên":teacher?"Giảng viên":"Quản trị viên";
         body.add(bar(heading(title),button("Đăng xuất",this::login)),BorderLayout.NORTH);
@@ -164,8 +186,11 @@ public class QuanLyDaoTaoTinChi extends JFrame {
                 else status.setText("Chọn sinh viên ở bảng dưới rồi nhấn Nhập điểm.");
             });
         };
-        Runnable refresh=()->run(()->new Rows[]{s.classes(),student?s.mine():teacher?null:s.find("")},r->{
-            classes.showRows(r[0]);
+        Runnable refresh=()->run(()->{
+            Rows primary=s.classes();
+            return new Rows[]{primary,student?s.mine():teacher?null:s.find(""),teacher?s.catalog():primary};
+        },r->{
+            codes.load(r[2]);classes.showRows(r[0]);
             if(!teacher)lower.showRows(r[1]);else{
                 lower.clear();
                 if(classes.getRowCount()==1)classes.setRowSelectionInterval(0,0);
@@ -176,6 +201,9 @@ public class QuanLyDaoTaoTinChi extends JFrame {
         JTextField classFilter=new JTextField(10);
         JPanel actions=bar(button("Tải lại",refresh),new JLabel("Lọc lớp"),classFilter,
             button("Lọc",()->classes.filter(classFilter.getText())),button("Bỏ lọc",()->{classFilter.setText("");classes.filter("");}));
+        var benchmark=new JCheckBox("Hiện benchmark");
+        benchmark.addActionListener(e->classes.setShowBenchmark(benchmark.isSelected()));
+        actions.add(benchmark);
         if(student){
             actions.add(button("Đăng ký lớp phía trên",()->{
                 if(classes.chosen()){int id=classes.id();write(()->s.enroll(id),refresh);}
@@ -218,14 +246,14 @@ public class QuanLyDaoTaoTinChi extends JFrame {
         }else{login();return;}
         panel.add(actions,BorderLayout.NORTH);
         tabs.addTab(student?"Lớp mở và đăng ký / điểm":teacher?"Lớp phụ trách và điểm":"Chọn kỳ theo lớp và sinh viên",panel);
-        if(!teacher)billing(tabs,s);
+        if(!teacher)billing(tabs,s,codes);
         body.add(tabs);setSize(1130,720);setLocationRelativeTo(null);body.revalidate();body.repaint();refresh.run();
     }
     interface Change{void apply()throws SQLException;}
     private boolean confirm(String question){return JOptionPane.showConfirmDialog(this,question,"Xác nhận",JOptionPane.YES_NO_OPTION)==0;}
     private void write(Change job,Runnable refresh){run(()->{job.apply();return true;},v->refresh.run());}
-    private void billing(JTabbedPane tabs,Service s){
-        Grid bills=new Grid(),detail=new Grid();
+    private void billing(JTabbedPane tabs,Service s,DisplayCodes codes){
+        Grid bills=new Grid(codes,false,false),detail=new Grid(codes,false,false);
         var p=new JPanel(new BorderLayout());
         Runnable refresh=()->{detail.clear();run(s::bills,bills::showRows);};
         var actions=bar(button("Tải hóa đơn",refresh),button("Xem chi tiết",()->{

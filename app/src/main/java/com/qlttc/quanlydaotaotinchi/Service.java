@@ -27,6 +27,7 @@ final class Service {
     }
     private void require(String r){if(!role.equals(r)) throw new SecurityException();}
     Rows classes()throws SQLException{return role.equals("GIANG_VIEN")?dao.call(CLASSES,id):dao.catalog();}
+    Rows catalog()throws SQLException{return dao.catalog();}
     Rows mine()throws SQLException{require("SINH_VIEN");return dao.call(MINE,id);}
     void enroll(int section)throws SQLException{require("SINH_VIEN");dao.call(ENROLL,id,section);}
     void cancel(int registration)throws SQLException{require("SINH_VIEN");dao.call(CANCEL,id,registration);}
