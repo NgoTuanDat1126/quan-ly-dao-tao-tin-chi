@@ -7,17 +7,17 @@
 | 1 | Bìa | 25 | Đề tài số 7, nhóm 4 thành viên, công nghệ đã chọn |
 | 2 | Bài toán và mục tiêu | 60 | Tiên quyết, trùng lịch, tranh chỗ cuối |
 | 3 | Ba tác nhân và phạm vi chức năng | 50 | 21 UC đặc tả, 16 BR, 6 luồng DAO/service |
-| 4 | Use Case: quản trị viên | 45 | Sơ đồ gốc và nhóm nghiệp vụ |
-| 5 | Use Case: giảng viên và sinh viên | 45 | Sơ đồ gốc, quyền theo vai trò |
+| 4 | Chức năng của quản trị viên (Use Case) | 45 | Sơ đồ gốc và nhóm nghiệp vụ |
+| 5 | Chức năng của giảng viên và sinh viên | 45 | Sơ đồ gốc, quyền theo vai trò |
 | 6 | Mô hình dữ liệu 19 bảng | 75 | 5 nhóm, 116 cột, 26 FK; bổ sung ERD nhóm |
 | 7 | Toàn vẹn và chuẩn hóa | 65 | 19 PK, 26 FK, 14 UNIQUE, 21 CHECK; ngoại lệ snapshot |
 | 8 | Dữ liệu lớn và các đối tượng SQL | 60 | 100.000 sinh viên, 10.000 đăng ký benchmark; 22 truy vấn, views/procs/functions/triggers/roles |
 | 9 | Ba truy vấn đo trước và sau tối ưu | 90 | Q09, Q10, Q22; 0 sai khác, 6 Actual Execution Plan; nêu Q22 reads tăng |
-| 10 | Tranh chỗ cuối: từ 2/1 về 1/1 | 90 | Hai phiên, khóa + transaction; lỗi 51007 |
-| 11 | Bảo mật, Audit và phục hồi | 60 | 55/55 quyền, 6 sự kiện Audit, restore fixture 1 → 0 → 1 |
+| 10 | Hai sinh viên tranh một chỗ cuối | 90 | Hai phiên, khóa + transaction; lỗi 51007 |
+| 11 | Bảo mật, nhật ký và phục hồi | 60 | 55/55 quyền, 6 sự kiện Audit, restore fixture 1 → 0 → 1 |
 | 12 | Kiến trúc Java Swing và SQL Server | 55 | View/Service/DAO/JDBC/procedure, principal riêng; chấp thuận công nghệ theo nhóm |
 | 13 | Kịch bản demo 6 luồng chính | 55 | V12 5 SV/2 GV/4 lớp; HK02 chưa thanh toán; bổ sung ảnh thật |
-| 14 | Kết quả kiểm thử và migration | 60 | 23/23 SQL, 15/15 JUnit V12, 12/12 migration, 9/9 probe |
+| 14 | Kết quả kiểm thử và tạo CSDL | 60 | 23/23 SQL, 15/15 JUnit V12, 12/12 migration, 9/9 probe |
 | 15 | Kết quả và bước hoàn thiện | 30 | Giới hạn, bổ sung minh chứng và chuyển demo |
 
 ## Cần bổ sung trước khi chốt slide
@@ -33,3 +33,5 @@
 
 - [Đề K75](../00-yeu-cau-do-an.md), [bản thảo báo cáo](ban-thao-noi-dung-co-the-hoan-thien-truoc.md), [ma trận yêu cầu](ma-tran-doi-chieu-yeu-cau-va-minh-chung.md)
 - [Use Case](so-do-use-case-va-giai-thich.md), [kết quả SQL](ket-qua-kiem-thu-sql-2026-12-28.md), [hiệu năng](../../database/performance/README.md), [ứng dụng](ket-qua-kiem-thu-ung-dung-2026-12-29.md)
+
+**Cập nhật cách trình bày:** ưu tiên tiếng Việt dễ hiểu, giữ thuật ngữ chính cùng giải thích (PK/FK, UNIQUE/CHECK, VIEW, Trigger, Logical reads, transaction, rollback, Audit, JUnit, Flyway); các chi tiết như CTE, khóa và lệnh kiểm thử đưa vào ghi chú. Không thay số liệu, bố cục và thời lượng.

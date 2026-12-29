@@ -317,3 +317,4 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 
 - Đã soạn 15 slide theo 8 chương, gồm hình Use Case gốc, bảng nhóm 19 bảng, kết quả tối ưu/đồng thời/bảo mật, kiến trúc và kịch bản demo V12. Có ghi chú trình bày và nguồn mỗi slide, đã kiểm tra hiển thị 15 slide. Bản slide lưu để nhóm duyệt, chưa phải bản nộp cuối; [dàn ý và phân bổ thời gian](bao-cao/ke-hoach-slide-bao-ve.md) đã lưu trong repo.
 - Còn điền tên nhóm/GVHD, bổ sung hình ERD chính thức, ảnh/video demo, kết quả chạy Q01–Q22, Docker/Testcontainers và các minh chứng cuối. Không công khai link tài liệu cá nhân của nhóm.
+- Sau phản hồi của người dùng, đã biên tập slide bằng tiếng Việt dễ đọc hơn, giải thích thuật ngữ chính và bổ sung ghi chú chuyên môn để chuẩn bị vấn đáp. Giữ nguyên 15 slide, số liệu, bảng và sơ đồ.
