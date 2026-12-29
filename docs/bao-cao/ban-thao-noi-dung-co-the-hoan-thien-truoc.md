@@ -407,9 +407,9 @@ Flyway Maven Plugin 11.8.2 tổ chức V1–V10 gồm domain/schema, view, funct
 | UC19 | Quản trị viên/Sinh viên | Lập hóa đơn và xem chi tiết 600.000 đồng – PASS |
 | UC20 | Quản trị viên | Thanh toán đủ, trạng thái đã thanh toán – PASS |
 
-Cả ba vai trò demo đăng nhập BCrypt thật, 6/6 luồng chạy qua DAO/service với chính principal ứng dụng trên Benchmark; rollback các thao tác kiểm thử, giữ bộ demo nhỏ. Phạm vi này chưa bao gồm sáu lượt thao tác GUI bằng chuột; đã mở thành công màn hình login. Không mô tả màn hình hoặc chức năng chưa xác minh như kết quả chạy trực tiếp.
+Cả ba vai trò demo đăng nhập BCrypt thật, 6/6 luồng chạy qua DAO/service với chính principal ứng dụng trên Benchmark; rollback các thao tác kiểm thử, giữ bộ demo nhỏ. Đây là kết quả kiểm thử tầng nghiệp vụ; đã mở thành công màn hình login. Trong diễn tập tương tác ngày 30/12, đối chiếu SQL Server ghi nhận một đăng ký đã hủy, một đăng ký hoạt động với điểm tổng kết 8,00/10, hóa đơn 600.000 đồng có một chi tiết và một giao dịch thanh toán, trạng thái DA_THANH_TOAN. Chưa trực tiếp quan sát/chụp màn hình hoặc xác nhận riêng các thao tác đọc GUI; không đánh đồng minh chứng dữ liệu với kiểm thử GUI tự động.
 
-**Cải tiến demo V11:** lọc danh mục lớp, tự tải roster giảng viên, hiển thị hướng dẫn lớp chưa có đăng ký hợp lệ, tự hiển thị danh sách sinh viên và tìm theo mã hoặc tài khoản (tối đa 50). Đã biên dịch và kiểm chứng tìm kiếm qua JDBC riêng, chưa xác nhận đủ thao tác trực tiếp trên GUI mới.
+**Cải tiến demo V11:** lọc danh mục lớp, tự tải roster giảng viên, hiển thị hướng dẫn lớp chưa có đăng ký hợp lệ, tự hiển thị danh sách sinh viên và tìm theo mã hoặc tài khoản (tối đa 50). Đã biên dịch và kiểm chứng tìm kiếm qua JDBC riêng, diễn tập sau đó có kết quả ghi phù hợp ở DB; chưa có ảnh/video của các thao tác giao diện.
 
 ### 7.5. Kiểm thử tự động
 
@@ -417,13 +417,13 @@ JUnit trên SQL Server thật (QA V10): **15/15 PASS, 0 lỗi, 0 bỏ qua, 21,37
 
 ### 7.6. Giới hạn và khả năng triển khai
 
-Đã có mã Swing, thao tác JDBC thật và dữ liệu giả lập; cần diễn tập sáu luồng GUI. Chưa chạy Docker Compose/Testcontainers. JDBC không phải ORM; OpenAPI/Swagger chưa có, cần đối chiếu stack đã thống nhất với rubric giảng viên. Không dùng dữ liệu cá nhân thật; minh chứng được ghi từ SQL và thao tác ứng dụng trên dataset tự sinh.
+Đã có mã Swing, thao tác JDBC thật, dữ liệu giả lập và kết quả ghi nhận từ diễn tập người dùng; cần lưu ảnh/video của sáu luồng GUI. Chưa chạy Docker Compose/Testcontainers. JDBC không phải ORM; OpenAPI/Swagger chưa có, cần đối chiếu stack đã thống nhất với rubric giảng viên. Không dùng dữ liệu cá nhân thật; minh chứng được ghi từ SQL và thao tác ứng dụng trên dataset tự sinh.
 
 ## 8. Kết luận tạm thời
 
-Đồ án đã hình thành nền tảng nghiệp vụ, cơ sở dữ liệu 19 bảng, 21 Use Case và 16 BR; CSDL có dữ liệu benchmark đạt ngưỡng. Các ca SQL, đồng thời, Audit, phục hồi fixture đã kiểm chứng, 3 truy vấn đo trước/sau có 6 actual plan và đầu ra tương đương. Migration V1–V10 dựng sạch, Java Swing đã biên dịch, 15 JUnit thật đạt và 6 luồng DAO/service với principal riêng chạy thành công.
+Đồ án đã hình thành nền tảng nghiệp vụ, cơ sở dữ liệu 19 bảng, 21 Use Case và 16 BR; CSDL có dữ liệu benchmark đạt ngưỡng. Các ca SQL, đồng thời, Audit, phục hồi fixture đã kiểm chứng, 3 truy vấn đo trước/sau có 6 actual plan và đầu ra tương đương. Migration V1–V11 dựng sạch, Java Swing đã biên dịch, 15 JUnit thật đạt và 6 luồng DAO/service với principal riêng chạy thành công.
 
-Chưa coi đồ án là hoàn thành cuối kỳ: cần diễn tập GUI, Docker/Testcontainers, xác nhận ORM/OpenAPI và tiêu chí riêng với giảng viên; hình ERD cuối của nhóm, đối chiếu phân công, khai báo AI, và đóng gói báo cáo PDF 30–50 trang, slide 15 phút, video ≤7 phút, tag final. Các hạn chế SQL được phân biệt với phần đã đạt; không cần thêm ca kiểm thử chỉ để tăng số lượng nếu đã đáp ứng tiêu chí.
+Chưa coi đồ án là hoàn thành cuối kỳ: cần lưu minh chứng GUI, Docker/Testcontainers, xác nhận ORM/OpenAPI và tiêu chí riêng với giảng viên; hình ERD cuối của nhóm, đối chiếu phân công, khai báo AI, và đóng gói báo cáo PDF 30–50 trang, slide 15 phút, video ≤7 phút, tag final. Các hạn chế SQL được phân biệt với phần đã đạt; không cần thêm ca kiểm thử chỉ để tăng số lượng nếu đã đáp ứng tiêu chí.
 
 ### Phụ lục khai báo AI – đề xuất để nhóm xác nhận
 

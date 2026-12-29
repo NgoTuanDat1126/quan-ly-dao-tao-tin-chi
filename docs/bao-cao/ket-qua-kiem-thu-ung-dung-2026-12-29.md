@@ -78,3 +78,16 @@ Sau rollback còn 10.005 đăng ký, 2 hóa đơn, 1 thanh toán như trước l
 ## 5. Cải tiến demo sau phản hồi người dùng (V11)
 
 Chỉ ALTER thủ tục tìm sinh viên, trả tối đa 50 dòng với mã SV và tên tài khoản, giữ chặn quyền quản trị. Maven compile PASS, JDBC principal thật kiểm tra tìm trống (50), phần mã (50), tên tài khoản và mã chính xác (1 mỗi lượt); người không phải quản trị bị chặn 51307. Flyway V1–V11 dựng sạch 11/11, lần hai không pending; 19 bảng, 19 PK, 26 FK, 3 trigger, 5 role, Audit, seed và kiểm tra V10/V11 PASS, QA dọn 0. Swing tự tải roster và có bộ lọc lớp; lớp trống vì đăng ký đã hủy là hành vi đúng, không được nhập điểm cho đăng ký HUY. Không chạy lại 15 JUnit hoặc xác nhận đủ thao tác GUI mới; kết quả V10 ở mục 2–3 là lịch sử của lượt đó.
+
+## 6. Diễn tập trực tiếp với người dùng (30/12/2026)
+
+Đối chiếu chỉ đọc trên cơ sở dữ liệu Benchmark sau hai lượt thao tác do người dùng thực hiện theo hướng dẫn:
+
+| Kết quả nghiệp vụ | Quan sát ở SQL Server |
+|---|---|
+| Đăng ký và hủy | 1 đăng ký HUY, 1 đăng ký DANG_KY |
+| Nhập điểm | Điểm tổng kết của đăng ký hoạt động: 8,00/10 |
+| Lập hóa đơn | Tổng 600.000 đồng, 1 chi tiết |
+| Ghi nhận thanh toán mô phỏng | 1 giao dịch, hóa đơn DA_THANH_TOAN |
+
+Không thực hiện ghi dữ liệu trong lượt kiểm chứng này. Kết quả là minh chứng dữ liệu của diễn tập với người dùng; chưa có ảnh/video hoặc xác nhận độc lập từng thao tác đọc (tra cứu lớp, xem hóa đơn/chi tiết) trên giao diện. Kết hợp với 6/6 luồng DAO/service đã kiểm chứng, app đủ để tiến hành chuẩn bị kịch bản báo cáo/demo; không diễn giải là kiểm thử GUI tự động hay đạt tất cả yêu cầu K75. Dữ liệu mẫu hiện đã có hóa đơn thanh toán; để diễn tập lại đầy đủ cần bộ fixture giả lập mới, không sửa thanh toán đã ghi.

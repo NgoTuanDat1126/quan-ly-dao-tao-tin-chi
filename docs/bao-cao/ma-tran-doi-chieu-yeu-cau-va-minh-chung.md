@@ -56,7 +56,7 @@
 | C04 | Ứng dụng không dùng tài khoản quản trị DB | JDBC login riêng, sysadmin=0, db_owner=0, role_ung_dung=1; TaiKhoan bị từ chối 229, DB chính bị từ chối 916 | Đã kiểm chứng trên Benchmark | [Minh chứng 29/12](ket-qua-kiem-thu-ung-dung-2026-12-29.md); TLS local-only exception, strict mặc định |
 | C05 | Parameterized query; BCrypt/Argon2; secrets env | JDBC tham số hóa; BCrypt 3 vai trò xác minh thật; secret qua env tiến trình, DPAPI local, không commit | Đã xác minh luồng DAO/service cục bộ | [app/README-Swing.md](../../app/README-Swing.md); không phân phối shared credential |
 | C06 | Backup/restore và demo phục hồi | Demo 1 → 0 → 1 trên fixture nhỏ; backup COPY_ONLY/CHECKSUM, VERIFYONLY, restore MOVE, CHECKDB không lỗi | Đã chứng minh quy trình phục hồi fixture; chưa backup/restore đầy đủ DB đồ án | [Kịch bản tái lập](../../database/backup/01-demo-sao-luu-phuc-hoi.sql), [kết quả](ket-qua-kiem-thu-sql-2026-12-28.md) |
-| C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Swing login mở, 6/6 luồng UC13/14/15/17/19/20 qua DAO/service với JDBC thật | Đã kiểm chứng tầng nghiệp vụ; chưa đủ thao tác GUI, ORM/OpenAPI cần đối chiếu rubric | [Kết quả](ket-qua-kiem-thu-ung-dung-2026-12-29.md) |
+| C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Swing login mở, 6/6 luồng UC13/14/15/17/19/20 qua DAO/service với JDBC thật; diễn tập tương tác có kết quả đăng ký/hủy, điểm, hóa đơn và thanh toán ở DB | Đã kiểm chứng tầng nghiệp vụ và kết quả ghi của diễn tập; chưa có ảnh/video hoặc xác nhận riêng thao tác đọc GUI; ORM/OpenAPI cần đối chiếu rubric | [Kết quả](ket-qua-kiem-thu-ung-dung-2026-12-29.md) |
 | C08 | ≥15 automated tests tầng dữ liệu trên DB thật (Testcontainers) | 15/15 JUnit SQL Server thật, gồm CHECK 0 tín chỉ; 0 lỗi/skip | Đủ số ca và DB thật cục bộ; chưa chạy Testcontainers | [Mã và hướng dẫn test](../../app/README-Swing.md) |
 | C09 | Docker Compose dựng DB, migration, seed, app | Chưa có cấu hình hoàn chỉnh | Chưa đạt | Xây dựng và kiểm thử trên máy sạch |
 | C10 | Repo, README, CONTRIBUTING, PR/reviewer, tag final | Có repository và README; chưa đủ toàn bộ quy trình release | Một phần | Bổ sung CONTRIBUTING, PR/reviewer, tag sau nghiệm thu |
@@ -65,7 +65,7 @@
 
 | Mã | Tiêu chí | Hiện trạng có căn cứ | Trạng thái | Minh chứng / việc còn lại |
 |---|---|---|---|---|
-| D01 | Báo cáo PDF 30–50 trang, đúng định dạng | Bản thảo 0.3 đủ 8 chương theo kết quả 28–29/12, chưa dàn trang | NHÁP/CHỜ DUYỆT | [Bản thảo](ban-thao-noi-dung-co-the-hoan-thien-truoc.md); hoàn thiện minh chứng GUI và định dạng |
+| D01 | Báo cáo PDF 30–50 trang, đúng định dạng | Bản thảo 0.3 đủ 8 chương theo kết quả 28–29/12, chưa dàn trang | NHÁP/CHỜ DUYỆT | [Bản thảo](ban-thao-noi-dung-co-the-hoan-thien-truoc.md); bổ sung ảnh/video demo và định dạng |
 | D02 | Phụ lục từ điển dữ liệu, phân công | Từ điển A đã có và đối chiếu catalog, chưa có phân công đã xác nhận | Một phần; chờ nhóm duyệt và bổ sung phân công | [Phụ lục A](phu-luc-a-tu-dien-du-lieu.md); xác nhận đóng góp thật của nhóm |
 | D03 | Slide 15 phút | Chưa hoàn thành bản bảo vệ cuối | Chưa đạt | Soạn sau khi ứng dụng và báo cáo ổn định |
 | D04 | Video demo ≤7 phút | Chưa có video demo hoàn chỉnh | Chưa đạt | Quay từ hệ thống chạy thực tế |
@@ -73,7 +73,7 @@
 
 ## 5. Checklist minh chứng thực tế cần thu thập
 
-Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–21](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, 6/6 ca trùng lịch, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có 6 Actual Execution Plan của Q09/Q10/Q22 đã lưu ngày 29/12; E09 có kết quả phục hồi fixture nhỏ 1 → 0 → 1. E10/E11 có kết quả Java 29/12 (6 luồng DAO/service, 15/15 JUnit SQL Server thật), chưa đủ thao tác trực tiếp GUI và Testcontainers. E12 chưa chạy Docker. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
+Kết quả kiểm tra trực tiếp ngày 28/12 được ghi tại [tiến độ đồ án, mục 15–21](../00-tien-do-do-an.md): E01–E07 có kết quả kiểm tra tổng hợp (23/23 smoke checks, 55/55 kiểm tra quyền, 11/11 ca nghiệp vụ, 14/14 ca tiên quyết, 6/6 ca trùng lịch, hai phiên đồng thời, 6 sự kiện Audit); xem [bảng kết quả](ket-qua-kiem-thu-sql-2026-12-28.md). E08 có 6 Actual Execution Plan của Q09/Q10/Q22 đã lưu ngày 29/12; E09 có kết quả phục hồi fixture nhỏ 1 → 0 → 1. E10/E11 có kết quả Java 29/12 (6 luồng DAO/service, 15/15 JUnit SQL Server thật), diễn tập V11 ngày 30/12 có kết quả ghi phù hợp ở DB; chưa có ảnh/video GUI và chưa chạy Testcontainers. E12 chưa chạy Docker. Checklist dưới đây vẫn dùng để thu thập log/ảnh phục vụ nộp báo cáo. Không đánh đồng kết quả tổng hợp với toàn bộ tệp minh chứng.
 
 Chỉ đánh dấu đã có khi nhóm thực sự chụp/lưu kết quả. Không dùng ảnh minh họa hoặc ảnh giao diện thay cho log chạy.
 
