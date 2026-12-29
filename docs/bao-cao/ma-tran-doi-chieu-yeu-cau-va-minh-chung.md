@@ -1,6 +1,6 @@
 # Ma trận đối chiếu yêu cầu đồ án và minh chứng
 
-**Ngày cập nhật:** 29/12/2026  
+**Ngày cập nhật:** 30/12/2026  
 **Mục đích:** Giúp nhóm và giảng viên phân biệt sản phẩm đã xây dựng, nội dung đã được xác nhận chạy, và hạng mục còn thiếu minh chứng.  
 **Nguồn tiêu chí:** `docs/00-yeu-cau-do-an.md` (chuyển đổi từ slide đồ án do nhóm cung cấp).
 
@@ -56,7 +56,7 @@
 | C04 | Ứng dụng không dùng tài khoản quản trị DB | JDBC login riêng, sysadmin=0, db_owner=0, role_ung_dung=1; TaiKhoan bị từ chối 229, DB chính bị từ chối 916 | Đã kiểm chứng trên Benchmark | [Minh chứng 29/12](ket-qua-kiem-thu-ung-dung-2026-12-29.md); TLS local-only exception, strict mặc định |
 | C05 | Parameterized query; BCrypt/Argon2; secrets env | JDBC tham số hóa; BCrypt 3 vai trò xác minh thật; secret qua env tiến trình, DPAPI local, không commit | Đã xác minh luồng DAO/service cục bộ | [app/README-Swing.md](../../app/README-Swing.md); không phân phối shared credential |
 | C06 | Backup/restore và demo phục hồi | Demo 1 → 0 → 1 trên fixture nhỏ; backup COPY_ONLY/CHECKSUM, VERIFYONLY, restore MOVE, CHECKDB không lỗi | Đã chứng minh quy trình phục hồi fixture; chưa backup/restore đầy đủ DB đồ án | [Kịch bản tái lập](../../database/backup/01-demo-sao-luu-phuc-hoi.sql), [kết quả](ket-qua-kiem-thu-sql-2026-12-28.md) |
-| C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Swing login mở, 6/6 luồng UC13/14/15/17/19/20 qua DAO/service với JDBC thật; diễn tập tương tác có kết quả đăng ký/hủy, điểm, hóa đơn và thanh toán ở DB | Đã kiểm chứng tầng nghiệp vụ và kết quả ghi của diễn tập; chưa có ảnh/video hoặc xác nhận riêng thao tác đọc GUI; ORM/OpenAPI cần đối chiếu rubric | [Kết quả](ket-qua-kiem-thu-ung-dung-2026-12-29.md) |
+| C07 | ≥6 nghiệp vụ đầu-cuối qua ORM; gọi procedure; OpenAPI/Swagger; UI | Swing login mở, 6/6 luồng UC13/14/15/17/19/20 qua DAO/service với JDBC thật; diễn tập tương tác có kết quả đăng ký/hủy, điểm, hóa đơn và thanh toán ở DB | Đã kiểm chứng tầng nghiệp vụ và kết quả ghi của diễn tập; chưa có ảnh/video hoặc xác nhận riêng thao tác đọc GUI; giảng viên chấp thuận Swing/JDBC thay ORM/OpenAPI theo xác nhận thành viên nhóm ngày 30/12 | [Kết quả](ket-qua-kiem-thu-ung-dung-2026-12-29.md) |
 | C08 | ≥15 automated tests tầng dữ liệu trên DB thật (Testcontainers) | 15/15 JUnit SQL Server thật, gồm CHECK 0 tín chỉ; 0 lỗi/skip | Đủ số ca và DB thật cục bộ; chưa chạy Testcontainers | [Mã và hướng dẫn test](../../app/README-Swing.md) |
 | C09 | Docker Compose dựng DB, migration, seed, app | Chưa có cấu hình hoàn chỉnh | Chưa đạt | Xây dựng và kiểm thử trên máy sạch |
 | C10 | Repo, README, CONTRIBUTING, PR/reviewer, tag final | Có repository và README; chưa đủ toàn bộ quy trình release | Một phần | Bổ sung CONTRIBUTING, PR/reviewer, tag sau nghiệm thu |
@@ -94,7 +94,7 @@ Chỉ đánh dấu đã có khi nhóm thực sự chụp/lưu kết quả. Khôn
 
 ## 6. Những khác biệt cần xin ý kiến giảng viên
 
-1. Slide có tiêu chí ORM và OpenAPI/Swagger; stack nhóm đã thống nhất là Java Swing + JDBC. Không được mô tả JDBC là ORM hoặc xem Swagger đã đáp ứng nếu chưa có.
+1. Theo xác nhận của thành viên nhóm ngày 30/12/2026, giảng viên đã chấp thuận Java Swing/JDBC thay cho yêu cầu ORM và OpenAPI/Swagger. Ghi nhận đây là chấp thuận do thành viên nhóm báo lại, chưa có văn bản/ảnh lưu trong repo. Không mô tả JDBC là ORM hoặc cho rằng có Swagger; chấp thuận không áp dụng tự động cho tiêu chí khác.
 2. Slide liệt kê DT01–DT10; mã đề tài chính thức của nhóm cần xác nhận. Không tự nhận DT04 chỉ vì nghiệp vụ gần đăng ký học phần.
 3. Các tiêu chí Testcontainers và Docker Compose cần xác định phương án khả thi với SQL Server và môi trường chấm của môn học.
 

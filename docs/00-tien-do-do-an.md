@@ -290,3 +290,8 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 
 - Người dùng tiếp tục diễn tập theo hướng dẫn trên ứng dụng. Đối chiếu độc lập chỉ đọc SQL Server Benchmark: một đăng ký đã hủy, một đăng ký hoạt động có điểm tổng kết 8,00; sau bước học phí, một hóa đơn tổng 600.000 đồng, một chi tiết, một thanh toán, trạng thái DA_THANH_TOAN. Các bước đăng ký lại, nhập điểm, lập hóa đơn và thanh toán có kết quả dữ liệu phù hợp.
 - Sáu luồng đã PASS ở tầng DAO/service ngày 29/12; diễn tập tương tác có kết quả ghi nhận phù hợp ở CSDL, không trực tiếp quan sát/chụp màn hình hoặc xác nhận riêng các thao tác đọc trên GUI. Không sửa dữ liệu trong lượt đối chiếu, giữ dữ liệu demo giả lập. Cần nhóm tự ghi hình lần trình diễn cuối; Docker/Testcontainers, ORM/OpenAPI, ERD và sản phẩm nộp vẫn còn.
+
+## 28. Cập nhật ngày 30/12/2026 – xác nhận công nghệ ứng dụng
+
+- Theo xác nhận của thành viên nhóm ngày 30/12/2026, giảng viên đã chấp thuận Java Swing/JDBC thay cho yêu cầu ORM và OpenAPI/Swagger. Không cần thay đổi stack để đáp ứng hai tiêu chí này theo phạm vi được chấp thuận. JDBC không phải ORM; ứng dụng hiện không có OpenAPI/Swagger. Chưa lưu văn bản/ảnh xác nhận của giảng viên trong repo; nếu có, nhóm bổ sung làm minh chứng. Không suy rộng chấp thuận sang Docker Compose, Testcontainers hoặc tiêu chí đề tài riêng.
+- Bản thảo Word đã dàn 40 trang (bìa, mục lục, 8 chương, Use Case, 16 BR, từ điển dữ liệu 19 bảng/116 cột, phân công và khai báo AI); nhóm rà soát nội dung và điền thông tin còn trống trước khi chốt PDF. Hình ERD cuối, ảnh/video demo, Docker/Testcontainers và phân công thực tế vẫn còn.

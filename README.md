@@ -2,7 +2,7 @@
 
 Đồ án Cơ sở dữ liệu – hệ thống quản lý chương trình đào tạo, học phần, lớp tín chỉ, đăng ký học, kết quả học tập và học phí.
 
-> Đề tài số 7 theo danh sách đề tài riêng của lớp, đã được nhóm xác nhận phân công. Không đồng nhất với mã DT07 trong slide danh mục mẫu; các tiêu chí riêng và cách đối chiếu Swing/JDBC với ORM/OpenAPI cần xác nhận theo yêu cầu giảng viên.
+> Đề tài số 7 theo danh sách đề tài riêng của lớp, đã được nhóm xác nhận phân công. Không đồng nhất với mã DT07 trong slide danh mục mẫu; các tiêu chí đề tài riêng cần xác nhận. Theo xác nhận của thành viên nhóm ngày 30/12/2026, giảng viên chấp thuận Java Swing/JDBC thay cho ORM và OpenAPI/Swagger.
 
 ## Công nghệ đã thống nhất
 - Ngôn ngữ: Java.
@@ -37,7 +37,8 @@
 - [ ] Hoàn thiện ảnh ERD cuối và Docker Compose/Testcontainers.
 - [x] Java Swing Maven/JDK 26 build PASS, màn hình login mở; BCrypt, DAO tham số hóa và cấu hình qua env. V11 bổ sung lọc lớp, tự tải roster và tìm theo mã/tài khoản.
 - [x] 15/15 JUnit SQL Server thật, 6/6 luồng chính qua DAO/service với JDBC principal riêng; sysadmin/db_owner 0/0; đọc TaiKhoan và DB chính bị từ chối.
-- [ ] Diễn tập đủ 6 luồng thao tác GUI; làm rõ ORM/OpenAPI, chưa chạy Testcontainers.
+- [x] Đối chiếu kết quả ghi dữ liệu của diễn tập Swing V11; giảng viên chấp thuận Swing/JDBC thay ORM/OpenAPI theo xác nhận của nhóm.
+- [ ] Lưu ảnh/video thao tác GUI, chạy Testcontainers và Docker Compose.
 - [ ] Báo cáo cuối 30–50 trang, phụ lục phân công/khai báo AI, slide, video và tag final.
 
 Các kiểm thử nghiệp vụ thực hiện trên Benchmark hoặc database QA độc lập. Cập nhật tiên quyết, 5 role và V10 chưa áp dụng lên database chính; Benchmark có bộ demo riêng. Số ca đạt ở từng nhóm không phải tỷ lệ hoàn thành toàn đồ án. Dữ liệu là giả lập, không phải dữ liệu thực tế của nhà trường.

@@ -102,3 +102,7 @@ Repo cần có:
 - Đây là bản chuyển đổi yêu cầu từ slide, không phải bằng chứng hạng mục đã hoàn thành.
 - Chỉ đánh dấu hoàn thành khi có minh chứng chạy được hoặc tài liệu tương ứng.
 - Không tự ý bỏ/giảm tiêu chí. Khác biệt giữa stack đã chọn và slide phải được ghi nhận rõ và xin xác nhận giảng viên khi cần.
+
+## 8. Xác nhận áp dụng cho dự án (30/12/2026)
+
+Theo xác nhận của thành viên nhóm ngày 30/12/2026, giảng viên đã chấp thuận Java Swing/JDBC thay cho yêu cầu ORM và OpenAPI/Swagger. Đây là xác nhận do thành viên nhóm báo lại, chưa có văn bản/ảnh minh chứng trong repo. Bản chép tiêu chí slide ở trên được giữ nguyên; không tự miễn các mục Docker, Testcontainers hoặc kịch bản riêng.

@@ -1,6 +1,6 @@
 # BẢN THẢO NỘI DUNG BÁO CÁO – QUẢN LÝ ĐÀO TẠO THEO TÍN CHỈ
 
-> **Trạng thái: NHÁP 0.3 – CHỜ DUYỆT nội dung (29/12/2026).** Bản thảo 8 chương theo slide K75, cập nhật thực nghiệm SQL, migration và Java. Số liệu đã kiểm chứng được phân biệt với yêu cầu còn thiếu; chưa dàn trang Word/PDF, chưa phải bản nộp cuối.
+> **Trạng thái: NHÁP 0.4 – CHỜ DUYỆT nội dung (30/12/2026).** Bản thảo 8 chương theo slide K75, cập nhật thực nghiệm SQL, migration và Java. Số liệu đã kiểm chứng được phân biệt với yêu cầu còn thiếu; đã dàn bản Word để rà soát, chưa phải bản PDF nộp cuối.
 
 ## 1. Tổng quan đề tài
 
@@ -41,7 +41,7 @@ Stack đã thống nhất trong nhóm:
 
 SSMS là công cụ quản trị, không phải hệ quản trị cơ sở dữ liệu; dịch vụ lưu trữ và xử lý dữ liệu là SQL Server Database Engine.
 
-**Lưu ý đối chiếu yêu cầu:** Slide môn học có tiêu chí ORM, OpenAPI/Swagger, Docker Compose và Testcontainers. Stack JDBC/Java Swing hiện tại chưa tự động đáp ứng các tiêu chí ORM và OpenAPI/Swagger. Nhóm cần xác nhận cách xử lý khác biệt này với giảng viên; không trình bày JDBC như ORM hoặc tuyên bố đã có Swagger khi chưa triển khai.
+**Lưu ý đối chiếu yêu cầu:** Slide môn học có tiêu chí ORM, OpenAPI/Swagger, Docker Compose và Testcontainers. Theo xác nhận của thành viên nhóm ngày 30/12/2026, giảng viên đã chấp thuận Java Swing/JDBC thay cho yêu cầu ORM và OpenAPI/Swagger. Vì vậy nhóm giữ stack hiện tại và không mô tả JDBC là ORM hoặc tuyên bố đã triển khai Swagger. Chưa lưu văn bản xác nhận; Docker Compose và Testcontainers vẫn là các yêu cầu riêng.
 
 ## 2. Phân tích yêu cầu nghiệp vụ
 
@@ -417,13 +417,13 @@ JUnit trên SQL Server thật (QA V10): **15/15 PASS, 0 lỗi, 0 bỏ qua, 21,37
 
 ### 7.6. Giới hạn và khả năng triển khai
 
-Đã có mã Swing, thao tác JDBC thật, dữ liệu giả lập và kết quả ghi nhận từ diễn tập người dùng; cần lưu ảnh/video của sáu luồng GUI. Chưa chạy Docker Compose/Testcontainers. JDBC không phải ORM; OpenAPI/Swagger chưa có, cần đối chiếu stack đã thống nhất với rubric giảng viên. Không dùng dữ liệu cá nhân thật; minh chứng được ghi từ SQL và thao tác ứng dụng trên dataset tự sinh.
+Đã có mã Swing, thao tác JDBC thật, dữ liệu giả lập và kết quả ghi nhận từ diễn tập người dùng; cần lưu ảnh/video của sáu luồng GUI. Chưa chạy Docker Compose/Testcontainers. Giảng viên đã chấp thuận Swing/JDBC thay cho ORM và OpenAPI/Swagger theo xác nhận của thành viên nhóm ngày 30/12; ứng dụng không triển khai hai công nghệ này. Chưa lưu văn bản xác nhận. Không dùng dữ liệu cá nhân thật; minh chứng được ghi từ SQL và thao tác ứng dụng trên dataset tự sinh.
 
 ## 8. Kết luận tạm thời
 
 Đồ án đã hình thành nền tảng nghiệp vụ, cơ sở dữ liệu 19 bảng, 21 Use Case và 16 BR; CSDL có dữ liệu benchmark đạt ngưỡng. Các ca SQL, đồng thời, Audit, phục hồi fixture đã kiểm chứng, 3 truy vấn đo trước/sau có 6 actual plan và đầu ra tương đương. Migration V1–V11 dựng sạch, Java Swing đã biên dịch, 15 JUnit thật đạt và 6 luồng DAO/service với principal riêng chạy thành công.
 
-Chưa coi đồ án là hoàn thành cuối kỳ: cần lưu minh chứng GUI, Docker/Testcontainers, xác nhận ORM/OpenAPI và tiêu chí riêng với giảng viên; hình ERD cuối của nhóm, đối chiếu phân công, khai báo AI, và đóng gói báo cáo PDF 30–50 trang, slide 15 phút, video ≤7 phút, tag final. Các hạn chế SQL được phân biệt với phần đã đạt; không cần thêm ca kiểm thử chỉ để tăng số lượng nếu đã đáp ứng tiêu chí.
+Chưa coi đồ án là hoàn thành cuối kỳ: cần lưu minh chứng GUI, Docker/Testcontainers, xác nhận tiêu chí riêng với giảng viên và lưu minh chứng chấp thuận stack nếu có; hình ERD cuối của nhóm, đối chiếu phân công, khai báo AI, và đóng gói báo cáo PDF 30–50 trang, slide 15 phút, video ≤7 phút, tag final. Các hạn chế SQL được phân biệt với phần đã đạt; không cần thêm ca kiểm thử chỉ để tăng số lượng nếu đã đáp ứng tiêu chí.
 
 ### Phụ lục khai báo AI – đề xuất để nhóm xác nhận
 
