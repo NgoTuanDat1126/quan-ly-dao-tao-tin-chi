@@ -1,6 +1,6 @@
 # BẢN THẢO NỘI DUNG BÁO CÁO – QUẢN LÝ ĐÀO TẠO THEO TÍN CHỈ
 
-> **Trạng thái: NHÁP 0.2 – CHỜ DUYỆT nội dung (28/12/2026).** Bản thảo theo 8 chương của slide K75, cập nhật thực nghiệm SQL ngày 24–28/12. Chương 1–6 được biên tập trên thiết kế đã duyệt và kết quả đã kiểm chứng; chương 7–8 còn nội dung cần bổ sung. Chưa dàn trang Word/PDF, chưa phải bản nộp cuối.
+> **Trạng thái: NHÁP 0.3 – CHỜ DUYỆT nội dung (29/12/2026).** Bản thảo 8 chương theo slide K75, cập nhật thực nghiệm SQL, migration và Java. Số liệu đã kiểm chứng được phân biệt với yêu cầu còn thiếu; chưa dàn trang Word/PDF, chưa phải bản nộp cuối.
 
 ## 1. Tổng quan đề tài
 
@@ -169,7 +169,7 @@ DDL tạo 19 bảng, 26 khóa ngoại, các PK, khóa duy nhất ghép, CHECK, N
 
 ### 4.1. Triển khai và dữ liệu thử nghiệm
 
-CSDL được triển khai trên SQL Server; kiểm kê trực tiếp ngày 28/12/2026 sử dụng phiên bản 17.0.1000.7. Các ca có ghi dữ liệu và kiểm thử phân quyền được thực hiện trên database `QuanLyDaoTaoTinChi_Benchmark` bằng dữ liệu giả lập riêng. Database chính `QuanLyDaoTaoTinChi` không bị thay đổi trong các đợt thử nghiệm này. Hai database có cùng số lượng dữ liệu tổng hợp đã kiểm đếm, nhưng không kết luận mọi bản ghi giống nhau.
+CSDL được triển khai trên SQL Server; kiểm kê trực tiếp ngày 28/12/2026 sử dụng phiên bản 17.0.1000.7. Các ca SQL ngày 28/12 có ghi dữ liệu và kiểm thử phân quyền được thực hiện trên database `QuanLyDaoTaoTinChi_Benchmark` bằng dữ liệu giả lập riêng. Database chính `QuanLyDaoTaoTinChi` không bị thay đổi trong các đợt thử nghiệm này. Hai database có cùng số lượng dữ liệu tổng hợp đã kiểm đếm, nhưng không kết luận mọi bản ghi giống nhau.
 
 | Đối tượng/dữ liệu | Số lượng | Trạng thái |
 |---|---:|---|
@@ -181,7 +181,7 @@ CSDL được triển khai trên SQL Server; kiểm kê trực tiếp ngày 28/1
 | Trigger đang bật / index bổ sung đang bật | 3 / 7 | Đã xác minh |
 | Database role | 5 | Đã triển khai và kiểm thử trên Benchmark; database chính chưa áp dụng |
 
-Script seed sinh dữ liệu lớn có tiền tố nhận diện riêng; dữ liệu không phải hồ sơ sinh viên thật. Mức 10.000 bản ghi giao dịch và 100.000 bản ghi ở bảng lớn đã đạt. Kết nối Java/JDBC từng được xác nhận ở giai đoạn trước, nhưng các thử nghiệm SQL hiện tại được thực hiện trực tiếp trên server, không phải qua ứng dụng Java.
+Script seed sinh dữ liệu lớn có tiền tố nhận diện riêng; dữ liệu không phải hồ sơ sinh viên thật. Mức 10.000 bản ghi giao dịch và 100.000 bản ghi ở bảng lớn đã đạt. Số liệu bảng là ảnh chụp trạng thái ngày 28/12. Thử nghiệm SQL ngày đó thực hiện trực tiếp trên server; ngày 29/12 có thêm 7 procedure V10 trên Benchmark, dữ liệu demo riêng và kiểm thử Java (chương 7).
 
 ### 4.2. View và function
 
@@ -194,7 +194,7 @@ Script seed sinh dữ liệu lớn có tiền tố nhận diện riêng; dữ li
 | fn_TongTinChiDangKy | Tính tổng tín chỉ đăng ký đang hoạt động trong học kỳ |
 | fn_HocPhiDuKien | Tính học phí dự kiến theo học kỳ và đơn giá |
 
-4 view và 2 function đã được xác minh có mặt; kết quả truy vấn cơ sở từng được ghi nhận trong ảnh SSMS ngày 24/12. Các view được cấp quyền đọc có chọn lọc; giới hạn theo từng giảng viên/sinh viên vẫn cần triển khai đầy đủ ở tầng nghiệp vụ.
+4 view và 2 function đã được xác minh có mặt; kết quả truy vấn cơ sở từng được ghi nhận trong ảnh SSMS ngày 24/12. Các view được cấp quyền đọc có chọn lọc; giới hạn theo từng giảng viên/sinh viên được bổ sung bằng procedure V10 và service (chương 7), chưa chứng minh toàn bộ phân quyền production.
 
 ### 4.3. Stored procedure và các điểm kiểm tra
 
@@ -217,7 +217,7 @@ Các thủ tục dùng TRY/CATCH, transaction, XACT_ABORT và rollback khi lỗi
 
 ### 4.5. Phân quyền và bảo mật
 
-Triển khai 5 role trên Benchmark bằng GRANT/REVOKE. Kiểm tra bằng principal WITHOUT LOGIN tạm, sau kiểm tra rollback; không gán role vào tài khoản thực.
+Ngày 28/12 triển khai 5 role trên Benchmark bằng GRANT/REVOKE. Kiểm tra bằng principal WITHOUT LOGIN tạm, sau kiểm tra rollback; lượt này chưa gán role vào tài khoản thực.
 
 | Role | Quyền trực tiếp | Ca quyền đạt |
 |---|---:|---:|
@@ -228,7 +228,7 @@ Triển khai 5 role trên Benchmark bằng GRANT/REVOKE. Kiểm tra bằng princ
 | role_ung_dung | 7 | 11/11 |
 | **Tổng** | **96** | **55/55** |
 
-Đối chiếu hai chiều với script không thiếu hoặc thừa quyền. Kiểm tra SELECT TOP(0) thực tế trên view/bảng; bốn trường hợp đọc TaiKhoan không được phép trả lỗi 229. Quyền EXECUTE được xác minh qua HAS_PERMS_BY_NAME, không phải gọi từng thủ tục ghi dữ liệu dưới mỗi principal. Sinh viên/giảng viên được cấp view tổng quan lớp, không trực tiếp đọc bảng tài khoản. Role ứng dụng chỉ sử dụng trong tầng ứng dụng tin cậy. Chưa xác minh cơ chế xác thực riêng từng người dùng qua Java, principal tối thiểu quyền, BCrypt và truy vấn tham số hóa.
+Đối chiếu hai chiều với script không thiếu hoặc thừa quyền. Kiểm tra SELECT TOP(0) thực tế trên view/bảng; bốn trường hợp đọc TaiKhoan không được phép trả lỗi 229. Quyền EXECUTE được xác minh qua HAS_PERMS_BY_NAME, không phải gọi từng thủ tục ghi dữ liệu dưới mỗi principal. Sinh viên/giảng viên được cấp view tổng quan lớp, không trực tiếp đọc bảng tài khoản. Role ứng dụng chỉ sử dụng trong tầng ứng dụng tin cậy. Ngày 29/12 thêm 7 quyền EXECUTE qua V10 (role_ung_dung có 14 quyền trực tiếp), đã kiểm chứng JDBC login riêng, BCrypt và DAO tham số hóa trong chương 7. Bảng trên là minh chứng quyền tại ngày 28/12, không phải tổng grant hiện tại.
 
 ### 4.6. Kiểm thử các nghiệp vụ trọng tâm
 
@@ -308,7 +308,19 @@ Cả hai phương án trên database benchmark cùng dữ liệu, cùng trạng 
 
 Lần đo cho thấy giảm rõ logical reads, phù hợp với việc loại bỏ gọi hàm theo từng dòng; DangKyTinChi trong scalar UDF có scan count 100.003, 200.110 logical reads, trong bản CTE có 792 logical reads. Giữ nguyên hàm dùng chung; bản tối ưu là thay đổi ở truy vấn thử nghiệm, không phải chứng minh index giúp mọi truy vấn.
 
-[Chi tiết số liệu đo](../../database/performance/README.md). Để đáp ứng đầy đủ rubric tiêu chí ít nhất 3 truy vấn chậm, nhóm còn cần lưu Actual Execution Plan trước/sau cho các truy vấn phù hợp, tái lập phép đo cùng điều kiện và chọn thêm ứng viên chậm trên dữ liệu hiện có. Script benchmark cũ có USE và học kỳ cố định; khi tái lập dùng đúng database thử nghiệm và học kỳ có dữ liệu, không chạy nhầm database chính. Không suy diễn một phép tối ưu thành hoàn thành toàn tiêu chí.
+### 5.6. Đo đủ ba truy vấn chậm và lưu Actual Execution Plan (29/12)
+
+Lượt đo mới trên Benchmark, học kỳ 3 cùng dữ liệu (100.003 SV, 10.005 đăng ký) và 7 index bổ sung đang bật; không thay đổi index hoặc xóa cache. So sánh toàn bộ dòng/cột, ghi IO/TIME tách lượt thu XML. Kết quả:
+
+| Truy vấn | Dòng mỗi bản | Sai khác | Logical reads trước → sau | CPU ms | Elapsed ms |
+|---|---:|---:|---:|---:|---:|
+| Q09 | 100.003 | 0 | 242.058 → 2.740 | 610 → 234 | 1.003 → 448 |
+| Q10 | 10.003 | 0 | 31.981 → 1.987 | 188 → 78 | 951 → 100 |
+| Q22 | 100.003 | 0 | 1.932 → 2.635 | 25.110 → 204 | 27.430 → 310 |
+
+Q09 tổng hợp bằng CTE, giảm 98,87% reads; Q10 tổng hợp trước khi JOIN và xếp hạng, giảm 93,79% reads (HASH JOIN cần đánh giá lại nếu phân bố dữ liệu đổi). Q22 chuyển scalar UDF sang tổng hợp tập hợp, giữ NULL nếu thiếu đơn giá và 0 khi không đăng ký; giảm 98,87% elapsed, tuy reads tăng, không coi là giảm IO. Một số plan có spill tempdb. Mỗi biến thể có một mẫu chính, không khẳng định hiệu năng production.
+
+Sáu actual plan có runtime counters đã lưu trong [thư mục 29/12](../../database/performance/2026-12-29/) và [Measure.ps1](../../database/performance/2026-12-29/Measure.ps1) tái lập có guard và tự tìm học kỳ. [Bảng số liệu đầy đủ](../../database/performance/README.md). Đủ ba truy vấn đo trước/sau theo ngưỡng định lượng, Q06 và Q11 được giữ làm đối chứng không cải thiện.
 
 ## 6. Giao dịch, đồng thời và khả năng phục hồi
 
@@ -357,30 +369,70 @@ Chuỗi 1 → 0 → 1 chứng minh dữ liệu marker được lấy lại từ 
 
 ### 6.5. Đánh giá
 
-Kết quả đã xác nhận ba nghiệp vụ trọng tâm của nhóm ở mức ca đại diện: tiên quyết, trùng lịch và tranh chỗ cuối; kiểm toán đăng ký và sao lưu/phục hồi fixture cũng có kết quả. Những yêu cầu chưa hoàn thành là chứng minh toàn bộ nhánh nghiệp vụ, kiểm thử tải theo tiêu chí riêng nếu áp dụng, bảo mật theo người dùng cuối, kiểm thử tự động tầng dữ liệu ứng dụng và khả năng dựng sạch. Không cần chạy lại các ca đã đạt nếu không cần tái lập minh chứng.
+Kết quả đã xác nhận ba nghiệp vụ trọng tâm của nhóm ở mức ca đại diện: tiên quyết, trùng lịch và tranh chỗ cuối; kiểm toán đăng ký và sao lưu/phục hồi fixture cũng có kết quả. Chưa kiểm chứng mọi nhánh nghiệp vụ hay tải theo tiêu chí riêng nếu áp dụng. Kiểm thử tầng dữ liệu ứng dụng và dựng sạch được bổ sung ở chương 7; bảo mật triển khai production vẫn có giới hạn. Không cần chạy lại các ca đã đạt nếu không cần tái lập minh chứng.
 
-## 7. Tích hợp ứng dụng – chờ hoàn thiện
+## 7. Tích hợp ứng dụng và kiểm thử
 
-Kiến trúc dự kiến Java Swing theo View – Controller/Service – DAO – Model, kết nối JDBC SQL Server. Bước nền tảng Maven/JDBC được xác minh trực tiếp ngày 28/12, mã nguồn được đồng bộ tại [app/](../../app/).
+### 7.1. Kiến trúc và môi trường
 
-| Hạng mục | Kết quả |
+Java Swing (View và điều phối sự kiện), Service xác thực và kiểm tra vai trò, DAO truy cập SQL Server bằng JDBC tham số hóa. Các tác vụ CSDL chạy nền, tránh chặn luồng giao diện. Maven JDK 26.0.2.1, driver SQL Server 13.6.3.jre11; mã nguồn [app/](../../app/). Build thành công, 5 lớp ứng dụng và 2 lớp kiểm thử; đã xác nhận cửa sổ login thực sự mở.
+
+### 7.2. Dựng sạch bằng migration
+
+Flyway Maven Plugin 11.8.2 tổ chức V1–V10 gồm domain/schema, view, function, đăng ký, hóa đơn, trigger, index, role, seed nhỏ và API Swing. Audit bootstrap đặc quyền tách riêng; kiểm tra đúng database và schema. Trên DB QA độc lập, 10/10 migration thành công, lần hai không pending; đủ 19 bảng dbo, 19 PK, 26 FK, 3 trigger và 5 role. Bảng migration.flyway_schema_history là metadata, không thêm thực thể nghiệp vụ. Seed giả lập có một hóa đơn 600.000 đồng; không trùng khi chạy lại. QA được dọn. Không tái áp dụng migration sạch lên CSDL đang có dữ liệu. [Nguồn migration](../../database/migrations/README.md).
+
+### 7.3. Phân quyền và tài khoản
+
+Ứng dụng xác thực người dùng bằng BCrypt, giữ vai trò và mã tài khoản xác thực trong session. Tách danh tính ứng dụng SQL và người dùng nghiệp vụ. SQL login riêng có CHECK_POLICY, không sysadmin hoặc db_owner, thuộc role_ung_dung. Kết nối đưa qua biến môi trường tiến trình; secret lưu DPAPI cục bộ, không commit. TLS mã hóa; profile local được duyệt ngoại lệ xác minh chứng chỉ chỉ trên localhost/SQLEXPRESS/Benchmark. Mặc định strict; không dùng ngoại lệ từ xa. 7 procedure V10 cho tra cứu login theo tên, danh sách đăng ký, phân công lớp/roster, điểm, học phí và tìm sinh viên theo vai trò; chỉ EXECUTE cần thiết, không cấp đọc/ghi trực tiếp bảng TaiKhoan hoặc DangKyTinChi.
+
+| Kiểm tra từ JDBC login thực tế | Kết quả |
 |---|---|
-| NetBeans / Maven | 31 / 3.9.16 |
-| JDK / Java target | 26.0.2.1 / 26 |
-| Driver | mssql-jdbc 13.6.3.jre11 |
-| Build offline, biên dịch mới | PASS, 3 lớp |
-| TestConnection trên Benchmark | PASS, exit 0 |
-| Sai cấu hình auth hoặc kết nối master | Bị chặn, exit 1 |
+| Database / sysadmin / db_owner | Benchmark / 0 / 0 |
+| Role_ung_dung, quyền trực tiếp | Có / 14 |
+| EXECUTE đã kiểm tra | 13/13 |
+| SELECT view tổng quan | Thành công |
+| SELECT TaiKhoan | Từ chối 229 |
+| Truy cập database chính | Từ chối 916 |
 
-Kết nối được tách sang biến môi trường; mặc định profile Windows local dùng Benchmark, không password ghi cứng; TLS bật, strict yêu cầu chứng chỉ tin cậy. Ngày 28/12, kết nối JDBC dev dùng Windows Authentication và có quyền sysadmin/db_owner, role_ung_dung chưa có thành viên. Ngày 29/12 đã xác minh Mixed Mode sau restart do người dùng thực hiện, sa vẫn tắt; TLS xác minh chứng chỉ chưa thành công do chứng chỉ tự sinh, chưa cấp principal mới. Đây là kết nối thử nghiệm, chưa đáp ứng principal tối thiểu quyền. Main mới ở mức Hello World, chưa có màn hình Swing/DAO/service hoặc BCrypt; không có luồng nghiệp vụ Java đầu-cuối được chứng minh.
+Ứng dụng desktop hiện là demo trên máy tin cậy với dữ liệu giả lập; không phân phối thông tin đăng nhập SQL dùng chung. Procedure cũ tin ID do service đã xác thực truyền; nếu triển khai trên máy khách không đáng tin cần backend xác thực và kiểm tra quyền phía máy chủ. Không tuyên bố đây là phân quyền đa người dùng production.
 
-Cần bổ sung: xác thực BCrypt, role theo người dùng, truy vấn tham số hóa, cấu hình bí mật ngoài mã nguồn, các nghiệp vụ đăng ký/hủy và nghiệp vụ quản lý chính, gọi stored procedure, tối thiểu 15 kiểm thử tự động trên CSDL thật, migration và Docker Compose. JDBC không phải ORM. Việc đáp ứng rubric ORM/OpenAPI bằng stack desktop cần làm rõ theo yêu cầu giảng viên. Không trình bày chức năng chưa chạy hoặc mockup như kết quả thực tế.
+### 7.4. Các luồng nghiệp vụ chính
+
+| UC | Vai trò | Kết quả đã kiểm chứng |
+|---|---|---|
+| UC13 | Sinh viên | Xem lớp – PASS |
+| UC14 | Sinh viên | Đăng ký – PASS |
+| UC15 | Sinh viên | Hủy đăng ký – PASS |
+| UC17 | Giảng viên | Nhập điểm 8,25, sinh viên tra cứu lại – PASS |
+| UC19 | Quản trị viên/Sinh viên | Lập hóa đơn và xem chi tiết 600.000 đồng – PASS |
+| UC20 | Quản trị viên | Thanh toán đủ, trạng thái đã thanh toán – PASS |
+
+Cả ba vai trò demo đăng nhập BCrypt thật, 6/6 luồng chạy qua DAO/service với chính principal ứng dụng trên Benchmark; rollback các thao tác kiểm thử, giữ bộ demo nhỏ. Phạm vi này chưa bao gồm sáu lượt thao tác GUI bằng chuột; đã mở thành công màn hình login. Không mô tả màn hình hoặc chức năng chưa xác minh như kết quả chạy trực tiếp.
+
+### 7.5. Kiểm thử tự động
+
+JUnit trên SQL Server thật (QA V10): **15/15 PASS, 0 lỗi, 0 bỏ qua, 21,37 giây**. Các ca cụ thể gồm danh mục/xác thực, đăng ký, đăng ký trùng, đầy, trùng lịch, tiên quyết 3,99 và 4,00, hủy đúng/sai chủ, nhập điểm đúng/sai giảng viên, snapshot, thanh toán đủ/thiếu và vi phạm CHECK 0 tín chỉ. Dữ liệu fixture commit riêng, xác minh độc lập và dọn DB QA; không dùng mock. User QA tạm thuộc role_ung_dung, khác với login thực tế đã kiểm ở mục 7.3. [Kết quả chi tiết](ket-qua-kiem-thu-ung-dung-2026-12-29.md) và [hướng dẫn](../../app/README-Swing.md).
+
+### 7.6. Giới hạn và khả năng triển khai
+
+Đã có mã Swing, thao tác JDBC thật và dữ liệu giả lập; cần diễn tập sáu luồng GUI. Chưa chạy Docker Compose/Testcontainers. JDBC không phải ORM; OpenAPI/Swagger chưa có, cần đối chiếu stack đã thống nhất với rubric giảng viên. Không dùng dữ liệu cá nhân thật; minh chứng được ghi từ SQL và thao tác ứng dụng trên dataset tự sinh.
 
 ## 8. Kết luận tạm thời
 
-Đồ án đã hình thành nền tảng nghiệp vụ, thiết kế cơ sở dữ liệu 19 bảng và phân tích chuẩn hóa; CSDL được triển khai, có dữ liệu benchmark đạt ngưỡng, 22 truy vấn, 4 view, 2 function, 4 procedure, 3 trigger, 7 index bổ sung. Đã thực nghiệm 23/23 smoke checks, 55/55 kiểm tra quyền trên Benchmark, 11/11 ca nghiệp vụ/trigger, 14/14 kiểm tra tiên quyết, 6/6 kiểm tra trùng lịch, hai phiên tranh chỗ cuối, Audit và phục hồi fixture. Q09 đã giảm logical reads 98,87% bằng CTE trên một bộ dữ liệu được kiểm tra tương đương.
+Đồ án đã hình thành nền tảng nghiệp vụ, cơ sở dữ liệu 19 bảng, 21 Use Case và 16 BR; CSDL có dữ liệu benchmark đạt ngưỡng. Các ca SQL, đồng thời, Audit, phục hồi fixture đã kiểm chứng, 3 truy vấn đo trước/sau có 6 actual plan và đầu ra tương đương. Migration V1–V10 dựng sạch, Java Swing đã biên dịch, 15 JUnit thật đạt và 6 luồng DAO/service với principal riêng chạy thành công.
 
-Chưa thể coi toàn đồ án hoàn thành: còn Actual Execution Plan và ít nhất ba truy vấn chậm phù hợp; nhóm rà soát phụ lục từ điển và xuất ảnh ERD; migration, Java Swing, principal ứng dụng, kiểm thử tự động và Docker; phụ lục phân công, trích dẫn nguồn và khai báo AI theo quy định. Chưa xuất PDF 30–50 trang, slide 15 phút, video ≤7 phút và tag final. Sau khi nhóm duyệt các phần đã biên tập, bổ sung chương 7 và chốt chương 8 từ kết quả thực tế.
+Chưa coi đồ án là hoàn thành cuối kỳ: cần diễn tập GUI, Docker/Testcontainers, xác nhận ORM/OpenAPI và tiêu chí riêng với giảng viên; hình ERD cuối của nhóm, đối chiếu phân công, khai báo AI, và đóng gói báo cáo PDF 30–50 trang, slide 15 phút, video ≤7 phút, tag final. Các hạn chế SQL được phân biệt với phần đã đạt; không cần thêm ca kiểm thử chỉ để tăng số lượng nếu đã đáp ứng tiêu chí.
+
+### Phụ lục khai báo AI – đề xuất để nhóm xác nhận
+
+| Hạng mục | Hỗ trợ AI đã quan sát | Người thực hiện/rà soát của nhóm |
+|---|---|---|
+| SQL và đo hiệu năng | Soạn script/fixture, tự động hóa kiểm thử, tổng hợp kết quả | Nhóm xác nhận phân công/PR thực tế |
+| Báo cáo, từ điển, Use Case | Biên tập từ đặc tả đã duyệt, đối chiếu catalog, tạo hình và bảng minh chứng | Nhóm duyệt nội dung |
+| Java và migration | Hỗ trợ mã nguồn DAO/Swing, cấu hình, migration và kiểm thử | Nhóm xác nhận đóng góp và review |
+| ERD và chuẩn hóa | Chỉ ghi nhận hỗ trợ rà soát; cần nhóm xác nhận chính mình thiết kế và giải thích | Chưa xác nhận tên cá nhân |
+
+Không tự gán tác giả hoặc tạo lịch sử đóng góp. Dữ liệu tự sinh; ghi nguồn mã/thư viện và quyết định thiết kế. Đây là bản dự thảo phụ lục, không phải tuyên bố đã hoàn tất quy định AI.
 
 ## Tài liệu nguồn dùng để biên tập
 
@@ -392,5 +444,6 @@ Chưa thể coi toàn đồ án hoàn thành: còn Actual Execution Plan và ít
 6. [Bảng kết quả kiểm thử ngày 28/12](ket-qua-kiem-thu-sql-2026-12-28.md).
 7. [Số liệu hiệu năng Q06, Q09, Q11](../../database/performance/README.md).
 8. [Ma trận đối chiếu yêu cầu và minh chứng](ma-tran-doi-chieu-yeu-cau-va-minh-chung.md).
+9. [Kiểm thử ứng dụng 29/12](ket-qua-kiem-thu-ung-dung-2026-12-29.md), [Flyway migration](../../database/migrations/README.md) và [Java Swing](../../app/README-Swing.md).
 
 Danh mục này giúp truy vết nguồn, chưa phải danh mục trích dẫn IEEE/APA cuối. Nhóm cần rà soát lý do thiết kế, giải thích SQL, khai báo AI và các đóng góp thực tế theo quy định học thuật trong slide.

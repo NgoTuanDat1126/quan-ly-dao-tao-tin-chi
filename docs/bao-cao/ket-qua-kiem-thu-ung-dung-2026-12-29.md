@@ -1,0 +1,76 @@
+# Kết quả kiểm thử ứng dụng và dựng sạch – 29/12/2026
+
+**Trạng thái: ĐÃ THỰC THI theo phạm vi ghi dưới đây; CHỜ DUYỆT trình bày.** Nguồn mã và hướng dẫn được đồng bộ vào commit [b28a4bd](https://github.com/NgoTuanDat1126/quan-ly-dao-tao-tin-chi/commit/b28a4bdc729a3cfacf45caaf25f8bf5a5a0b1faa). Dữ liệu đều giả lập; không công bố mật khẩu, tên máy hoặc dữ liệu sinh viên thật.
+
+## 1. Dựng sạch
+
+Flyway Maven Plugin 11.8.2, Microsoft JDBC 13.6.3.jre11, SQL Server Express. Database QA tên riêng được tạo và dọn độc lập, không tác động database chính. Lượt cuối: V1–V10 áp dụng đủ 10/10 (0,752 s theo Flyway); lần chạy lại không có migration pending.
+
+| Kiểm tra | Quan sát |
+|---|---|
+| Bảng nghiệp vụ dbo | 19 đúng danh sách |
+| PK / FK | 19 / 26 |
+| Bảng lịch sử | migration.flyway_schema_history, metadata không phải bảng ERD |
+| Trigger / DB Audit / role | 3 bật / bật / 5 |
+| Seed nhỏ | 1 sinh viên, 1 đăng ký, hóa đơn mẫu đã thanh toán 600.000 đồng |
+| Dữ liệu trùng sau lượt hai | 0 |
+| Database QA còn lại | 0 |
+
+Nguồn [migration](../../database/migrations/README.md). Tách Audit bootstrap khỏi migration, không chạy chuỗi tạo sạch lên DB có dữ liệu. Không chạy Docker hoặc seed benchmark trong lần dựng sạch.
+
+## 2. Kiểm thử tầng dữ liệu ứng dụng
+
+Maven BUILD SUCCESS, JDK 26.0.2.1, 5 lớp ứng dụng và 2 lớp kiểm thử. JUnit chạy trên SQL Server thật trong DB QA V10: **15 đạt, 0 lỗi, 0 bỏ qua, 21,37 giây**. User kiểm thử tạm thuộc role_ung_dung; chưa phải đăng nhập SQL thật ở lượt này.
+
+| # | Ca kiểm thử | Kết quả |
+|---:|---|---|
+| 1 | Danh mục lớp và xác thực BCrypt đúng/sai | PASS |
+| 2 | Đăng ký hợp lệ | PASS |
+| 3 | Đăng ký trùng (51006) | PASS |
+| 4 | Hết chỗ (51007) | PASS |
+| 5 | Trùng lịch (51008) | PASS |
+| 6 | Tiên quyết 3,99 bị từ chối (51010) | PASS |
+| 7 | Tiên quyết 4,00 được chấp nhận | PASS |
+| 8 | Hủy hợp lệ | PASS |
+| 9 | Hủy sai chủ sở hữu (51013) | PASS |
+| 10 | Giảng viên phụ trách nhập 8,25, lưu người nhập và thời điểm | PASS |
+| 11 | Giảng viên không phụ trách bị từ chối, dữ liệu không đổi | PASS |
+| 12 | Snapshot hóa đơn giữ nguyên khi thay đổi đơn giá | PASS |
+| 13 | Thanh toán đủ | PASS |
+| 14 | Thanh toán thiếu (51114) | PASS |
+| 15 | Vi phạm CHECK thật khi thêm học phần 0 tín chỉ | PASS |
+
+[Kịch bản và mã test](../../app/README-Swing.md). Đã kiểm tra trên DB thật bằng JDBC, không phải mock; chưa chạy Testcontainers. Dashboard Swing mở màn hình đăng nhập thực tế; chưa có biên nhận thao tác sáu luồng bằng chuột.
+
+## 3. Principal ứng dụng và kiểm thử DAO/service
+
+Triển khai riêng 7 stored procedure V10 và grant EXECUTE trên Benchmark, không replay V1–V9. Đã kiểm tra bằng SQL login riêng, mật khẩu mạnh, CHECK_POLICY bật và DPAPI cục bộ; không công bố secret. TLS vẫn mã hóa; chỉ profile local với localhost/SQLEXPRESS/Benchmark và SQL Authentication được dùng ngoại lệ không xác minh chứng chỉ theo chấp thuận. Mặc định strict; không dùng ngoại lệ cho môi trường từ xa hoặc sản phẩm triển khai thật.
+
+| Kiểm tra JDBC thực tế | Kết quả |
+|---|---|
+| Đúng DB Benchmark; sysadmin / db_owner | PASS; 0 / 0 |
+| Server role bổ sung; membership role_ung_dung | 0; PASS |
+| Quyền trực tiếp của role | 14 |
+| Quyền EXECUTE kiểm tra | 13/13 |
+| Đọc view tổng quan | PASS |
+| SELECT trực tiếp TaiKhoan | Từ chối 229 |
+| Truy cập database chính | Từ chối 916 |
+
+Ba tài khoản nghiệp vụ giả lập đăng nhập BCrypt thật. Sau đó, các luồng dưới đây chạy qua đúng DAO/service với principal ứng dụng, rollback giao dịch kiểm thử.
+
+| UC | Thao tác | Quan sát |
+|---|---|---|
+| UC13 | Xem danh mục lớp | PASS |
+| UC14 | Đăng ký | PASS |
+| UC15 | Hủy đăng ký | PASS |
+| UC17 | Nhập điểm 8,25, sinh viên tra cứu lại | PASS |
+| UC19 | Lập hóa đơn, xem chi tiết | PASS, 600.000 đồng |
+| UC20 | Thanh toán đủ | PASS, trạng thái đã thanh toán |
+
+Sau rollback còn 10.005 đăng ký, 2 hóa đơn, 1 thanh toán như trước lượt thao tác; bộ dữ liệu demo giả lập nhỏ được giữ riêng để sử dụng tiếp. Không sửa database chính. Kết quả này chứng minh tầng dữ liệu/nghiệp vụ và đăng nhập thực tế, không chứng minh đủ sáu lượt thao tác GUI. Dữ liệu demo có cửa sổ đăng ký hữu hạn; cần kiểm tra trước khi trình diễn.
+
+## 4. Những phần chưa xác minh
+
+- Sáu luồng thao tác trực tiếp qua GUI cần diễn tập với accounts demo cục bộ; không cần lặp toàn bộ 15 JUnit đã đạt.
+- Chưa có kết quả Docker Compose/Testcontainers; làm rõ ORM/OpenAPI theo stack Swing/JDBC với giảng viên.
+- Không phân phối shared SQL credential; ứng dụng desktop hiện dùng tầng tin cậy trên máy demo. Cần backend xác thực/phân quyền khác để triển khai cho máy khách không đáng tin.

@@ -4,6 +4,8 @@
 
 ## 1. Thứ tự triển khai
 
+**Dựng sạch mới:** ưu tiên [Flyway V1–V10](migrations/README.md) và script QA tương ứng đã kiểm chứng hai lượt 29/12. Thứ tự thủ công bên dưới chỉ giữ làm tài liệu lịch sử/tham khảo; không replay toàn bộ vào DB đã có dữ liệu.
+
 1. `quan-ly-dao-tao-tin-chi.sql` — tạo database `QuanLyDaoTaoTinChi` và 19 bảng. Chỉ chạy lần đầu trên database đích trống; không chạy lại trên database đã có các bảng.
 2. `du-lieu-mau.sql` — thêm dữ liệu giả lập minh họa. Không phải dữ liệu thực tế của nhà trường.
 3. `du-lieu-benchmark-100k-10k.sql` — sinh bổ sung 100.000 sinh viên mẫu và 10.000 đăng ký tín chỉ benchmark (286 lớp, tối đa 35 SV/lớp). Chạy trên database thử nghiệm đã backup; script không xóa dữ liệu cũ và có truy vấn kiểm đếm cuối file. BẮT BUỘC ưu tiên chạy trước khi cài `programmability/05-triggers.sql`. Nếu trigger audit đã được cài, dừng và rà soát cấu hình audit/payload trước khi chạy; không tự ý disable trigger.
@@ -45,16 +47,16 @@
 
 | Hạng mục | Đã có | Chưa có |
 |---|---|---|
-| Schema và seed | Đối chiếu catalog 19 bảng, 116 cột, 26 FK, 3 filtered unique indexes; Benchmark có 100.000 SV và 10.000 đăng ký bổ sung | Chưa chứng minh dựng sạch bằng migration và seed |
+| Schema và seed | 19 bảng, 116 cột, 26 FK; Flyway 10/10 dựng sạch QA và chạy lại không pending/trùng | Benchmark seed lớn không phải seed mặc định trong clean QA |
 | Views | 4 views; đã kiểm tra quyền theo role trên Benchmark | Chưa kiểm chứng toàn bộ kết quả nghiệp vụ của mọi view |
 | Functions | 2 functions | Chưa chạy xác minh |
-| Stored procedures | 4 procedures; 11/11 ca nghiệp vụ, 14/14 tiên quyết, 6/6 trùng lịch, kiểm thử hai phiên trên Benchmark | Chưa bao phủ toàn bộ nhánh nghiệp vụ, Java và database chính chưa cập nhật tiên quyết mới |
+| Stored procedures | 4 procedure gốc + 7 V10; kiểm thử SQL nghiệp vụ, tiên quyết/trùng lịch, V10 và DAO/service | Chưa phủ toàn bộ nhánh và chưa triển khai V10 lên database chính |
 | Triggers | 3 trigger bật; 6 sự kiện Audit thực tế, đã kiểm tra một số nghiệp vụ thanh toán và bất biến | Chưa xác minh rollback khi Audit không khả dụng hoặc mọi nhánh trigger |
-| Indexes | 7 nonclustered indexes; Q06/Q09/Q11 đã đo, Q09 CTE giảm logical reads | Chưa đủ actual plan và minh chứng tối ưu ba truy vấn chậm |
-| Security | 5 roles, 96 quyền và 55/55 kiểm tra trên Benchmark với principal tạm; Mixed Mode đã bật 29/12, sa tắt | Chưa cấp principal ứng dụng lưu lâu dài; TLS chưa xác minh, database chính chưa có 5 role |
+| Indexes | 7 nonclustered indexes, Q09/Q10/Q22 đo có 6 actual plan và 0 sai khác | Không khái quát sang production; Q06/Q11 không cải thiện |
+| Security | 5 roles, 55/55 quyền ngày 28/12, V10 bổ sung 7 EXECUTE; JDBC principal thật 0/0 sysadmin/db_owner | DB chính chưa cập nhật 5 role; strict TLS cần chứng chỉ tin cậy khi triển khai thật |
 | Queries | 22 truy vấn nghiệp vụ | Chưa chạy đối chiếu kết quả |
 | Diagnostics | Script chẩn đoán chỉ đọc | Chưa chạy trên database thử nghiệm |
-| Smoke tests | 23/23 PASS trên Benchmark sau kiểm thử và dọn fixture | Không thay thế 15 automated tests Java/Testcontainers |
+| Smoke tests | 23/23 SQL PASS; 15/15 JUnit trên SQL Server QA thật | Chưa chạy Testcontainers |
 | Concurrency, dữ liệu lớn, backup/restore | Đã kiểm đếm 100.000 SV benchmark + 10.000 đăng ký, kiểm tra hai phiên và demo restore fixture | Xem kết quả 28/12; chưa backup/restore toàn bộ DB đồ án |
 
 ## 4. Giới hạn nghiệp vụ đang chờ xác nhận

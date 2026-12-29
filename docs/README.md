@@ -34,7 +34,7 @@ Mã nguồn và SQL nằm ở các thư mục chức năng như `database/`, `sr
 
 ## Rà soát và đo hiệu năng
 
-- [Kịch bản đo hiệu năng](../database/performance/README.md) — đã đo Q06, Q09, Q11; Q09 có đối chiếu kết quả tương đương và giảm logical reads; chưa đủ Actual Execution Plan cho ba truy vấn chậm.
+- [Kịch bản đo hiệu năng](../database/performance/README.md) — đã đo Q09, Q10, Q22 có 6 Actual Execution Plan trước/sau và 0 sai khác; Q06/Q11 là đối chứng lịch sử.
 - [Rà soát tĩnh SQL – đợt 3](noi-bo/ra-soat-tinh-sql-dot-3.md) — ghi nhận phạm vi rà soát và các điểm cần xác minh; chỉ lưu hành nội bộ.
 
 ## Trạng thái tài liệu

@@ -59,6 +59,6 @@ Cả ba tác nhân cần đăng nhập/đăng xuất và chỉ được thao tá
 ## 5. Đối chiếu với triển khai
 
 - Tiêu chí phân tích K75: tối thiểu 3 tác nhân, 15 Use Case, 10 BR. Sơ đồ có 3 tác nhân, 21 Use Case và tham chiếu 16 BR đã đặc tả. Không tăng số Use Case chỉ để đạt ngưỡng.
-- Các nhánh đăng ký/hủy, lập hóa đơn và thanh toán đã có ca SQL kiểm chứng trên Benchmark; phần giao diện, quyền theo người dùng cuối và 6 nghiệp vụ chạy đầu-cuối chưa được xác nhận.
+- Các nhánh đăng ký/hủy, hóa đơn/thanh toán đã có ca SQL kiểm chứng. Ngày 29/12, sáu luồng được chọn đã chạy qua DAO/service với JDBC riêng; cửa sổ login mở. Chưa xác minh đủ sáu thao tác GUI trực tiếp. [Kết quả](ket-qua-kiem-thu-ung-dung-2026-12-29.md).
 - Đề xuất ưu tiên 6 luồng ứng dụng có ý nghĩa: UC13, UC14, UC15, UC17, UC19, UC20; đăng nhập/đăng xuất và danh sách lớp đi kèm để thao tác đúng vai trò. Các chức năng còn lại tiếp tục theo phạm vi đã duyệt; chỉ đánh dấu hoàn thành khi chạy thật.
 - Khi biên tập báo cáo, đưa sơ đồ và phần giải thích tác nhân vào chương 2, bảng giải thích Use Case sau sơ đồ. Luồng SQL và kết quả thử nghiệm đặt ở chương 4–6, giao diện thực tế đặt chương 7. Không gọi sơ đồ là kết quả app.
