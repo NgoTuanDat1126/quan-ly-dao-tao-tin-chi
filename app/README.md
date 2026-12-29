@@ -31,3 +31,5 @@ $jar = "$HOME\.m2\repository\com\microsoft\sqlserver\mssql-jdbc\13.6.3.jre11\mss
 
 Mã thoát 0 khi truy vấn thành công và đúng tên DB. WindowsOnly=1 nghĩa là chỉ xác thực Windows.
 appMembers đếm thành viên trực tiếp của role_ung_dung. null nghĩa là chưa xác định.
+
+**Trạng thái xác minh 29/12/2026:** Mixed Mode đã bật, sa vẫn vô hiệu hóa. Kết nối với xác minh TLS bị từ chối vì chứng chỉ tự sinh chưa được tin cậy. Chưa tạo principal ứng dụng hoặc kiểm thử quyền tối thiểu qua JDBC. Không dùng cấu hình Windows dev có quyền quản trị làm kết nối ứng dụng cuối.

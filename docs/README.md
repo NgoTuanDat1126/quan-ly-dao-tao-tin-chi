@@ -28,13 +28,13 @@ Mã nguồn và SQL nằm ở các thư mục chức năng như `database/`, `sr
 - [Hướng dẫn database](../database/README.md) — thứ tự chạy, cảnh báo an toàn và trạng thái xác minh.
 - [22 truy vấn nghiệp vụ](../database/queries/01-truy-van-nghiep-vu.sql) — bản kỹ thuật, chưa kiểm thử.
 - [Kiểm kê repository và mã nguồn](noi-bo/kiem-ke-repository-va-ma-nguon.md) — ghi chú nội bộ.
-- [Ghi chú trigger audit](noi-bo/ghi-chu-trigger-audit.md) — phương án giữ ERD 19 bảng, chờ kiểm chứng trên SQL Server.
+- [Ghi chú trigger audit](noi-bo/ghi-chu-trigger-audit.md) — ghi chú lịch sử; kết quả Audit thực tế ngày 28/12 tại [bảng kiểm thử](bao-cao/ket-qua-kiem-thu-sql-2026-12-28.md).
 
 - [Ma trận yêu cầu và minh chứng](bao-cao/ma-tran-doi-chieu-yeu-cau-va-minh-chung.md) — tài liệu đối chiếu tiêu chí giảng viên, trạng thái và checklist ảnh/log thực tế.
 
 ## Rà soát và đo hiệu năng
 
-- [Kịch bản đo hiệu năng](../database/performance/README.md) — quy trình đo Q06, Q09, Q11 trước/sau index; chưa có kết quả thực nghiệm.
+- [Kịch bản đo hiệu năng](../database/performance/README.md) — đã đo Q06, Q09, Q11; Q09 có đối chiếu kết quả tương đương và giảm logical reads; chưa đủ Actual Execution Plan cho ba truy vấn chậm.
 - [Rà soát tĩnh SQL – đợt 3](noi-bo/ra-soat-tinh-sql-dot-3.md) — ghi nhận phạm vi rà soát và các điểm cần xác minh; chỉ lưu hành nội bộ.
 
 ## Trạng thái tài liệu

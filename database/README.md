@@ -34,27 +34,27 @@
 - Backup database trước mọi thay đổi cấu trúc hoặc dữ liệu.
 - Chạy lần đầu trên database thử nghiệm; không chạy trực tiếp trên dữ liệu thật.
 - Không chạy DDL tạo 19 bảng lần thứ hai trên database đã tồn tại.
-- Seed là dữ liệu giả lập. Chỉ nạp dữ liệu nhà trường khi có quyền và được phép xử lý.
+- Seed dùng dữ liệu giả lập; theo yêu cầu K75, không dùng hồ sơ sinh viên thật trong đồ án. Việc nhập dữ liệu thật không thuộc phạm vi minh chứng/nộp hiện tại.
 - Không đưa mật khẩu, token, chuỗi kết nối có bí mật hoặc dữ liệu cá nhân nhạy cảm lên GitHub.
 - SQL Audit cần đường dẫn file hợp lệ và quyền ghi của tài khoản dịch vụ SQL Server. Trigger gọi `sys.sp_audit_write`; sự kiện chỉ được ghi khi `USER_DEFINED_AUDIT_GROUP` đã bật. Tham khảo [Microsoft Learn – sp_audit_write](https://learn.microsoft.com/sql/relational-databases/system-stored-procedures/sp-audit-write-transact-sql).
 - Role `role_ung_dung` chỉ dành cho principal ứng dụng Java đáng tin cậy. Không cấp thông tin đăng nhập SQL của ứng dụng cho sinh viên/giảng viên kết nối trực tiếp.
 - Procedure đăng ký/hủy nhận `@MaTaiKhoan` qua tham số; shared SQL login không tự chứng minh người gọi sở hữu ID đó. Chỉ gọi từ tầng ứng dụng tin cậy đã xác thực BCrypt và kiểm tra vai trò; không cấp quyền gọi trực tiếp cho người dùng cuối.
 - View danh sách đăng ký/chi tiết hóa đơn chỉ cấp cho vai trò nghiệp vụ phù hợp; cần kiểm thử quyền bằng các principal riêng trước khi demo.
 
-## 3. Trạng thái hiện tại
+## 3. Trạng thái kiểm chứng (28–29/12/2026)
 
 | Hạng mục | Đã có | Chưa có |
 |---|---|---|
-| Schema và seed | 19 bảng, 26 FK, 3 filtered unique indexes; người dùng đã xác nhận chạy thành công ở phiên trước | Rà soát lại trên bản database thử nghiệm hiện tại |
-| Views | 4 views | Chưa chạy xác minh quyền và kết quả |
+| Schema và seed | Đối chiếu catalog 19 bảng, 116 cột, 26 FK, 3 filtered unique indexes; Benchmark có 100.000 SV và 10.000 đăng ký bổ sung | Chưa chứng minh dựng sạch bằng migration và seed |
+| Views | 4 views; đã kiểm tra quyền theo role trên Benchmark | Chưa kiểm chứng toàn bộ kết quả nghiệp vụ của mọi view |
 | Functions | 2 functions | Chưa chạy xác minh |
-| Stored procedures | 4 procedures | Chưa chạy xác minh nghiệp vụ và đồng thời |
-| Triggers | 3 triggers, gồm DML audit đăng ký qua SQL Server Audit | Chưa xác minh file audit và rollback khi audit không khả dụng |
-| Indexes | 7 nonclustered indexes | Chưa đo execution plan/logical reads trước và sau |
-| Security | 5 database roles, GRANT/REVOKE cơ bản | Chưa tạo/gán database users thật và chưa thử quyền |
+| Stored procedures | 4 procedures; 11/11 ca nghiệp vụ, 14/14 tiên quyết, 6/6 trùng lịch, kiểm thử hai phiên trên Benchmark | Chưa bao phủ toàn bộ nhánh nghiệp vụ, Java và database chính chưa cập nhật tiên quyết mới |
+| Triggers | 3 trigger bật; 6 sự kiện Audit thực tế, đã kiểm tra một số nghiệp vụ thanh toán và bất biến | Chưa xác minh rollback khi Audit không khả dụng hoặc mọi nhánh trigger |
+| Indexes | 7 nonclustered indexes; Q06/Q09/Q11 đã đo, Q09 CTE giảm logical reads | Chưa đủ actual plan và minh chứng tối ưu ba truy vấn chậm |
+| Security | 5 roles, 96 quyền và 55/55 kiểm tra trên Benchmark với principal tạm; Mixed Mode đã bật 29/12, sa tắt | Chưa cấp principal ứng dụng lưu lâu dài; TLS chưa xác minh, database chính chưa có 5 role |
 | Queries | 22 truy vấn nghiệp vụ | Chưa chạy đối chiếu kết quả |
 | Diagnostics | Script chẩn đoán chỉ đọc | Chưa chạy trên database thử nghiệm |
-| Smoke tests | 23 SQL assertions | Chưa chạy; không thay thế 15 automated tests Java/Testcontainers |
+| Smoke tests | 23/23 PASS trên Benchmark sau kiểm thử và dọn fixture | Không thay thế 15 automated tests Java/Testcontainers |
 | Concurrency, dữ liệu lớn, backup/restore | Đã kiểm đếm 100.000 SV benchmark + 10.000 đăng ký, kiểm tra hai phiên và demo restore fixture | Xem kết quả 28/12; chưa backup/restore toàn bộ DB đồ án |
 
 ## 4. Giới hạn nghiệp vụ đang chờ xác nhận

@@ -259,3 +259,9 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 - Người dùng chấp thuận Mixed Mode và login riêng chỉ cho Benchmark, không bật sa hoặc thay đổi kết nối mạng. Kiểm tra trước thay đổi: SQL Server vẫn Windows-only, sa vô hiệu, hai database ONLINE, role_ung_dung tồn tại; không có giao dịch/yêu cầu nghiệp vụ đang hoạt động.
 - Dừng trước khi thay đổi vì phiên Windows chạy tác vụ không có quyền START/STOP dịch vụ SQLEXPRESS (Access denied). Kiểm tra TLS strict cũng không tin cậy chuỗi chứng chỉ hiện tại.
 - Chưa thay đổi mode/registry, chưa restart, chưa tạo login, user, mật khẩu hoặc quyền mới. Không có gián đoạn. Cần người quản trị máy thực hiện bước đổi mode và restart; sau đó xác minh login tối thiểu quyền và phương án chứng chỉ trước khi tích hợp GUI. Không dùng tài khoản sysadmin làm principal ứng dụng.
+
+## 23. Cập nhật ngày 29/12/2026 – xác minh Mixed Mode sau restart
+
+- Người dùng đã đổi chế độ xác thực và khởi động lại dịch vụ. Kiểm tra trực tiếp xác nhận IsIntegratedSecurityOnly=0 (Mixed Mode), sa vẫn vô hiệu hóa, cả hai database ONLINE, SQL Server Audit hoạt động, trigger và role_ung_dung còn nguyên.
+- Thử kết nối xác minh chứng chỉ TLS bằng SqlClient và JDBC: không thành công vì chứng chỉ tự sinh của instance chưa có chuỗi tin cậy. Chưa cấu hình chứng chỉ hoặc nới ngoại lệ xác minh TLS; không thay đổi mạng hoặc cấu hình hệ thống.
+- Chưa tạo principal ứng dụng hoặc lưu mật khẩu; chưa chứng minh kết nối Java quyền tối thiểu. Cần quyết định phương án TLS cho môi trường thử nghiệm và kiểm tra quyền từ phiên JDBC thực tế. Không có thay đổi dữ liệu nghiệp vụ hay mã nguồn trong bước xác minh này.

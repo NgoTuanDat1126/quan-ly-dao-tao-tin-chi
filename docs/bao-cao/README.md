@@ -7,9 +7,9 @@ Chỉ đưa vào đây tài liệu đã được duyệt về mặt nội dung v
 ## Báo cáo tiến độ
 
 - [Ma trận đối chiếu yêu cầu và minh chứng](ma-tran-doi-chieu-yeu-cau-va-minh-chung.md) — bảng truy vết từng tiêu chí, trạng thái hiện tại và bằng chứng cần thu thập.
-- [Báo cáo tiến độ ngày 17/12/2026](bao-cao-tien-do-2026-12-17.md) — bản báo cáo tiến độ để gửi giảng viên, có mô tả trạng thái và đường dẫn minh chứng. Cần nhóm bổ sung ảnh chụp/log thực tế nếu có trước khi nộp.
-
 - [Kết quả kiểm thử SQL ngày 28/12/2026](ket-qua-kiem-thu-sql-2026-12-28.md) — CHỜ DUYỆT; tổng hợp thực nghiệm phân quyền, nghiệp vụ, đồng thời, Audit và dọn dẹp.
+- [Theo dõi tiến độ cập nhật](../00-tien-do-do-an.md) — nhật ký nội bộ, dùng để đối chiếu trạng thái mới nhất, không nộp nguyên trạng.
+- [Báo cáo tiến độ ngày 17/12/2026](bao-cao-tien-do-2026-12-17.md) — bản lưu lịch sử tại ngày ghi trên tài liệu, không đại diện cho trạng thái hiện tại.
 
 ## Bản thảo nội dung báo cáo cuối
 

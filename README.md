@@ -21,7 +21,7 @@
 - **DAO:** truy vấn/thao tác dữ liệu bằng JDBC, ưu tiên PreparedStatement và gọi stored procedure.
 - **Database:** Microsoft SQL Server.
 
-## Trạng thái dự án (28/12/2026)
+## Trạng thái dự án (29/12/2026)
 
 - [x] Phân tích nghiệp vụ bản đã duyệt: 3 tác nhân, 21 Use Case, 16 quy tắc nghiệp vụ.
 - [x] ERD 19 bảng đã được người dùng duyệt; có tài liệu chuẩn hóa và phụ thuộc hàm.
@@ -35,7 +35,7 @@
 - [x] Bản thảo báo cáo 0.2 chương 1–6 và phụ lục từ điển dữ liệu 116 cột đã biên tập; ERD/DDL/catalog khớp 116/116, CHỜ DUYỆT.
 - [ ] Hoàn thiện ảnh ERD, migration, cách dựng sạch và Docker Compose.
 - [x] Nền tảng Maven/JDK 26 tại `app/`: build offline và kết nối JDBC tới Benchmark thành công; tách cấu hình kết nối qua biến môi trường, không lưu mật khẩu.
-- [ ] Giao diện Java Swing, BCrypt, principal tối thiểu quyền, 6 nghiệp vụ đầu-cuối và ≥15 test tự động. Profile Windows dev đang có quyền sysadmin/db_owner; chưa đáp ứng yêu cầu ứng dụng không dùng tài khoản quản trị.
+- [ ] Giao diện Java Swing, BCrypt, principal tối thiểu quyền, 6 nghiệp vụ đầu-cuối và ≥15 test tự động. Profile Windows dev có quyền sysadmin/db_owner; ngày 29/12 đã xác minh Mixed Mode, sa tắt, nhưng chứng chỉ TLS chưa được tin cậy và chưa tạo principal ứng dụng.
 - [ ] Báo cáo cuối 30–50 trang, phụ lục phân công/khai báo AI, slide, video và tag final.
 
 Các kiểm thử có ghi dữ liệu và cập nhật tiên quyết/phân quyền thực hiện trên `QuanLyDaoTaoTinChi_Benchmark`; chưa triển khai bản tiên quyết mới và 5 role lên database chính. Số ca đạt ở từng nhóm không phải tỷ lệ hoàn thành toàn đồ án. Dữ liệu là giả lập, không phải dữ liệu thực tế của nhà trường.
