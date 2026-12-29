@@ -1,35 +1,14 @@
-# Quản lý đào tạo tín chỉ
+# Quản lý đào tạo tín chỉ · Java Swing
 
-Dùng JDK 26, Maven và Microsoft JDBC 13.6.3.jre11. Chọn JDK 26 trong NetBeans.
-Main vẫn in Hello World. Chạy Run File trên TestConnection.java để kiểm tra Benchmark.
+Mở pom.xml trong NetBeans với JDK 26. Đặt JAVA_HOME và Maven trên PATH, chạy `mvn test-compile` rồi `mvn exec:java`. Xem [hướng dẫn](README-Swing.md) và [migration QA](../database/migrations/README.md).
 
-## Cấu hình
+## Biên nhận ngày 29/12/2026
 
-Đặt biến môi trường trước khi mở NetBeans. Java không tự đọc .env.example.
-Mặc định dùng Windows Authentication trên localhost, instance SQLEXPRESS và
-QuanLyDaoTaoTinChi_Benchmark. Cần DLL JDBC Authentication đúng phiên bản và kiến trúc trên PATH.
-Đây là cấu hình phát triển. Kết nối thành công chưa chứng minh quyền tối thiểu.
+- Maven biên dịch 5 lớp chính và 2 lớp test với JDK 26.0.2.1. Flyway 11.8.2 áp dụng 10 migration trên DB dùng một lần. JUnit 15/15 đạt, 0 lỗi, 0 bỏ qua trong 21,37 giây. SQL Server Express cục bộ, user QA không có login. Đã dọn DB. Chưa xác minh Docker/Testcontainers.
+- Phiên JDBC ứng dụng riêng trên Benchmark có sysadmin=0, db_owner=0, role_ung_dung=1. Đọc view thành công, truy cập bảng tài khoản và DB chính bị từ chối. Đã kiểm tra 13 quyền EXECUTE.
+- Ba vai trò đăng nhập BCrypt. Sáu luồng qua DAO/service đạt gồm xem lớp, đăng ký, hủy, ghi điểm, lập hóa đơn và thanh toán. Giao dịch thử đã rollback. Cửa sổ login đã mở và có ô mật khẩu, chưa kiểm tra cả sáu luồng bằng thao tác GUI.
+- Bản lưu trong repo điều chỉnh đường dẫn, tham số launcher và loại định danh máy. Đã kiểm tra cú pháp PowerShell, chưa chạy lại toàn bộ gói sau điều chỉnh.
 
-QLTTC_DB_SERVER là tên máy. QLTTC_DB_INSTANCE là tên instance, để rỗng cho instance mặc định.
-QLTTC_DB_NAME chọn database. TestConnection chỉ chấp nhận Benchmark.
-TLS luôn bật. Chỉ profile local với localhost, SQLEXPRESS và windows tin chứng chỉ máy chủ
-mà không xác minh. Ngoài phát triển, đặt QLTTC_DB_PROFILE=strict và dùng chứng chỉ
-được JVM tin cậy, khớp tên máy chủ.
+## Chạy cục bộ trên Windows
 
-QLTTC_DB_AUTH nhận windows hoặc sql. Với sql, cấp QLTTC_DB_USER và QLTTC_DB_PASSWORD
-qua môi trường bảo mật khi máy chủ hỗ trợ. Không lưu bí mật vào mã nguồn hoặc Git.
-
-## Kiểm tra ngoại tuyến trên Windows PowerShell
-
-Cần Maven trên PATH hoặc dùng mvn.cmd đi kèm NetBeans và các dependency đã có trong cache.
-
-```powershell
-mvn -o -DskipTests compile
-$jar = "$HOME\.m2\repository\com\microsoft\sqlserver\mssql-jdbc\13.6.3.jre11\mssql-jdbc-13.6.3.jre11.jar"
-& "$env:JAVA_HOME\bin\java.exe" --enable-native-access=ALL-UNNAMED -cp "target\classes;$jar" com.qlttc.quanlydaotaotinchi.TestConnection
-```
-
-Mã thoát 0 khi truy vấn thành công và đúng tên DB. WindowsOnly=1 nghĩa là chỉ xác thực Windows.
-appMembers đếm thành viên trực tiếp của role_ung_dung. null nghĩa là chưa xác định.
-
-**Trạng thái xác minh 29/12/2026:** Mixed Mode đã bật, sa vẫn vô hiệu hóa. Kết nối với xác minh TLS bị từ chối vì chứng chỉ tự sinh chưa được tin cậy. Chưa tạo principal ứng dụng hoặc kiểm thử quyền tối thiểu qua JDBC. Không dùng cấu hình Windows dev có quyền quản trị làm kết nối ứng dụng cuối.
+Chỉ dùng Run-Local.ps1 khi đã cấp login ứng dụng riêng và tệp bí mật mã hóa DPAPI CurrentUser theo cấu hình script. Đặt QLTTC_DB_USER trong môi trường tiến trình. Launcher dùng localhost, SQLEXPRESS, Benchmark và SQL auth với TLS mã hóa nhưng không xác minh chứng chỉ. Không dùng ngoại lệ này ngoài máy demo tin cậy. Không phân phối credential SQL chung. Show-Demo.ps1 cần tham số -Prefix và -Role, chỉ dành cho tài khoản Windows có tệp demo DPAPI tương ứng (dữ liệu gốc dạng byte ngẫu nhiên, mật khẩu demo là Base64). Không có tệp bí mật trong repo.

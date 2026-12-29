@@ -1,0 +1,14 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+<modelVersion>4.0.0</modelVersion>
+<groupId>com.qlttc</groupId><artifactId>qa-migrate</artifactId><version>1</version><packaging>pom</packaging>
+<build><plugins><plugin>
+<groupId>org.flywaydb</groupId><artifactId>flyway-maven-plugin</artifactId><version>11.8.2</version>
+<configuration>
+<url>jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=${qaDb};integratedSecurity=true;encrypt=true;trustServerCertificate=true</url>
+<defaultSchema>migration</defaultSchema><cleanDisabled>true</cleanDisabled>
+<locations><location>filesystem:sql</location></locations>
+</configuration><dependencies>
+<dependency><groupId>org.flywaydb</groupId><artifactId>flyway-sqlserver</artifactId><version>11.8.2</version></dependency>
+<dependency><groupId>com.microsoft.sqlserver</groupId><artifactId>mssql-jdbc</artifactId><version>13.6.3.jre11</version></dependency>
+</dependencies></plugin></plugins></build>
+</project>

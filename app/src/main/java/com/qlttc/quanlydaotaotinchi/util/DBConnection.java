@@ -19,7 +19,7 @@ public final class DBConnection {
         String instance = env("QLTTC_DB_INSTANCE", "SQLEXPRESS");
         String database = env("QLTTC_DB_NAME", BENCHMARK);
         String auth = env("QLTTC_DB_AUTH", "windows");
-        String profile = env("QLTTC_DB_PROFILE", "local");
+        String profile = env("QLTTC_DB_PROFILE", "strict");
         if (server.isBlank() || database.isBlank()
                 || !(profile.equals("local") || profile.equals("strict"))) {
             throw new SQLException("Invalid database configuration");
@@ -30,11 +30,12 @@ public final class DBConnection {
         if (!instance.isEmpty()) ds.setInstanceName(instance);
         ds.setDatabaseName(database);
         ds.setLoginTimeout(10);
+        ds.setSocketTimeout(30000);
         ds.setEncrypt("true");
         ds.setTrustServerCertificate(profile.equals("local")
                 && server.equalsIgnoreCase("localhost")
                 && instance.equalsIgnoreCase("SQLEXPRESS")
-                && auth.equals("windows"));
+                && (auth.equals("windows") || (auth.equals("sql") && BENCHMARK.equals(database))));
 
         switch (auth) {
             case "windows" -> ds.setIntegratedSecurity(true);
@@ -52,3 +53,5 @@ public final class DBConnection {
         return ds.getConnection();
     }
 }
+
+

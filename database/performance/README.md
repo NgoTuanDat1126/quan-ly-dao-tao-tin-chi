@@ -1,4 +1,27 @@
-# Đo hiệu năng truy vấn trước/sau index và thử nghiệm tối ưu Q09
+# Hiệu năng SQL Server trên Benchmark
+
+## 29/12/2026 — Q09, Q10 và Q22
+
+Đo trên `QuanLyDaoTaoTinChi_Benchmark` với 100.003 sinh viên, 10.005 đăng ký và 7 index IX_ bật. Xác định học kỳ 3 từ 286 lớp SEED-BENCH-. Không đổi dữ liệu, index hoặc xóa cache. So sánh truy vấn gốc từ `36d7c5b` với bản viết lại trên cùng bộ index.
+
+| Truy vấn và actual plan | Dòng mỗi bản | Sai khác | Logical reads | CPU (ms) | Elapsed (ms) | Cảnh báo spill |
+|---|---:|---:|---:|---:|---:|---:|
+| Q09 [gốc](2026-12-29/Q09.sqlplan) → [CTE](2026-12-29/Q09b.sqlplan) | 100.003 | 0 | 242.058 → 2.740 | 610 → 234 | 1.003 → 448 | 0 → 1 |
+| Q10 [gốc](2026-12-29/Q10.sqlplan) → [mới](2026-12-29/Q10b.sqlplan) | 10.003 | 0 | 31.981 → 1.987 | 188 → 78 | 951 → 100 | 3 → 2 |
+| Q22 [gốc](2026-12-29/Q22.sqlplan) → [mới](2026-12-29/Q22b.sqlplan) | 100.003 | 0 | 1.932 → 2.635 | 25.110 → 204 | 27.430 → 310 | 0 → 1 |
+
+- Q09 dựng lại CTE theo cách đã mô tả ở lần trước. Tổng hợp theo sinh viên rồi LEFT JOIN, giữ 0 khi chưa đăng ký.
+- Q10 tổng hợp theo ID trước khi ghép tên và xếp hạng. Lần đầu vẫn cần 30.704 lượt đọc. Bản lưu dùng INNER HASH JOIN. Hint có thể hạn chế thứ tự join, cần đo lại khi phân bố dữ liệu thay đổi.
+- Q22 tính theo tập hợp, giữ NULL khi thiếu đơn giá và 0 khi chưa đăng ký. CPU và elapsed giảm nhưng **logical reads báo cáo tăng**. STATISTICS IO có thể không phản ánh đủ công việc bên trong scalar UDF. Lượt XML riêng ghi nhận UdfCpuTime 32.229 ms trong plan gốc.
+- Q05 có 90.000 dòng, 1.987 lượt đọc và 188 ms CPU. Q21 với chương trình 1 trả tập rỗng nên không chọn.
+
+Chạy [Measure.ps1](2026-12-29/Measure.ps1) bằng PowerShell 7 trong phiên mới trên Windows có SQLEXPRESS cục bộ, Windows Authentication, quyền SELECT và SHOWPLAN. Script kiểm tra tên Benchmark, tự tìm học kỳ duy nhất, so từng trường theo thứ tự trong bộ nhớ và xuất plan vào thư mục mới trong Documents. Không xuất dòng nghiệp vụ. Mở .sqlplan bằng SSMS. Hậu tố b là bản viết lại.
+
+Mỗi biến thể có một mẫu IO/TIME chính, thu STATISTICS XML riêng. Số đo chịu ảnh hưởng của cache, tải máy và tốc độ nhận kết quả. Một số plan vẫn ghi tạm ra tempdb. Kết quả chỉ phản ánh bộ dữ liệu này.
+
+---
+
+## 26/12/2026 — Lịch sử đo bằng SSMS
 
 **Trạng thái:** Đã thực thi trên database thử nghiệm `QuanLyDaoTaoTinChi_Benchmark`; số liệu dưới đây do người dùng cung cấp từ SSMS ngày 26/12/2026. Không coi đây là benchmark production.
 

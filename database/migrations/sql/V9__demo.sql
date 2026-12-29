@@ -1,0 +1,23 @@
+IF DB_NAME() NOT LIKE 'QLTTC[_]QA[_]Migrate[_]%' THROW 53000,'QA only',1;
+DECLARE @d date=SYSDATETIME(), @due date, @sv int,@tk int,@hk int,@lop int,@hd int;
+SET @due=DATEADD(day,30,@d);
+INSERT dbo.Khoa VALUES ('QA-K','QA','HOAT_DONG');
+INSERT dbo.Nganh VALUES (1,'QA-N','QA');
+INSERT dbo.ChuongTrinhHoc VALUES(1,'QA','QA','HOAT_DONG');
+INSERT dbo.LopSinhVien VALUES(1,'QA-L','QA','QA');
+INSERT dbo.SinhVien(MaLop,MaSinhVienCode,HoTen,TrangThai) VALUES (1,'QA-SV','QA','HOAT_DONG');
+SET @sv=SCOPE_IDENTITY();
+INSERT dbo.GiangVien(MaKhoa,MaGiangVienCode,HoTen,TrangThai) VALUES (1,'QA-GV','QA','HOAT_DONG');
+INSERT dbo.TaiKhoan(MaSinhVien,TenDangNhap,MatKhauHash,VaiTro,TrangThai) VALUES (@sv,'QA-SV','INVALID_DEMO','SINH_VIEN','HOAT_DONG');
+SET @tk=SCOPE_IDENTITY();
+INSERT dbo.HocKy VALUES(CONCAT(YEAR(@d),'-',YEAR(@d)+1),'QA',@d,DATEADD(day,90,@d),DATEADD(day,-1,@d),DATEADD(day,7,@d),DATEADD(day,5,@d));
+SET @hk=SCOPE_IDENTITY();
+INSERT dbo.HocPhan VALUES('QA-HP','QA',3,'QA',NULL,'HOAT_DONG');
+INSERT dbo.LopTinChi VALUES(1,@hk,1,'QA',10,'MO_DANG_KY');
+SET @lop=SCOPE_IDENTITY();
+INSERT dbo.DonGiaHocPhi VALUES(@hk,'QA',200000);
+EXEC dbo.sp_DangKyTinChi @tk,@lop;
+EXEC dbo.sp_LapHoaDonHocPhi @sv,@hk,@tk,@due;
+SELECT @hd=MaHoaDon FROM dbo.HoaDonHocPhi WHERE MaSinhVien=@sv AND MaHocKy=@hk;
+EXEC dbo.sp_ThanhToanHoaDonHocPhi @hd,600000,N'QA';
+

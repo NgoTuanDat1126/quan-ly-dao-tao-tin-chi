@@ -1,12 +1,217 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package com.qlttc.quanlydaotaotinchi;
 
-public class QuanLyDaoTaoTinChi {
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
-    public static void main(String[] args) {
-        System.out.println("Hello World!");
+@SuppressWarnings("serial")
+public class QuanLyDaoTaoTinChi extends JFrame {
+    private final JLabel status=new JLabel(" ");
+    private final JPanel body=new JPanel(new BorderLayout(8,12));
+    
+    private boolean busy;
+
+    public static void main(String[] args){
+        SwingUtilities.invokeLater(()->new QuanLyDaoTaoTinChi().setVisible(true));
+    }
+    public QuanLyDaoTaoTinChi(){
+        super("Quản lý đào tạo tín chỉ");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        body.setBorder(BorderFactory.createEmptyBorder(20,24,20,24));
+        add(body);add(status,BorderLayout.SOUTH);
+        status.setBorder(BorderFactory.createEmptyBorder(8,24,14,24));
+        login();
+    }
+    private JButton button(String title,Runnable action){
+        JButton b=new JButton(title);
+        b.addActionListener(e->{if(!busy) action.run();});
+        return b;
+    }
+    private static JPanel bar(Component... items){
+        JPanel p=new JPanel(new FlowLayout(FlowLayout.LEFT,8,6));
+        for(Component c:items)p.add(c);
+        return p;
+    }
+    private static JLabel heading(String text){
+        JLabel h=new JLabel(text);
+        h.setForeground(new Color(18,75,104));
+        h.setFont(h.getFont().deriveFont(Font.BOLD,22f));
+        return h;
+    }
+    private void login(){
+        body.removeAll();status.setText(" ");
+        var name=new JTextField();var password=new JPasswordField();
+        var enter=button("Đăng nhập",()->{
+            String user=name.getText().trim();char[] secret=password.getPassword();
+            password.setText("");
+            run(()->Service.login(new Dao(),user,secret),this::home);
+        });
+        JPanel p=new JPanel(new GridLayout(5,1,6,6));
+        for(Component c:new Component[]{new JLabel("Tên đăng nhập"),name,new JLabel("Mật khẩu"),password,enter})p.add(c);
+        body.add(heading("Đào tạo tín chỉ"),BorderLayout.NORTH);body.add(p);
+        getRootPane().setDefaultButton(enter);
+        setSize(500,390);setLocationRelativeTo(null);body.revalidate();body.repaint();
+    }
+    private void setControls(Container c,boolean enabled){
+        for(Component child:c.getComponents()){
+            child.setEnabled(enabled);
+            if(child instanceof Container nested)setControls(nested,enabled);
+        }
+    }
+    private <T> void run(Callable<T> job,Consumer<T> ok){
+        if(busy)return;
+        busy=true;setControls(body,false);status.setText("Đang xử lý…");
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new SwingWorker<T,Void>(){
+            protected T doInBackground()throws Exception{return job.call();}
+            protected void done(){
+                busy=false;setControls(body,true);setCursor(Cursor.getDefaultCursor());
+                try{T value=get();status.setText("Đã hoàn tất.");ok.accept(value);}
+                catch(Exception ex){
+                    Throwable x=ex.getCause()==null?ex:ex.getCause();
+                    status.setText(message(x));
+                }
+            }
+        }.execute();
+    }
+    static String message(Throwable x){
+        if(x instanceof IllegalArgumentException)return x.getMessage();
+        if(!(x instanceof SQLException e))return "Thao tác thất bại. Vui lòng kiểm tra lại.";
+        return switch(e.getErrorCode()){
+            case 53990,229 -> "Sai cơ sở dữ liệu hoặc quyền ứng dụng không phù hợp.";
+            case 51004,51005 -> "Lớp chưa mở hoặc ngoài hạn đăng ký.";
+            case 51006 -> "Bạn đã đăng ký lớp này.";
+            case 51007 -> "Lớp đã hết chỗ.";
+            case 51008 -> "Trùng lịch với lớp đã đăng ký.";
+            case 51010 -> "Chưa đạt đủ học phần tiên quyết.";
+            case 51013,51014,51015 -> "Không thể hủy. Kiểm tra chủ sở hữu, hạn hủy và hóa đơn.";
+            case 51105 -> "Đã có hóa đơn cho sinh viên trong kỳ này.";
+            case 51106 -> "Chưa có đăng ký hợp lệ trong kỳ.";
+            case 51107 -> "Thiếu đơn giá học phí.";
+            case 51112,51116 -> "Hóa đơn không còn chờ thanh toán.";
+            case 51114 -> "Phải thanh toán đúng toàn bộ số tiền.";
+            case 51304 -> "Điểm không hợp lệ.";
+            case 51301,51302,51303,51305,51306,51307 -> "Không có quyền hoặc bản ghi không còn hiệu lực.";
+            case 0,18456 -> "Kiểm tra kết nối SQL, chứng chỉ và tài khoản.";
+            default -> "SQL "+e.getErrorCode()+". Tải lại dữ liệu trước khi thử lại.";
+        };
+    }
+
+    private static String label(String name){
+        return switch(name){
+            case "MaLopTinChi" -> "Mã lớp"; case "MaHocKy" -> "Mã kỳ";
+            case "TenNamHoc" -> "Năm học"; case "TenHocKy" -> "Học kỳ";
+            case "MaHocPhanCode" -> "Mã học phần"; case "TenHocPhan" -> "Học phần";
+            case "MaNhom" -> "Nhóm"; case "SoTinChi" -> "Tín chỉ";
+            case "TenGiangVien" -> "Giảng viên"; case "SoChoConLai" -> "Chỗ trống";
+            case "TrangThai" -> "Trạng thái"; case "MaDangKy" -> "Mã đăng ký";
+            case "DiemTongKet" -> "Điểm tổng kết"; case "MaSinhVienCode" -> "Mã SV";
+            case "HoTen" -> "Họ tên"; case "MaHoaDon" -> "Mã hóa đơn";
+            case "MaSinhVien" -> "ID sinh viên"; case "NgayLap" -> "Ngày lập";
+            case "HanThanhToan" -> "Hạn thanh toán"; case "TongTien" -> "Tổng (đ)";
+            case "SoTinChiTinhPhi" -> "Tín chỉ tính phí"; case "DonGiaApDung" -> "Đơn giá";
+            case "ThanhTien" -> "Thành tiền"; default -> name;
+        };
+    }
+    private final class Grid extends JTable {
+        Grid(){setSelectionMode(ListSelectionModel.SINGLE_SELECTION);setRowHeight(27);
+            setAutoCreateRowSorter(true);setFillsViewportHeight(true);getTableHeader().setReorderingAllowed(false);}
+        void showRows(Rows rows){
+            setModel(new DefaultTableModel(rows.data().toArray(Object[][]::new),rows.headers().stream().map(QuanLyDaoTaoTinChi::label).toArray()){
+                public boolean isCellEditable(int r,int c){return false;}
+            });
+            for(int i=0;i<getColumnCount();i++)getColumnModel().getColumn(i).setPreferredWidth(125);
+            setAutoResizeMode(getColumnCount()>7?AUTO_RESIZE_OFF:AUTO_RESIZE_ALL_COLUMNS);
+        }
+        boolean chosen(){if(getSelectedRow()>=0)return true;status.setText("Hãy chọn một dòng trước.");return false;}
+        Object val(int i){return getValueAt(getSelectedRow(),i);}
+        int id(){return (int)val(0);}
+        void clear(){setModel(new DefaultTableModel());}
+    }
+    private void home(Service s){
+        getRootPane().setDefaultButton(null);body.removeAll();
+        var tabs=new JTabbedPane();
+        var classes=new Grid();var lower=new Grid();
+        boolean student=s.role.equals("SINH_VIEN"),teacher=s.role.equals("GIANG_VIEN");
+        String title=student?"Sinh viên":teacher?"Giảng viên":"Quản trị viên";
+        body.add(bar(heading(title),button("Đăng xuất",this::login)),BorderLayout.NORTH);
+        JPanel panel=new JPanel(new BorderLayout());
+        var split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,new JScrollPane(classes),new JScrollPane(lower));
+        split.setResizeWeight(.55);panel.add(split);
+        Runnable refresh=()->run(()->new Rows[]{s.classes(),student?s.mine():null},r->{
+            classes.showRows(r[0]);if(student)lower.showRows(r[1]);else lower.clear();
+        });
+        JPanel actions=bar(button("Tải lại",refresh));
+        if(student){
+            actions.add(button("Đăng ký lớp phía trên",()->{
+                if(classes.chosen()){int id=classes.id();write(()->s.enroll(id),refresh);}
+            }));
+            actions.add(button("Hủy đăng ký phía dưới",()->{
+                if(lower.chosen()&&confirm("Hủy đăng ký đã chọn?")){int id=lower.id();write(()->s.cancel(id),refresh);}
+            }));
+        }else if(teacher){
+            actions.add(button("Xem danh sách lớp",()->{
+                if(classes.chosen()){int id=classes.id();lower.clear();run(()->s.roster(id),lower::showRows);}
+            }));
+            classes.getSelectionModel().addListSelectionListener(e->lower.clear());
+            actions.add(button("Nhập điểm",()->{
+                if(!lower.chosen())return;
+                int id=lower.id(),section=classes.id();
+                String input=JOptionPane.showInputDialog(this,"Điểm 0–10 cho "+lower.val(1));
+                if(input==null)return;
+                try{var score=new BigDecimal(input.trim().replace(',','.'));
+                    write(()->s.grade(id,score),()->run(()->s.roster(section),lower::showRows));}
+                catch(NumberFormatException ex){status.setText("Hãy nhập điểm bằng số.");}
+            }));
+        }else if(s.role.equals("QUAN_TRI")){
+            JTextField code=new JTextField(12);
+            actions.add(new JLabel("Mã sinh viên"));actions.add(code);
+            actions.add(button("Tìm",()->{
+                String key=code.getText().trim();lower.clear();
+                run(()->s.find(key),r->{lower.showRows(r);if(r.data().isEmpty())status.setText("Không tìm thấy sinh viên.");});
+            }));
+            actions.add(button("Lập hóa đơn",()->{
+                if(classes.chosen()&&lower.chosen()){
+                    int term=(int)classes.val(1),sv=lower.id();
+                    if(confirm("Lập hóa đơn cho "+lower.val(1)+" · "+classes.val(3)+" · "+classes.val(2)+"?"))
+                        write(()->s.issue(sv,term),()->tabs.setSelectedIndex(1));
+                }
+            }));
+        }else{login();return;}
+        panel.add(actions,BorderLayout.NORTH);
+        tabs.addTab(student?"Lớp mở và đăng ký / điểm":teacher?"Lớp phụ trách và điểm":"Chọn kỳ theo lớp và sinh viên",panel);
+        if(!teacher)billing(tabs,s);
+        body.add(tabs);setSize(1130,720);setLocationRelativeTo(null);body.revalidate();body.repaint();refresh.run();
+    }
+    interface Change{void apply()throws SQLException;}
+    private boolean confirm(String question){return JOptionPane.showConfirmDialog(this,question,"Xác nhận",JOptionPane.YES_NO_OPTION)==0;}
+    private void write(Change job,Runnable refresh){run(()->{job.apply();return true;},v->refresh.run());}
+    private void billing(JTabbedPane tabs,Service s){
+        Grid bills=new Grid(),detail=new Grid();
+        var p=new JPanel(new BorderLayout());
+        Runnable refresh=()->{detail.clear();run(s::bills,bills::showRows);};
+        var actions=bar(button("Tải hóa đơn",refresh),button("Xem chi tiết",()->{
+            if(bills.chosen()){int id=bills.id();run(()->s.detail(id),detail::showRows);}
+        }));
+        bills.getSelectionModel().addListSelectionListener(e->detail.clear());
+        if(s.role.equals("QUAN_TRI")){
+            var method=new JComboBox<>(new String[]{"Tiền mặt","Chuyển khoản"});
+            actions.add(method);actions.add(button("Ghi nhận thanh toán",()->{
+                if(!bills.chosen())return;
+                if(!"CHUA_THANH_TOAN".equals(bills.val(7))){status.setText("Hóa đơn không còn chờ thanh toán.");return;}
+                int id=bills.id();var amount=(BigDecimal)bills.val(6);String m=(String)method.getSelectedItem();
+                if(confirm("Đã nhận đủ "+amount+" đồng cho hóa đơn "+id+" qua "+m+"?"))
+                    write(()->s.pay(id,amount,m),refresh);
+            }));
+        }
+        p.add(actions,BorderLayout.NORTH);
+        var split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,new JScrollPane(bills),new JScrollPane(detail));
+        split.setResizeWeight(.55);p.add(split);tabs.addTab("Học phí",p);
+        tabs.addChangeListener(e->{if(tabs.getSelectedComponent()==p)refresh.run();});
     }
 }
+
