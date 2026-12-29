@@ -4,7 +4,7 @@
 
 ## 1. Thứ tự triển khai
 
-**Dựng sạch mới:** ưu tiên [Flyway V1–V10](migrations/README.md) và script QA tương ứng đã kiểm chứng hai lượt 29/12. Thứ tự thủ công bên dưới chỉ giữ làm tài liệu lịch sử/tham khảo; không replay toàn bộ vào DB đã có dữ liệu.
+**Dựng sạch mới:** ưu tiên [Flyway V1–V12](migrations/README.md) và script QA tương ứng đã kiểm chứng dựng sạch và chạy lại ngày 30/12. Thứ tự thủ công bên dưới chỉ giữ làm tài liệu lịch sử/tham khảo; không replay toàn bộ vào DB đã có dữ liệu.
 
 1. `quan-ly-dao-tao-tin-chi.sql` — tạo database `QuanLyDaoTaoTinChi` và 19 bảng. Chỉ chạy lần đầu trên database đích trống; không chạy lại trên database đã có các bảng.
 2. `du-lieu-mau.sql` — thêm dữ liệu giả lập minh họa. Không phải dữ liệu thực tế của nhà trường.

@@ -6,10 +6,10 @@ import org.mindrot.jbcrypt.BCrypt;
 import static com.qlttc.quanlydaotaotinchi.Dao.Api.*;
 
 final class Service {
-    final String role;
+    final String role, displayCode, displayName;
     private final int id;
     private final Dao dao;
-    private Service(Dao dao,int id,String role){this.dao=dao;this.id=id;this.role=role;}
+    private Service(Dao dao,int id,String role,String displayCode,String displayName){this.dao=dao;this.id=id;this.role=role;this.displayCode=displayCode;this.displayName=displayName;}
     static Service login(Dao dao,String user,char[] password)throws SQLException{
         try{
             if(!user.isBlank() && user.length()<=50 && password.length>0 && new String(password).getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=72){
@@ -19,7 +19,7 @@ final class Service {
                     String hash=(String)a[1];
                     if("HOAT_DONG".equals(a[3]) && hash.startsWith("$2a$") && hash.length()==60
                         && BCrypt.checkpw(new String(password),hash))
-                        return new Service(dao,(int)a[0],(String)a[2]);
+                        return new Service(dao,(int)a[0],(String)a[2],a.length>6?java.util.Objects.toString(a[6],user):user,a.length>7?java.util.Objects.toString(a[7],user):user);
                 }
             }
             throw new IllegalArgumentException("Tên đăng nhập hoặc mật khẩu không đúng.");
@@ -40,10 +40,11 @@ final class Service {
     }
     Rows bills()throws SQLException{return dao.call(BILL,id);}
     Rows detail(int bill)throws SQLException{return dao.call(BILL,id,bill);}
-    Rows find(String code)throws SQLException{
+    Rows find(String code)throws SQLException{return find(code,false);}
+    Rows find(String code,boolean benchmark)throws SQLException{
         require("QUAN_TRI");
         if(code.length()>50)throw new IllegalArgumentException("Nhập tối đa 50 ký tự mã sinh viên hoặc tài khoản.");
-        return dao.call(STUDENT,id,code);
+        return dao.call(STUDENT,id,code,benchmark);
     }
     void issue(int student,int term)throws SQLException{require("QUAN_TRI");dao.call(ISSUE,student,term,id);}
     void pay(int bill,BigDecimal total,String method)throws SQLException{require("QUAN_TRI");dao.call(PAY,bill,total,method);}

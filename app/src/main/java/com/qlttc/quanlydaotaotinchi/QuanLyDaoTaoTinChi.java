@@ -114,7 +114,7 @@ public class QuanLyDaoTaoTinChi extends JFrame {
             case "MaNhom" -> "Nhóm"; case "SoTinChi" -> "Tín chỉ";
             case "TenGiangVien" -> "Giảng viên"; case "SoChoConLai" -> "Chỗ trống";
             case "TrangThai" -> "Trạng thái"; case "MaDangKy" -> "Mã ĐK cá nhân";
-            case "DiemTongKet" -> "Điểm tổng kết"; case "MaSinhVienCode" -> "Mã SV";
+            case "DiemTongKet" -> "Điểm tổng kết"; case "MaSinhVienCode" -> "Mã sinh viên";
             case "HoTen" -> "Họ tên"; case "TenDangNhap" -> "Tài khoản"; case "MaHoaDon" -> "Mã hóa đơn";
             case "MaSinhVien" -> "ID sinh viên"; case "NgayLap" -> "Ngày lập";
             case "HanThanhToan" -> "Hạn thanh toán"; case "TongTien" -> "Tổng (đ)";
@@ -172,7 +172,7 @@ public class QuanLyDaoTaoTinChi extends JFrame {
         var classes=new Grid(codes,false,true);var lower=new Grid(codes,s.role.equals("SINH_VIEN"),false);
         boolean student=s.role.equals("SINH_VIEN"),teacher=s.role.equals("GIANG_VIEN");
         String title=student?"Sinh viên":teacher?"Giảng viên":"Quản trị viên";
-        body.add(bar(heading(title),button("Đăng xuất",this::login)),BorderLayout.NORTH);
+        body.add(bar(heading(title+" - "+(s.role.equals("QUAN_TRI")?s.displayCode:s.displayName+" ("+s.displayCode+")")),button("Đăng xuất",this::login)),BorderLayout.NORTH);
         JPanel panel=new JPanel(new BorderLayout());
         var split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,new JScrollPane(classes),new JScrollPane(lower));
         split.setResizeWeight(.55);panel.add(split);
@@ -188,7 +188,7 @@ public class QuanLyDaoTaoTinChi extends JFrame {
         };
         Runnable refresh=()->run(()->{
             Rows primary=s.classes();
-            return new Rows[]{primary,student?s.mine():teacher?null:s.find(""),teacher?s.catalog():primary};
+            return new Rows[]{primary,student?s.mine():teacher?null:s.find("",classes.showBenchmark),teacher?s.catalog():primary};
         },r->{
             codes.load(r[2]);classes.showRows(r[0]);
             if(!teacher)lower.showRows(r[1]);else{
@@ -232,10 +232,11 @@ public class QuanLyDaoTaoTinChi extends JFrame {
             actions.add(new JLabel("Mã SV / tài khoản"));actions.add(code);
             Runnable search=()->{
                 String key=code.getText().trim();lower.clear();
-                run(()->s.find(key),r->{lower.showRows(r);status.setText(r.data().isEmpty()?"Không tìm thấy sinh viên.":"Tìm thấy "+r.data().size()+" sinh viên (tối đa 50).");});
+                run(()->s.find(key,benchmark.isSelected()),r->{lower.showRows(r);status.setText(r.data().isEmpty()?"Không tìm thấy sinh viên.":"Tìm thấy "+r.data().size()+" sinh viên (tối đa 50).");});
             };
             actions.add(button("Tìm",search));
             code.addActionListener(e->{if(!busy)search.run();});
+            benchmark.addActionListener(e->{if(!busy)search.run();});
             actions.add(button("Lập hóa đơn",()->{
                 if(classes.chosen()&&lower.chosen()){
                     int term=(int)classes.val(1),sv=lower.id();
@@ -266,7 +267,7 @@ public class QuanLyDaoTaoTinChi extends JFrame {
                 if(!bills.chosen())return;
                 if(!"CHUA_THANH_TOAN".equals(bills.val(7))){status.setText("Hóa đơn không còn chờ thanh toán.");return;}
                 int id=bills.id();var amount=(BigDecimal)bills.val(6);String m=(String)method.getSelectedItem();
-                if(confirm("Đã nhận đủ "+amount+" đồng cho hóa đơn "+id+" qua "+m+"?"))
+                if(confirm("Đã nhận đủ "+DisplayCodes.money(amount)+" cho hóa đơn "+id+" qua "+m+"?"))
                     write(()->s.pay(id,amount,m),refresh);
             }));
         }

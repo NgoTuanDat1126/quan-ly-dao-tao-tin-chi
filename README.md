@@ -33,9 +33,9 @@
 - [x] Demo sao lưu và phục hồi fixture nhỏ 1 → 0 → 1, CHECKDB không báo lỗi. Chưa phục hồi toàn bộ DB đồ án; wrapper tái lập chưa chạy lại độc lập.
 - [x] Tối ưu 3 truy vấn Q09/Q10/Q22 trên cùng dữ liệu, 6 Actual Execution Plan và 0 sai khác; Q22 giảm elapsed nhưng IO tăng. [Minh chứng](database/performance/README.md).
 - [x] Bản thảo báo cáo 0.3 đủ 8 chương theo số liệu kiểm chứng và phụ lục 116 cột, CHỜ DUYỆT; chưa dàn trang Word/PDF.
-- [x] Flyway V1–V11 dựng sạch 19 bảng, chạy lại không có migration pending và không trùng seed.
+- [x] Flyway V1–V12 dựng sạch 19 bảng, chạy lại không có migration pending và không trùng seed.
 - [ ] Hoàn thiện ảnh ERD cuối và Docker Compose/Testcontainers.
-- [x] Java Swing Maven/JDK 26 build PASS, màn hình login mở; BCrypt, DAO tham số hóa và cấu hình qua env. V11 bổ sung lọc lớp, tự tải roster và tìm theo mã/tài khoản.
+- [x] Java Swing Maven/JDK 26 build PASS, màn hình login mở; BCrypt, DAO tham số hóa và cấu hình qua env. V12 hiển thị mã/tên, lọc lớp và sinh viên benchmark, tự tải roster, định dạng dữ liệu tiếng Việt; 9 điều kiện kiểm tra qua JDBC đều đạt.
 - [x] 15/15 JUnit SQL Server thật, 6/6 luồng chính qua DAO/service với JDBC principal riêng; sysadmin/db_owner 0/0; đọc TaiKhoan và DB chính bị từ chối.
 - [x] Đối chiếu kết quả ghi dữ liệu của diễn tập Swing V11; giảng viên chấp thuận Swing/JDBC thay ORM/OpenAPI theo xác nhận của nhóm.
 - [ ] Lưu ảnh/video thao tác GUI, chạy Testcontainers và Docker Compose.

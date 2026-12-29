@@ -4,7 +4,7 @@
 
 ## Điều kiện trước khi đăng nhập
 
-Cần database đã có API V10 và cập nhật tìm sinh viên V11. Xem [migration QA](../database/migrations/README.md). Không áp dụng trực tiếp chuỗi dựng sạch lên DB có dữ liệu.
+Cần database đã có API V10, tìm sinh viên V11 và hồ sơ/benchmark V12. Xem [migration QA](../database/migrations/README.md). Không áp dụng trực tiếp chuỗi dựng sạch lên DB có dữ liệu.
 
 Cấu hình qua biến môi trường của tiến trình trước khi mở NetBeans. Không có cơ chế tự đọc .env.
 
@@ -36,3 +36,7 @@ Chỉ trong một DB QA V10 mới riêng do người vận hành quản lý, kh�
 **Cập nhật 29/12:** Maven JDK26 compile PASS sau cải tiến UI; V11 tìm danh sách trống, phần mã, mã và tài khoản chính xác qua JDBC riêng PASS, từ chối sinh viên 51307. Không thay đổi dữ liệu đăng ký; chưa xác minh người dùng thao tác trực tiếp giao diện mới. 15/15 JUnit đã chạy ở V10, không ghi là chạy lại toàn bộ ở V11.
 
 **Cập nhật 30/12:** Mã lớp hiển thị mã nhóm, mã học kỳ hiển thị nhãn kỳ; cột Mã ĐK cá nhân là thứ tự đăng ký trong lịch sử từng sinh viên (DK001, DK002...), không phải khóa dùng chung toàn hệ thống. Hệ thống vẫn sử dụng ID thực khi ghi dữ liệu. Danh mục mặc định ẩn nhóm SEED-BENCH- để dễ demo; bật Hiện benchmark khi cần. Đã build và kiểm tra 8 điều kiện hiển thị/ánh xạ với JDBC thật, chưa xác nhận thao tác trực tiếp cửa sổ mới.
+
+**V12:** Ô Hiện benchmark mặc định tắt, áp dụng cho cả lớp và danh sách sinh viên quản trị; bật để xem/tìm dữ liệu đo hiệu năng. Tên/mã người đăng nhập xuất hiện phía trên. Trạng thái, điểm, ngày, tiền đã định dạng tiếng Việt; mã đăng ký cá nhân không thay khóa chính. Bộ demo mới có học kỳ chưa có hóa đơn để diễn tập từ đầu; không hủy đăng ký đã đưa vào hóa đơn hay sửa thanh toán cũ.
+
+Hồi quy V12 trên SQL Server QA riêng: 15/15 DataTest, 0 lỗi/skip (26,709 s), cleanup thành công; chưa chạy Testcontainers.

@@ -19,3 +19,7 @@ V10 đã được dựng sạch thành công, chạy lại không pending. Xem [
 ## V11 — tìm sinh viên thuận tiện trên giao diện
 
 V1–V10 giữ nguyên. V11 ALTER duy nhất usp_TimSinhVien, vẫn kiểm tra tài khoản QUAN_TRI hoạt động và giữ quyền EXECUTE hiện có. Tìm chuỗi nguyên văn trong mã sinh viên hoặc tên tài khoản, sắp xếp kết quả khớp chính xác lên đầu, tối đa 50 dòng; đầu vào trống hiển thị danh sách giới hạn. Thêm cột TenDangNhap, không trả hash. verify.sql kiểm tra 11 migration, verify-swing.sql dùng đúng 4 cột. Dựng sạch 29/12: 11/11 (1,103 s theo Flyway), lần hai không pending, cả hai lượt PASS 19 bảng/19 PK/26 FK/3 trigger/5 role/Audit/seed nhỏ; xác minh V10/V11 PASS và dọn QA 0. Trên Benchmark chỉ ALTER incremental V11 qua guard; không chạy lại V1–V10.
+
+## V12 — hồ sơ hiển thị và tùy chọn benchmark
+
+V1–V11 giữ nguyên checksum. V12 ALTER usp_TraCuuDangNhap (thêm hai trường mã và tên cho giao diện; giữ sáu trường cũ), usp_TimSinhVien (tham số bit tùy chọn mặc định 0, không hiện SVSEED). Quyền EXECUTE và kiểm tra vai trò giữ nguyên. verify.sql kiểm tra 12 version, verify-swing.sql kiểm lookup 8 cột và benchmark mặc định/opt-in. Dựng sạch 30/12: 12/12 (0,865 s), lần hai up to date, QA dọn 0. Benchmark chỉ áp dụng hai ALTER incremental và riêng bộ fixture demo cục bộ, không replay migration.

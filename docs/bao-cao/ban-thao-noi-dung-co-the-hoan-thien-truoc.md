@@ -379,7 +379,7 @@ Java Swing (View và điều phối sự kiện), Service xác thực và kiểm
 
 ### 7.2. Dựng sạch bằng migration
 
-Flyway Maven Plugin 11.8.2 tổ chức V1–V10 gồm domain/schema, view, function, đăng ký, hóa đơn, trigger, index, role, seed nhỏ và API Swing. Audit bootstrap đặc quyền tách riêng; kiểm tra đúng database và schema. Trên DB QA độc lập, 10/10 migration thành công, lần hai không pending; đủ 19 bảng dbo, 19 PK, 26 FK, 3 trigger và 5 role. Bảng migration.flyway_schema_history là metadata, không thêm thực thể nghiệp vụ. Seed giả lập có một hóa đơn 600.000 đồng; không trùng khi chạy lại. QA được dọn. Không tái áp dụng migration sạch lên CSDL đang có dữ liệu. [Nguồn migration](../../database/migrations/README.md). Bản cập nhật V11 sau phản hồi demo chỉ sửa thủ tục tìm sinh viên, dựng sạch 11/11 và chạy lần hai không pending, giữ nguyên 19 bảng và quyền.
+Flyway Maven Plugin 11.8.2 tổ chức V1–V10 gồm domain/schema, view, function, đăng ký, hóa đơn, trigger, index, role, seed nhỏ và API Swing. Audit bootstrap đặc quyền tách riêng; kiểm tra đúng database và schema. Trên DB QA độc lập, 10/10 migration thành công, lần hai không pending; đủ 19 bảng dbo, 19 PK, 26 FK, 3 trigger và 5 role. Bảng migration.flyway_schema_history là metadata, không thêm thực thể nghiệp vụ. Seed giả lập có một hóa đơn 600.000 đồng; không trùng khi chạy lại. QA được dọn. Không tái áp dụng migration sạch lên CSDL đang có dữ liệu. [Nguồn migration](../../database/migrations/README.md). Bản cập nhật V11 sửa thủ tục tìm sinh viên (11/11); V12 bổ sung hồ sơ hiển thị và tùy chọn hiện benchmark, dựng sạch 12/12 và lần hai không pending, giữ nguyên 19 bảng và quyền.
 
 ### 7.3. Phân quyền và tài khoản
 
@@ -411,9 +411,11 @@ Cả ba vai trò demo đăng nhập BCrypt thật, 6/6 luồng chạy qua DAO/se
 
 **Cải tiến demo V11:** lọc danh mục lớp, tự tải roster giảng viên, hiển thị hướng dẫn lớp chưa có đăng ký hợp lệ, tự hiển thị danh sách sinh viên và tìm theo mã hoặc tài khoản (tối đa 50). Đã biên dịch và kiểm chứng tìm kiếm qua JDBC riêng, diễn tập sau đó có kết quả ghi phù hợp ở DB; chưa có ảnh/video của các thao tác giao diện.
 
+**Cải tiến V12:** Ẩn benchmark mặc định ở cả danh mục lớp và danh sách sinh viên, có tùy chọn hiện lại; hiển thị mã, tên hồ sơ, trạng thái, ngày, tiền và điểm theo định dạng tiếng Việt; giữ nguyên dữ liệu gốc cho các thao tác ghi. Bộ demo cục bộ gồm 5 sinh viên, 2 giảng viên, 4 lớp và học kỳ mới chưa lập hóa đơn, giữ giao dịch đã ghi. Đã kiểm tra 9/9 điều kiện qua JDBC quyền tối thiểu; chưa có ảnh/video đầy đủ.
+
 ### 7.5. Kiểm thử tự động
 
-JUnit trên SQL Server thật (QA V10): **15/15 PASS, 0 lỗi, 0 bỏ qua, 21,37 giây**. Các ca cụ thể gồm danh mục/xác thực, đăng ký, đăng ký trùng, đầy, trùng lịch, tiên quyết 3,99 và 4,00, hủy đúng/sai chủ, nhập điểm đúng/sai giảng viên, snapshot, thanh toán đủ/thiếu và vi phạm CHECK 0 tín chỉ. Dữ liệu fixture commit riêng, xác minh độc lập và dọn DB QA; không dùng mock. User QA tạm thuộc role_ung_dung, khác với login thực tế đã kiểm ở mục 7.3. [Kết quả chi tiết](ket-qua-kiem-thu-ung-dung-2026-12-29.md) và [hướng dẫn](../../app/README-Swing.md).
+JUnit trên SQL Server thật (QA V10): **15/15 PASS, 0 lỗi, 0 bỏ qua, 21,37 giây**. Hồi quy cùng 15 ca trên QA V12 ngày 30/12: **15/15 PASS, 0 lỗi, 0 bỏ qua, 26,709 giây**, dựng sạch và dọn DB riêng. Các ca cụ thể gồm danh mục/xác thực, đăng ký, đăng ký trùng, đầy, trùng lịch, tiên quyết 3,99 và 4,00, hủy đúng/sai chủ, nhập điểm đúng/sai giảng viên, snapshot, thanh toán đủ/thiếu và vi phạm CHECK 0 tín chỉ. Dữ liệu fixture commit riêng, xác minh độc lập và dọn DB QA; không dùng mock. User QA tạm thuộc role_ung_dung, khác với login thực tế đã kiểm ở mục 7.3. [Kết quả chi tiết](ket-qua-kiem-thu-ung-dung-2026-12-29.md) và [hướng dẫn](../../app/README-Swing.md).
 
 ### 7.6. Giới hạn và khả năng triển khai
 
@@ -421,7 +423,7 @@ JUnit trên SQL Server thật (QA V10): **15/15 PASS, 0 lỗi, 0 bỏ qua, 21,37
 
 ## 8. Kết luận tạm thời
 
-Đồ án đã hình thành nền tảng nghiệp vụ, cơ sở dữ liệu 19 bảng, 21 Use Case và 16 BR; CSDL có dữ liệu benchmark đạt ngưỡng. Các ca SQL, đồng thời, Audit, phục hồi fixture đã kiểm chứng, 3 truy vấn đo trước/sau có 6 actual plan và đầu ra tương đương. Migration V1–V11 dựng sạch, Java Swing đã biên dịch, 15 JUnit thật đạt và 6 luồng DAO/service với principal riêng chạy thành công.
+Đồ án đã hình thành nền tảng nghiệp vụ, cơ sở dữ liệu 19 bảng, 21 Use Case và 16 BR; CSDL có dữ liệu benchmark đạt ngưỡng. Các ca SQL, đồng thời, Audit, phục hồi fixture đã kiểm chứng, 3 truy vấn đo trước/sau có 6 actual plan và đầu ra tương đương. Migration V1–V12 dựng sạch, Java Swing đã biên dịch, 15 JUnit thật đạt và 6 luồng DAO/service với principal riêng chạy thành công.
 
 Chưa coi đồ án là hoàn thành cuối kỳ: cần lưu minh chứng GUI, Docker/Testcontainers, xác nhận tiêu chí riêng với giảng viên và lưu minh chứng chấp thuận stack nếu có; hình ERD cuối của nhóm, đối chiếu phân công, khai báo AI, và đóng gói báo cáo PDF 30–50 trang, slide 15 phút, video ≤7 phút, tag final. Các hạn chế SQL được phân biệt với phần đã đạt; không cần thêm ca kiểm thử chỉ để tăng số lượng nếu đã đáp ứng tiêu chí.
 
