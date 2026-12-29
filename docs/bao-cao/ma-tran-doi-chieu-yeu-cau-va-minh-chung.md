@@ -14,8 +14,8 @@
 | A02 | ERD ≥10 thực thể; có 1–1, 1–n, n–n và yếu/phân cấp | Thiết kế 19 bảng đã được người dùng duyệt | Đã duyệt thiết kế; cần đối chiếu tiêu chí thực thể yếu/phân cấp | `docs/02-thiet-ke-ERD.md`; cần ảnh ERD và chú giải quan hệ |
 | A03 | Mọi bảng 3NF; chứng minh FD ≥3 bảng | Có bản phân tích v0.1, chứng minh nhiều bảng tiêu biểu | Bản nháp cần rà soát | `docs/03-phan-tich-chuan-hoa-3nf.md`; đối chiếu từng FD với DDL |
 | A04 | Phi chuẩn hóa phải có lý do và cách giữ nhất quán | Có giải thích các snapshot/dữ liệu dẫn xuất như tổng tiền hóa đơn | Đã có giải thích ban đầu | Cần hoàn thiện trong chương thiết kế và kiểm tra procedure/trigger |
-| A05 | ≥12 bảng; PK/FK, ON DELETE/UPDATE, UNIQUE, CHECK, NOT NULL, DEFAULT | Catalog hai DB khớp DDL: 19 bảng, 116 cột, 19 PK, 26 FK NO ACTION, 14 UQ, 21 CHECK, 4 DEFAULT, 3 filtered unique index | Đã xác minh schema và các thuộc tính catalog đã kiểm tra | [Phụ lục A](phu-luc-a-tu-dien-du-lieu.md); migration riêng vẫn chưa đạt |
-| A06 | Migration tool | Flyway 11.8.2 V1–V10; dựng mới DB QA 10/10, 19 bảng dbo, chạy lần hai không pending | Đã kiểm chứng dựng sạch cục bộ | [Migration](../../database/migrations/README.md), [kết quả 29/12](ket-qua-kiem-thu-ung-dung-2026-12-29.md) |
+| A05 | ≥12 bảng; PK/FK, ON DELETE/UPDATE, UNIQUE, CHECK, NOT NULL, DEFAULT | Catalog hai DB khớp DDL: 19 bảng, 116 cột, 19 PK, 26 FK NO ACTION, 14 UQ, 21 CHECK, 4 DEFAULT, 3 filtered unique index | Đã xác minh schema và các thuộc tính catalog đã kiểm tra | [Phụ lục A](phu-luc-a-tu-dien-du-lieu.md); migration xem A06 |
+| A06 | Migration tool | Flyway 11.8.2 V1–V11; dựng mới DB QA 11/11, 19 bảng dbo, chạy lần hai không pending | Đã kiểm chứng dựng sạch cục bộ | [Migration](../../database/migrations/README.md), [kết quả 29/12](ket-qua-kiem-thu-ung-dung-2026-12-29.md) |
 | A07 | Từ điển dữ liệu mọi cột | Phụ lục A có 19 bảng, 116 cột: kiểu, ràng buộc, nghĩa và ví dụ; ERD/DDL/catalog khớp tên, kiểu, nullability | Đã biên tập và xác minh cấu trúc; CHỜ DUYỆT nội dung | [Từ điển dữ liệu](phu-luc-a-tu-dien-du-lieu.md) |
 
 ## 2. Dữ liệu, truy vấn và lập trình CSDL

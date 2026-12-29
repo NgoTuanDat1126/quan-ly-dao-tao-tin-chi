@@ -379,7 +379,7 @@ Java Swing (View và điều phối sự kiện), Service xác thực và kiểm
 
 ### 7.2. Dựng sạch bằng migration
 
-Flyway Maven Plugin 11.8.2 tổ chức V1–V10 gồm domain/schema, view, function, đăng ký, hóa đơn, trigger, index, role, seed nhỏ và API Swing. Audit bootstrap đặc quyền tách riêng; kiểm tra đúng database và schema. Trên DB QA độc lập, 10/10 migration thành công, lần hai không pending; đủ 19 bảng dbo, 19 PK, 26 FK, 3 trigger và 5 role. Bảng migration.flyway_schema_history là metadata, không thêm thực thể nghiệp vụ. Seed giả lập có một hóa đơn 600.000 đồng; không trùng khi chạy lại. QA được dọn. Không tái áp dụng migration sạch lên CSDL đang có dữ liệu. [Nguồn migration](../../database/migrations/README.md).
+Flyway Maven Plugin 11.8.2 tổ chức V1–V10 gồm domain/schema, view, function, đăng ký, hóa đơn, trigger, index, role, seed nhỏ và API Swing. Audit bootstrap đặc quyền tách riêng; kiểm tra đúng database và schema. Trên DB QA độc lập, 10/10 migration thành công, lần hai không pending; đủ 19 bảng dbo, 19 PK, 26 FK, 3 trigger và 5 role. Bảng migration.flyway_schema_history là metadata, không thêm thực thể nghiệp vụ. Seed giả lập có một hóa đơn 600.000 đồng; không trùng khi chạy lại. QA được dọn. Không tái áp dụng migration sạch lên CSDL đang có dữ liệu. [Nguồn migration](../../database/migrations/README.md). Bản cập nhật V11 sau phản hồi demo chỉ sửa thủ tục tìm sinh viên, dựng sạch 11/11 và chạy lần hai không pending, giữ nguyên 19 bảng và quyền.
 
 ### 7.3. Phân quyền và tài khoản
 
@@ -408,6 +408,8 @@ Flyway Maven Plugin 11.8.2 tổ chức V1–V10 gồm domain/schema, view, funct
 | UC20 | Quản trị viên | Thanh toán đủ, trạng thái đã thanh toán – PASS |
 
 Cả ba vai trò demo đăng nhập BCrypt thật, 6/6 luồng chạy qua DAO/service với chính principal ứng dụng trên Benchmark; rollback các thao tác kiểm thử, giữ bộ demo nhỏ. Phạm vi này chưa bao gồm sáu lượt thao tác GUI bằng chuột; đã mở thành công màn hình login. Không mô tả màn hình hoặc chức năng chưa xác minh như kết quả chạy trực tiếp.
+
+**Cải tiến demo V11:** lọc danh mục lớp, tự tải roster giảng viên, hiển thị hướng dẫn lớp chưa có đăng ký hợp lệ, tự hiển thị danh sách sinh viên và tìm theo mã hoặc tài khoản (tối đa 50). Đã biên dịch và kiểm chứng tìm kiếm qua JDBC riêng, chưa xác nhận đủ thao tác trực tiếp trên GUI mới.
 
 ### 7.5. Kiểm thử tự động
 

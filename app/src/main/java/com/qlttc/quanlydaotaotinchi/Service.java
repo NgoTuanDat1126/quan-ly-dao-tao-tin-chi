@@ -41,7 +41,7 @@ final class Service {
     Rows detail(int bill)throws SQLException{return dao.call(BILL,id,bill);}
     Rows find(String code)throws SQLException{
         require("QUAN_TRI");
-        if(code.isBlank()||code.length()>20)throw new IllegalArgumentException("Kiểm tra mã sinh viên.");
+        if(code.length()>50)throw new IllegalArgumentException("Nhập tối đa 50 ký tự mã sinh viên hoặc tài khoản.");
         return dao.call(STUDENT,id,code);
     }
     void issue(int student,int term)throws SQLException{require("QUAN_TRI");dao.call(ISSUE,student,term,id);}

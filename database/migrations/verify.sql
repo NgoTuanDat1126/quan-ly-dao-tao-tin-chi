@@ -9,10 +9,10 @@ DECLARE @pk int=(SELECT COUNT(*) FROM sys.key_constraints WHERE type='PK' AND OB
 @tr int=(SELECT COUNT(*) FROM sys.triggers WHERE is_disabled=0 AND OBJECT_SCHEMA_NAME(parent_id)='dbo'),
 @roles int=(SELECT COUNT(*) FROM sys.database_principals WHERE type='R' AND name IN ('role_ung_dung','role_quan_tri','role_dao_tao','role_sinh_vien','role_giang_vien')),
 @versions int=(SELECT COUNT(*) FROM migration.flyway_schema_history WHERE success=1 AND version IS NOT NULL AND type='SQL');
-IF @pk<>19 OR @fk<>26 OR @tr<>3 OR @roles<>5 OR @versions<>10
+IF @pk<>19 OR @fk<>26 OR @tr<>3 OR @roles<>5 OR @versions<>11
 OR NOT EXISTS(SELECT 1 FROM sys.database_audit_specifications WHERE name='DBSpec_QuanLyDaoTaoTinChi_UserDefined' AND is_state_enabled=1)
 OR (SELECT COUNT(*) FROM dbo.SinhVien)<>1 OR (SELECT COUNT(*) FROM dbo.DangKyTinChi)<>1 OR (SELECT COUNT(*) FROM dbo.ThanhToan)<>1
 OR NOT EXISTS(SELECT 1 FROM dbo.SinhVien s JOIN dbo.HoaDonHocPhi h ON h.MaSinhVien=s.MaSinhVien JOIN dbo.ThanhToan t ON t.MaHoaDon=h.MaHoaDon WHERE s.MaSinhVienCode='QA-SV' AND h.TrangThai='DA_THANH_TOAN' AND h.TongTien=t.SoTien AND t.SoTien=600000 AND h.HanThanhToan>=CAST(h.NgayLap AS date))
 THROW 53003,'Verification failed',1;
-SELECT 'PASS dbo=19 PK=19 FK=26 triggers=3 audit=on roles=5 versions=10 QA-SV=1 registrations=1 payments=1 paid=600000';
+SELECT 'PASS dbo=19 PK=19 FK=26 triggers=3 audit=on roles=5 versions=11 QA-SV=1 registrations=1 payments=1 paid=600000';
 

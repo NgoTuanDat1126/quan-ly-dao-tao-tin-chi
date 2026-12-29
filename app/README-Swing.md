@@ -4,7 +4,7 @@
 
 ## Điều kiện trước khi đăng nhập
 
-Cần database đã có API V10. Xem [migration QA](../database/migrations/README.md). Không áp dụng trực tiếp chuỗi dựng sạch lên DB có dữ liệu.
+Cần database đã có API V10 và cập nhật tìm sinh viên V11. Xem [migration QA](../database/migrations/README.md). Không áp dụng trực tiếp chuỗi dựng sạch lên DB có dữ liệu.
 
 Cấu hình qua biến môi trường của tiến trình trước khi mở NetBeans. Không có cơ chế tự đọc .env.
 
@@ -17,7 +17,7 @@ Cấu hình qua biến môi trường của tiến trình trước khi mở NetB
 
 ## Thao tác
 
-Đăng nhập với tên tài khoản đang hoạt động và hash BCrypt $2a$ hợp lệ. Sinh viên chọn lớp phía trên để đăng ký, chọn đăng ký phía dưới để hủy và xem điểm. Giảng viên chọn lớp, mở danh sách và chọn sinh viên nhập điểm 0–10. Quản trị viên tìm mã SV, chọn sinh viên và lớp đại diện cho kỳ, xác nhận lập hóa đơn. Tab Học phí hiển thị hóa đơn và chi tiết theo quyền. Quản trị viên chỉ xác nhận khi đã nhận đủ tiền. Dùng Tải lại sau gián đoạn để tránh thao tác lặp. Đăng xuất khi kết thúc.
+Đăng nhập với tên tài khoản đang hoạt động và hash BCrypt $2a$ hợp lệ. Sinh viên chọn lớp phía trên để đăng ký, chọn đăng ký phía dưới để hủy và xem điểm. Có bộ lọc lớp theo mã, học phần hoặc tên trong bảng. Giảng viên chọn lớp để tự tải danh sách; chỉ sinh viên có đăng ký DANG_KY được nhập điểm. Nếu danh sách trống, sinh viên phải đăng ký (không dùng đăng ký đã hủy). Quản trị viên thấy tối đa 50 sinh viên, gồm mã SV và tên tài khoản; tìm theo mã hoặc tài khoản, có thể nhập một phần mã. Chọn sinh viên và lớp đại diện cho kỳ, xác nhận lập hóa đơn. Tab Học phí hiển thị hóa đơn và chi tiết theo quyền. Quản trị viên chỉ xác nhận khi đã nhận đủ tiền. Dùng Tải lại sau gián đoạn để tránh thao tác lặp. Đăng xuất khi kết thúc.
 
 ## Kiểm thử SQL Server thật
 
@@ -33,3 +33,4 @@ Script tạo DB tên ngẫu nhiên, bootstrap database audit, migrate với Flyw
 
 Chỉ trong một DB QA V10 mới riêng do người vận hành quản lý, không dùng DB tạm đã bị script dọn. V9 chứa hash giả. Đặt QLTTC_TEST_DB đúng tên QA và chạy lớp test DemoAccounts từ terminal tương tác với classpath test, JDBC, jBCrypt và JUnit sau test-compile. Lớp yêu cầu nhập kín mật khẩu mới cho DEMO_QUAN_TRI, DEMO_GIANG_VIEN và DEMO_SINH_VIEN, không ghi đè tài khoản cũ. Chỉ dùng với seed V9 gốc, giảng viên và lớp sinh viên ID 1. Không tạo SQL login. Demo đăng ký phụ thuộc ngày mở lớp seed. Để chạy Swing đặt QLTTC_DB_NAME trỏ cùng QA và dùng principal ứng dụng riêng.
 
+**Cập nhật 29/12:** Maven JDK26 compile PASS sau cải tiến UI; V11 tìm danh sách trống, phần mã, mã và tài khoản chính xác qua JDBC riêng PASS, từ chối sinh viên 51307. Không thay đổi dữ liệu đăng ký; chưa xác minh người dùng thao tác trực tiếp giao diện mới. 15/15 JUnit đã chạy ở V10, không ghi là chạy lại toàn bộ ở V11.

@@ -2,6 +2,9 @@ package com.qlttc.quanlydaotaotinchi;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import javax.swing.table.TableModel;
+import java.util.regex.Pattern;
 import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -110,7 +113,7 @@ public class QuanLyDaoTaoTinChi extends JFrame {
             case "TenGiangVien" -> "Giảng viên"; case "SoChoConLai" -> "Chỗ trống";
             case "TrangThai" -> "Trạng thái"; case "MaDangKy" -> "Mã đăng ký";
             case "DiemTongKet" -> "Điểm tổng kết"; case "MaSinhVienCode" -> "Mã SV";
-            case "HoTen" -> "Họ tên"; case "MaHoaDon" -> "Mã hóa đơn";
+            case "HoTen" -> "Họ tên"; case "TenDangNhap" -> "Tài khoản"; case "MaHoaDon" -> "Mã hóa đơn";
             case "MaSinhVien" -> "ID sinh viên"; case "NgayLap" -> "Ngày lập";
             case "HanThanhToan" -> "Hạn thanh toán"; case "TongTien" -> "Tổng (đ)";
             case "SoTinChiTinhPhi" -> "Tín chỉ tính phí"; case "DonGiaApDung" -> "Đơn giá";
@@ -118,6 +121,7 @@ public class QuanLyDaoTaoTinChi extends JFrame {
         };
     }
     private final class Grid extends JTable {
+        private String filterText="";
         Grid(){setSelectionMode(ListSelectionModel.SINGLE_SELECTION);setRowHeight(27);
             setAutoCreateRowSorter(true);setFillsViewportHeight(true);getTableHeader().setReorderingAllowed(false);}
         void showRows(Rows rows){
@@ -126,6 +130,14 @@ public class QuanLyDaoTaoTinChi extends JFrame {
             });
             for(int i=0;i<getColumnCount();i++)getColumnModel().getColumn(i).setPreferredWidth(125);
             setAutoResizeMode(getColumnCount()>7?AUTO_RESIZE_OFF:AUTO_RESIZE_ALL_COLUMNS);
+            filter(filterText);
+        }
+        @SuppressWarnings("unchecked")
+        void filter(String value){
+            filterText=value.trim();
+            if(getRowSorter() instanceof TableRowSorter<?> sorter){
+                ((TableRowSorter<TableModel>)sorter).setRowFilter(filterText.isEmpty()?null:RowFilter.regexFilter("(?i)"+Pattern.quote(filterText)));
+            }
         }
         boolean chosen(){if(getSelectedRow()>=0)return true;status.setText("Hãy chọn một dòng trước.");return false;}
         Object val(int i){return getValueAt(getSelectedRow(),i);}
@@ -142,10 +154,28 @@ public class QuanLyDaoTaoTinChi extends JFrame {
         JPanel panel=new JPanel(new BorderLayout());
         var split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,new JScrollPane(classes),new JScrollPane(lower));
         split.setResizeWeight(.55);panel.add(split);
-        Runnable refresh=()->run(()->new Rows[]{s.classes(),student?s.mine():null},r->{
-            classes.showRows(r[0]);if(student)lower.showRows(r[1]);else lower.clear();
+        Runnable roster=()->{
+            if(!classes.chosen())return;
+            int id=classes.id();
+            lower.clear();
+            run(()->s.roster(id),r->{
+                lower.showRows(r);
+                if(r.data().isEmpty())status.setText("Lớp chưa có sinh viên đăng ký đang hoạt động.");
+                else status.setText("Chọn sinh viên ở bảng dưới rồi nhấn Nhập điểm.");
+            });
+        };
+        Runnable refresh=()->run(()->new Rows[]{s.classes(),student?s.mine():teacher?null:s.find("")},r->{
+            classes.showRows(r[0]);
+            if(!teacher)lower.showRows(r[1]);else{
+                lower.clear();
+                if(classes.getRowCount()==1)classes.setRowSelectionInterval(0,0);
+                else status.setText("Chọn lớp phụ trách để xem sinh viên.");
+            }
+            if(!student&&!teacher)status.setText("Bảng dưới: tối đa 50 sinh viên; tìm theo mã SV hoặc tài khoản.");
         });
-        JPanel actions=bar(button("Tải lại",refresh));
+        JTextField classFilter=new JTextField(10);
+        JPanel actions=bar(button("Tải lại",refresh),new JLabel("Lọc lớp"),classFilter,
+            button("Lọc",()->classes.filter(classFilter.getText())),button("Bỏ lọc",()->{classFilter.setText("");classes.filter("");}));
         if(student){
             actions.add(button("Đăng ký lớp phía trên",()->{
                 if(classes.chosen()){int id=classes.id();write(()->s.enroll(id),refresh);}
@@ -154,12 +184,14 @@ public class QuanLyDaoTaoTinChi extends JFrame {
                 if(lower.chosen()&&confirm("Hủy đăng ký đã chọn?")){int id=lower.id();write(()->s.cancel(id),refresh);}
             }));
         }else if(teacher){
-            actions.add(button("Xem danh sách lớp",()->{
-                if(classes.chosen()){int id=classes.id();lower.clear();run(()->s.roster(id),lower::showRows);}
-            }));
-            classes.getSelectionModel().addListSelectionListener(e->lower.clear());
+            actions.add(button("Xem danh sách lớp",roster));
+            classes.getSelectionModel().addListSelectionListener(e->{
+                if(e.getValueIsAdjusting()||busy)return;
+                lower.clear();
+                if(classes.getSelectedRow()>=0)roster.run();
+            });
             actions.add(button("Nhập điểm",()->{
-                if(!lower.chosen())return;
+                if(!classes.chosen()||!lower.chosen())return;
                 int id=lower.id(),section=classes.id();
                 String input=JOptionPane.showInputDialog(this,"Điểm 0–10 cho "+lower.val(1));
                 if(input==null)return;
@@ -169,11 +201,13 @@ public class QuanLyDaoTaoTinChi extends JFrame {
             }));
         }else if(s.role.equals("QUAN_TRI")){
             JTextField code=new JTextField(12);
-            actions.add(new JLabel("Mã sinh viên"));actions.add(code);
-            actions.add(button("Tìm",()->{
+            actions.add(new JLabel("Mã SV / tài khoản"));actions.add(code);
+            Runnable search=()->{
                 String key=code.getText().trim();lower.clear();
-                run(()->s.find(key),r->{lower.showRows(r);if(r.data().isEmpty())status.setText("Không tìm thấy sinh viên.");});
-            }));
+                run(()->s.find(key),r->{lower.showRows(r);status.setText(r.data().isEmpty()?"Không tìm thấy sinh viên.":"Tìm thấy "+r.data().size()+" sinh viên (tối đa 50).");});
+            };
+            actions.add(button("Tìm",search));
+            code.addActionListener(e->{if(!busy)search.run();});
             actions.add(button("Lập hóa đơn",()->{
                 if(classes.chosen()&&lower.chosen()){
                     int term=(int)classes.val(1),sv=lower.id();

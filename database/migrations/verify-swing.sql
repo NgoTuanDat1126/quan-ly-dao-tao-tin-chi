@@ -34,7 +34,7 @@ DECLARE @mine TABLE(i int,l int,k int,c varchar(20),n nvarchar(150),t tinyint,s 
 INSERT @mine EXEC dbo.usp_DangKyCaNhan 1;
 INSERT @mine EXEC dbo.usp_DangKyCaNhan 4;
 IF (SELECT COUNT(*) FROM @mine WHERE d=8.25)<>1 OR (SELECT COUNT(*) FROM @mine)<>1 THROW 53909,'personal grade',1;
-DECLARE @student TABLE(i int,c varchar(20),n nvarchar(150));
+DECLARE @student TABLE(i int,c varchar(20),n nvarchar(150),u varchar(50));
 INSERT @student EXEC dbo.usp_TimSinhVien 5,'QA-SV';
 IF (SELECT COUNT(*) FROM @student WHERE i=1)<>1 THROW 53910,'admin search',1;
 DECLARE @inv TABLE(i int,s int,c varchar(20),k int,d datetime2,h date,t decimal(12,2),st nvarchar(30));

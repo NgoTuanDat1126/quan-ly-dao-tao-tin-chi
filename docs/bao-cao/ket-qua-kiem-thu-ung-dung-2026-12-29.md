@@ -74,3 +74,7 @@ Sau rollback còn 10.005 đăng ký, 2 hóa đơn, 1 thanh toán như trước l
 - Sáu luồng thao tác trực tiếp qua GUI cần diễn tập với accounts demo cục bộ; không cần lặp toàn bộ 15 JUnit đã đạt.
 - Chưa có kết quả Docker Compose/Testcontainers; làm rõ ORM/OpenAPI theo stack Swing/JDBC với giảng viên.
 - Không phân phối shared SQL credential; ứng dụng desktop hiện dùng tầng tin cậy trên máy demo. Cần backend xác thực/phân quyền khác để triển khai cho máy khách không đáng tin.
+
+## 5. Cải tiến demo sau phản hồi người dùng (V11)
+
+Chỉ ALTER thủ tục tìm sinh viên, trả tối đa 50 dòng với mã SV và tên tài khoản, giữ chặn quyền quản trị. Maven compile PASS, JDBC principal thật kiểm tra tìm trống (50), phần mã (50), tên tài khoản và mã chính xác (1 mỗi lượt); người không phải quản trị bị chặn 51307. Flyway V1–V11 dựng sạch 11/11, lần hai không pending; 19 bảng, 19 PK, 26 FK, 3 trigger, 5 role, Audit, seed và kiểm tra V10/V11 PASS, QA dọn 0. Swing tự tải roster và có bộ lọc lớp; lớp trống vì đăng ký đã hủy là hành vi đúng, không được nhập điểm cho đăng ký HUY. Không chạy lại 15 JUnit hoặc xác nhận đủ thao tác GUI mới; kết quả V10 ở mục 2–3 là lịch sử của lượt đó.
