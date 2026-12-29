@@ -46,3 +46,5 @@ Phụ lục: từ điển dữ liệu, phân công thành viên, khai báo AI v�
 - Kết quả chạy thử có minh chứng; không dùng dữ liệu giả làm kết quả thực nghiệm.
 - Không còn placeholder, thông tin chưa xác nhận hoặc nhận định không có căn cứ.
 - Được tích hợp vào bản Word cuối và kiểm tra định dạng/trích dẫn.
+
+- [Kế hoạch slide bảo vệ 15 phút](ke-hoach-slide-bao-ve.md): dàn ý 15 slide bản thảo, nguồn và danh sách bổ sung trước khi chốt.
