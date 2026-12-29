@@ -13,6 +13,8 @@ Chỉ đưa vào đây tài liệu đã được duyệt về mặt nội dung v
 
 ## Bản thảo nội dung báo cáo cuối
 
+- [Sơ đồ Use Case và giải thích](so-do-use-case-va-giai-thich.md) — 3 tác nhân, 21 Use Case theo đặc tả, bản SVG và UML; CHỜ DUYỆT trình bày.
+
 - [Bản thảo báo cáo 0.2](ban-thao-noi-dung-co-the-hoan-thien-truoc.md) — NHÁP, CHỜ DUYỆT; đã cập nhật chương 1–6 theo kết quả SQL đến 28/12, chương 7–8 còn bổ sung.
 - [Phụ lục A – Từ điển dữ liệu](phu-luc-a-tu-dien-du-lieu.md) — CHỜ DUYỆT; 19 bảng, 116 cột, ràng buộc, ý nghĩa, ví dụ giả lập; khớp catalog SQL Server.
 

@@ -60,7 +60,11 @@ Phân tích hiện tại xác định 21 yêu cầu chức năng, bao gồm đă
 
 ### 2.3. Use Case
 
-Bản phân tích xác định 21 Use Case (UC01–UC21), lớn hơn mức tối thiểu 15 Use Case trong yêu cầu môn học. Các Use Case trọng tâm được đặc tả gồm:
+Bản phân tích xác định 21 Use Case (UC01–UC21), lớn hơn mức tối thiểu 15 Use Case trong yêu cầu môn học.
+
+![Hình 2.1 – Sơ đồ Use Case](so-do-use-case.svg)
+
+Hình 2.1 phân chia theo ba góc nhìn của Quản trị viên/Phòng đào tạo, Giảng viên và Sinh viên; các Use Case dùng chung được lặp theo tác nhân để dễ đọc, không tính thành chức năng mới. [Giải thích từng Use Case và các luồng trọng tâm](so-do-use-case-va-giai-thich.md) kèm bản nguồn UML. Đây là sơ đồ đặc tả, không phải bằng chứng hoàn thành ứng dụng. Các Use Case trọng tâm được đặc tả gồm:
 - **UC14 – Đăng ký học phần:** kiểm tra lớp mở đăng ký, điều kiện tiên quyết, đăng ký trùng, lịch học và sĩ số; ghi nhận trong giao dịch để tránh trạng thái dở dang.
 - **UC15 – Hủy đăng ký học phần:** kiểm tra điều kiện và thời hạn; chuyển trạng thái sang HUY, không xóa lịch sử.
 - **UC17 – Nhập/cập nhật điểm:** chỉ giảng viên được phân công mới được thao tác; điểm tổng kết theo thang 0–10.

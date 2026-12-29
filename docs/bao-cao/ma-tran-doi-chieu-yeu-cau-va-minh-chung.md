@@ -1,6 +1,6 @@
 # Ma trận đối chiếu yêu cầu đồ án và minh chứng
 
-**Ngày cập nhật:** 28/12/2026  
+**Ngày cập nhật:** 29/12/2026  
 **Mục đích:** Giúp nhóm và giảng viên phân biệt sản phẩm đã xây dựng, nội dung đã được xác nhận chạy, và hạng mục còn thiếu minh chứng.  
 **Nguồn tiêu chí:** `docs/00-yeu-cau-do-an.md` (chuyển đổi từ slide đồ án do nhóm cung cấp).
 
@@ -10,7 +10,7 @@
 
 | Mã | Tiêu chí | Hiện trạng có căn cứ | Trạng thái | Minh chứng / việc còn lại |
 |---|---|---|---|---|
-| A01 | ≥3 tác nhân, ≥15 Use Case, ≥10 BR | 3 tác nhân, 21 UC, 16 BR trong tài liệu nghiệp vụ | Đã đạt về số lượng tài liệu | `docs/01-phan-tich-nghiep-vu.md`; rà soát truy vết UC–BR |
+| A01 | ≥3 tác nhân, ≥15 Use Case, ≥10 BR | 3 tác nhân, 21 UC, 16 BR; đã có sơ đồ và giải thích từ đặc tả | Đạt về số lượng tài liệu; CHỜ DUYỆT trình bày | [Sơ đồ và giải thích](so-do-use-case-va-giai-thich.md); rà soát truy vết UC–BR |
 | A02 | ERD ≥10 thực thể; có 1–1, 1–n, n–n và yếu/phân cấp | Thiết kế 19 bảng đã được người dùng duyệt | Đã duyệt thiết kế; cần đối chiếu tiêu chí thực thể yếu/phân cấp | `docs/02-thiet-ke-ERD.md`; cần ảnh ERD và chú giải quan hệ |
 | A03 | Mọi bảng 3NF; chứng minh FD ≥3 bảng | Có bản phân tích v0.1, chứng minh nhiều bảng tiêu biểu | Bản nháp cần rà soát | `docs/03-phan-tich-chuan-hoa-3nf.md`; đối chiếu từng FD với DDL |
 | A04 | Phi chuẩn hóa phải có lý do và cách giữ nhất quán | Có giải thích các snapshot/dữ liệu dẫn xuất như tổng tiền hóa đơn | Đã có giải thích ban đầu | Cần hoàn thiện trong chương thiết kế và kiểm tra procedure/trigger |

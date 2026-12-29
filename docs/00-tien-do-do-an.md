@@ -265,3 +265,9 @@ Kết quả: smoke test trên Benchmark **23/23 PASS**, mục 12 trước đó F
 - Người dùng đã đổi chế độ xác thực và khởi động lại dịch vụ. Kiểm tra trực tiếp xác nhận IsIntegratedSecurityOnly=0 (Mixed Mode), sa vẫn vô hiệu hóa, cả hai database ONLINE, SQL Server Audit hoạt động, trigger và role_ung_dung còn nguyên.
 - Thử kết nối xác minh chứng chỉ TLS bằng SqlClient và JDBC: không thành công vì chứng chỉ tự sinh của instance chưa có chuỗi tin cậy. Chưa cấu hình chứng chỉ hoặc nới ngoại lệ xác minh TLS; không thay đổi mạng hoặc cấu hình hệ thống.
 - Chưa tạo principal ứng dụng hoặc lưu mật khẩu; chưa chứng minh kết nối Java quyền tối thiểu. Cần quyết định phương án TLS cho môi trường thử nghiệm và kiểm tra quyền từ phiên JDBC thực tế. Không có thay đổi dữ liệu nghiệp vụ hay mã nguồn trong bước xác minh này.
+
+## 24. Cập nhật ngày 29/12/2026 – sơ đồ Use Case và giải thích
+
+- Bổ sung [sơ đồ và giải thích Use Case](bao-cao/so-do-use-case-va-giai-thich.md) theo đặc tả đã duyệt, 3 tác nhân, 21 Use Case duy nhất và 16 BR tham chiếu. Bản ảnh SVG chia ba góc nhìn; kèm tệp nguồn PlantUML tổng thể, không bổ sung chức năng mới.
+- Chèn liên kết vào chương 2 bản thảo và ma trận yêu cầu. Giải thích tác nhân, toàn bộ chức năng, tiền điều kiện, luồng/ngoại lệ trọng tâm; phân biệt thiết kế với kết quả ứng dụng chưa chạy. CHỜ DUYỆT trình bày.
+- Thứ tự thực hiện tiếp theo theo yêu cầu: hoàn thiện SQL, Java Swing, kiểm thử đúng ngưỡng tối thiểu của K75 và ổn định sản phẩm; dùng minh chứng đã có, không lặp lại các ca không cần thiết.
